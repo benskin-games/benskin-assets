@@ -19,8 +19,8 @@ recipes:
     python scripts/check_recipes.py
 
 # Clean every mesh of models/ into models/clean/
-meshes *options:
-    {{ blender }} scripts/clean_meshes.py -- {{ options }}
+meshes:
+    {{ blender }} scripts/clean_meshes.py
 
 # The tests of the mesh cleaning, inside Blender
 mesh-tests:

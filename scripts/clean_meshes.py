@@ -191,17 +191,17 @@ def spread(image, known):
     return image
 
 
-def set_texture(thing, srgb, interpolation):
+def set_texture(thing, srgb):
     height, width = srgb.shape[:2]
     image = bpy.data.images.new(thing.name, width, height, alpha=False)
     image.pixels.foreach_set(np.dstack([srgb, np.ones((height, width))]).astype(np.float32).ravel())
     image.pack()
     for node in thing.data.materials[0].node_tree.nodes:
         if node.type == "TEX_IMAGE":
-            node.image, node.interpolation, node.extension = image, interpolation, "EXTEND"
+            node.image, node.extension = image, "EXTEND"
 
 
-def clean(source, target, recipe, expected, palette, texture):
+def clean(source, target, recipe, expected, palette):
     thing, mesh = load(source)
     triangles = check_shape(mesh, recipe["triangles"])
     size = resize(mesh, recipe["length_m"])
@@ -215,40 +215,30 @@ def clean(source, target, recipe, expected, palette, texture):
     images[0].pixels.foreach_get(pixels)
     lab = to_lab(pixels.reshape(images[0].size[1], images[0].size[0], -1)[..., :3].astype(float))
 
-    before = uv
-    if texture == "grain":
-        before, uv = pack(thing, mesh)
+    before, uv = pack(thing, mesh)
     mesh.normal_update()
 
-    names = list(palette)
-    swatches = to_lab(np.array([hex_to_srgb(palette[name]) for name in names]))
+    swatches = {name: to_lab(hex_to_srgb(palette[name])) for name in expected}
     parts, chosen = find_parts(mesh), []
     for part in parts:
         votes = defaultdict(float)
         for side in find_sides(part):
             colour = side_colour(side, before, lab)
-            nearest = min(expected, key=lambda name: np.linalg.norm(colour - swatches[names.index(name)]))
+            nearest = min(expected, key=lambda name: np.linalg.norm(colour - swatches[name]))
             votes[nearest] += sum(face.calc_area() for face in side)
         chosen.append(max(votes, key=votes.get))
-    colours = [swatches[names.index(name)] for name in chosen]
+    colours = [swatches[name] for name in chosen]
 
-    if texture == "palette":
-        final = to_srgb(swatches[None])
-        for part, name in zip(parts, chosen):
-            for loop in (loop for face in part for loop in face.loops):
-                loop[uv].uv = ((names.index(name) + 0.5) / len(names), 0.5)
-    else:
-        final = to_srgb(paint(parts, before, uv, lab, colours))
+    final = to_srgb(paint(parts, before, uv, lab, colours))
     for part, name, colour in zip(parts, chosen, colours):
         for side in find_sides(part):
             distance = np.linalg.norm(side_colour(side, uv, to_lab(final)) - colour)
             if distance > COLOUR_LIMIT:
                 raise Rejected(f"a side is {distance:.1f} away from {name}, over the limit of {COLOUR_LIMIT}")
 
-    if before != uv:
-        mesh.loops.layers.uv.remove(before)
+    mesh.loops.layers.uv.remove(before)
     mesh.to_mesh(thing.data)
-    set_texture(thing, final, "Closest" if texture == "palette" else "Linear")
+    set_texture(thing, final)
     target.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=str(target), export_format="GLB", export_animations=False)
     sides = " x ".join(f"{side:.2f}" for side in size)
@@ -258,7 +248,6 @@ def clean(source, target, recipe, expected, palette, texture):
 def main():
     options = argparse.ArgumentParser()
     options.add_argument("--root", type=Path, default=Path(__file__).parent.parent)
-    options.add_argument("--texture", choices=("grain", "palette"), default="grain")
     options = options.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
     read = lambda path: tomllib.loads((options.root / path).read_text())
     palette = read("style/palette.toml")["colours"]
@@ -270,7 +259,7 @@ def main():
         try:
             recipe = read(f"recipes/meshes/{source.stem}.toml")
             expected = read(f"recipes/concepts/{source.stem}.toml")["colours"]
-            print(f"{source.name}: {clean(source, target, recipe, expected, palette, options.texture)}")
+            print(f"{source.name}: {clean(source, target, recipe, expected, palette)}")
         except (Rejected, FileNotFoundError, KeyError, RuntimeError) as error:
             failures += 1
             reason = f"the recipe has no {error}" if isinstance(error, KeyError) else error

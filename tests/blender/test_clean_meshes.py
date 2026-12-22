@@ -20,10 +20,10 @@ import clean_meshes as script
 RECIPE = "length_m = {length}\ntriangles = {triangles}\n"
 
 
-def run(root, *options, seed="0"):
+def run(root, seed="0"):
     """Cleans the meshes of a folder in a Blender of its own."""
     command = [bpy.app.binary_path, "--background", "--factory-startup", "--python-exit-code", "1"]
-    command += ["--python", ROOT / "scripts/clean_meshes.py", "--", "--root", root, *options]
+    command += ["--python", ROOT / "scripts/clean_meshes.py", "--", "--root", root]
     return subprocess.run(command, capture_output=True, text=True, env=os.environ | {"PYTHONHASHSEED": seed})
 
 
@@ -91,18 +91,16 @@ class CleanMeshes(unittest.TestCase):
         np.testing.assert_allclose([*(low + high)[:2], low[2]], 0, atol=1e-5)
 
     def test_each_side_has_a_palette_colour_of_the_recipe(self):
-        for texture in ("grain", "palette"):
-            with self.subTest(texture):
-                run(self.root, "--texture", texture)
-                mesh, lab = self.load(self.clean)
-                expected = script.to_lab(np.array([script.hex_to_srgb(c) for c in ("#A8532B", "#EADFC8")]))
-                used = set()
-                for side in (side for part in script.find_parts(mesh) for side in script.find_sides(part)):
-                    colour = script.side_colour(side, mesh.loops.layers.uv.active, lab)
-                    distances = np.linalg.norm(expected - colour, axis=1)
-                    used.add(int(distances.argmin()))
-                    self.assertLess(distances.min(), 3)
-                self.assertEqual(used, {0, 1})
+        self.clean_once()
+        mesh, lab = self.load(self.clean)
+        expected = script.to_lab(np.array([script.hex_to_srgb(c) for c in ("#A8532B", "#EADFC8")]))
+        used = set()
+        for side in (side for part in script.find_parts(mesh) for side in script.find_sides(part)):
+            colour = script.side_colour(side, mesh.loops.layers.uv.active, lab)
+            distances = np.linalg.norm(expected - colour, axis=1)
+            used.add(int(distances.argmin()))
+            self.assertLess(distances.min(), 3)
+        self.assertEqual(used, {0, 1})
 
     def test_the_grain_of_the_wood_stays(self):
         self.clean_once()
