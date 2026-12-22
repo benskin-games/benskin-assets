@@ -2,9 +2,9 @@ series = "zone"
 status = "draft"
 version = 0
 
-subject = "The same neighbourhood street at night: street lamps, lit shop windows, long shadows, few people. Wide view at rider height."
+subject = "The same neighbourhood street and uneven road at night: street lamps, lit shop windows, long shadows, few people. Wide view at rider height."
 style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
-colours = ["sky_night", "street_lamp", "laterite", "asphalt"]
+colours = ["sky_night", "street_lamp", "laterite", "laterite_dust", "laterite_wet", "asphalt"]
 
 [provider]
 name = "fal"

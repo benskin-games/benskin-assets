@@ -2,9 +2,9 @@ series = "zone"
 status = "draft"
 version = 0
 
-subject = "A busy fictional neighbourhood street in Central Africa at midday: laterite road with potholes, painted shop fronts, sheet-metal roofs, a fruit stall. Wide view at rider height."
+subject = "A busy fictional neighbourhood street in Central Africa at midday: a very uneven road of dry dust, red earth and wet earth, with ruts, potholes, puddles and patches of broken asphalt, painted shop fronts, sheet-metal roofs, a fruit stall. Wide view at rider height."
 style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
-colours = ["laterite", "wall_cream", "sheet_metal", "sky_day"]
+colours = ["laterite", "laterite_dust", "laterite_wet", "asphalt", "wall_cream", "sheet_metal", "sky_day"]
 
 [provider]
 name = "fal"
