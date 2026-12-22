@@ -3,7 +3,8 @@
 `CLAUDE.md` is a symlink to this file. Edit `AGENTS.md` only.
 
 This repository holds the recipes of every Benskin image and mesh, the palette and the
-licences. The files themselves are in the releases.
+licences. The chosen images are in `concepts/` and the chosen meshes in `models/`, each under
+the name of its recipe.
 
 ## How we work
 
@@ -13,8 +14,8 @@ for a mesh or a Blender script.
 
 Rules of this repository that override the skills:
 
-1. No generated file enters git: no image, mesh, lock file or installed skill, even where
-   `aa-ssdlc` says to commit it.
+1. No build output enters git: no lock file or installed skill, even where `aa-ssdlc` says to
+   commit it. Commit the image or mesh that a person chose, never the failed tries.
 2. Only a person writes `status = "approved"`.
 3. Never write an API key in a file. Read it from the environment.
 

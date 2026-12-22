@@ -6,7 +6,7 @@ One TOML file in `recipes/concepts/` describes one image. The file name is its i
 |---|---|---|
 | `series` | text | `zone`, `bike`, `passenger`, `uniform`, `bandit`, `prop` or `building` |
 | `status` | text | `draft` or `approved`; only a person writes `approved` |
-| `version` | number | 0 for a draft; the approved version in the releases otherwise |
+| `version` | number | 0 for a draft; 1 for the first approved image, then one more for each new one |
 | `subject` | text | What the image shows, the view and the light |
 | `style` | text | The part of the prompt that every recipe shares |
 | `colours` | list | Names from `style/palette.toml` |
