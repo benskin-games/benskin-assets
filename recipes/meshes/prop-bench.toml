@@ -1,0 +1,8 @@
+length_m = 1.5
+triangles = 200
+
+[provider]
+name = "fal"
+api = "image-to-3d"
+model = "meshy/t2.5/image-to-3d"
+settings = { target_polycount = 200, texture_model = "meshy-n1", enable_pbr = false }
