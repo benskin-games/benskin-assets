@@ -17,6 +17,10 @@ recipes:
     python -m unittest discover -s tests
     python scripts/check_recipes.py
 
+# Measure the colours of an image against the palette
+colours image:
+    python scripts/check_colours.py {{image}}
+
 # No build output in git
 guard:
     node .agents/skills/benskin-no-generated-files/scripts/check-vcs.mjs
