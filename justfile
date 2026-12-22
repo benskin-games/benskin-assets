@@ -22,6 +22,10 @@ recipes:
 meshes:
     {{ blender }} scripts/clean_meshes.py
 
+# Pack the clean meshes, their SHA-256 and their licences in output/meshes
+pack:
+    python scripts/pack_meshes.py
+
 # The tests of the mesh cleaning, inside Blender
 mesh-tests:
     {{ blender }} tests/blender/test_clean_meshes.py

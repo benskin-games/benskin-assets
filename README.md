@@ -13,6 +13,7 @@ the files, and the prompts, palette, providers and licences behind them.
 
 - [Make a concept image](docs/how-to/make-a-concept-image.md) (how-to)
 - [Clean a mesh](docs/how-to/clean-a-mesh.md) (how-to)
+- [Publish the meshes](docs/how-to/publish-the-meshes.md) (how-to)
 - [The recipe formats](docs/reference/recipes.md) (reference)
 
 ## Licence
