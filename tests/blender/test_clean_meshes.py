@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import bpy
 import numpy as np
@@ -27,15 +28,31 @@ def run(root, seed="0"):
     return subprocess.run(command, capture_output=True, text=True, env=os.environ | {"PYTHONHASHSEED": seed})
 
 
-def drop_last_triangle(path):
-    """Makes a hole: the index list of the mesh ends one triangle earlier."""
+def edit(path, change):
+    """Rewrites a GLB after `change` has edited its description and its binary data."""
     data = path.read_bytes()
     length = struct.unpack_from("<I", data, 12)[0]
-    content = json.loads(data[20 : 20 + length])
+    content, binary = json.loads(data[20 : 20 + length]), bytearray(data[28 + length :])
+    change(content, binary)
+    text = json.dumps(content).encode()
+    text += b" " * (-len(text) % 4)
+    chunks = struct.pack("<I4s", len(text), b"JSON") + text + struct.pack("<I4s", len(binary), b"BIN\0") + binary
+    path.write_bytes(struct.pack("<4sII", b"glTF", 2, 12 + len(chunks)) + chunks)
+
+
+def drop_last_triangle(content, binary):
     content["accessors"][content["meshes"][0]["primitives"][0]["indices"]]["count"] -= 3
-    text = json.dumps(content, separators=(",", ":")).encode()
-    assert len(text) <= length
-    path.write_bytes(data[:20] + text.ljust(length) + data[20 + length :])
+
+
+def move_texture_outside(content, binary):
+    accessor = content["accessors"][content["meshes"][0]["primitives"][0]["attributes"]["TEXCOORD_0"]]
+    start = content["bufferViews"][accessor["bufferView"]].get("byteOffset", 0) + accessor.get("byteOffset", 0)
+    struct.pack_into("<f", binary, start, 1.5)
+
+
+def add_second_mesh(content, binary):
+    content["nodes"].append({"mesh": 0})
+    content["scenes"][0]["nodes"].append(len(content["nodes"]) - 1)
 
 
 class CleanMeshes(unittest.TestCase):
@@ -114,6 +131,26 @@ class CleanMeshes(unittest.TestCase):
             light.append(script.sample(lab, np.concatenate(points))[:, 0])
         self.assertGreater(np.corrcoef(*light)[0, 1], 0.8)
 
+    def test_no_colour_leaks_over_the_edge_of_a_part(self):
+        self.clean_once()
+        mesh, lab = self.load(self.clean)
+        uv = mesh.loops.layers.uv.active
+        edges = np.array([(i, 20 - i, 0) for i in range(21)]) / 20
+        for part in script.find_parts(mesh):
+            colour = script.side_colour(part, uv, lab)
+            for face in part:
+                corners = np.array([loop[uv].uv for loop in face.loops])
+                points = np.concatenate([np.roll(edges, turn, axis=1) @ corners for turn in range(3)])
+                for corner in ((-0.5, -0.5), (-0.5, 0.5), (0.5, -0.5), (0.5, 0.5)):
+                    near = script.sample(lab, points + np.array(corner) / 256)
+                    self.assertLess(np.abs(near - colour)[:, 1:].max(), 12)
+
+    def test_the_texture_does_not_wrap_around(self):
+        self.clean_once()
+        thing, _ = script.load(self.clean)
+        nodes = thing.data.materials[0].node_tree.nodes
+        self.assertEqual([n.extension for n in nodes if n.type == "TEX_IMAGE"], ["EXTEND"])
+
     def test_the_texture_is_256_pixels(self):
         self.clean_once()
         self.assertEqual(self.load(self.clean)[1].shape, (256, 256, 3))
@@ -129,8 +166,22 @@ class CleanMeshes(unittest.TestCase):
         self.assert_refused("186 triangles, over the limit of 185")
 
     def test_refuses_a_part_with_a_hole(self):
-        drop_last_triangle(self.source)
+        edit(self.source, drop_last_triangle)
         self.assert_refused("a part has a hole")
+
+    def test_refuses_a_texture_that_repeats(self):
+        edit(self.source, move_texture_outside)
+        self.assert_refused("the texture repeats")
+
+    def test_refuses_a_file_with_two_meshes(self):
+        edit(self.source, add_second_mesh)
+        self.assert_refused("expected one mesh")
+
+    def test_refuses_a_colour_too_far_from_the_palette(self):
+        palette = {"laterite": "#A8532B", "wall_cream": "#EADFC8"}
+        black = np.zeros((256, 256, 3))
+        with mock.patch.object(script, "paint", return_value=black), self.assertRaisesRegex(script.Rejected, "away from"):
+            script.clean(self.source, self.clean, {"length_m": 1.5, "triangles": 200}, list(palette), palette)
 
     def test_refuses_a_mesh_without_a_recipe(self):
         (self.root / "recipes/meshes/prop-bench.toml").unlink()
