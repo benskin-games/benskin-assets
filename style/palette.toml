@@ -1,8 +1,11 @@
-# The only colours of Benskin. PROPOSED: a person approves this file before the first mesh.
-status = "proposed"
+# The only colours of Benskin. A person approves each change of this file.
+# Roads are never one flat colour: mix the three laterites, with broken asphalt.
+status = "approved"
 
 [colours]
 laterite = "#A8532B"
+laterite_dust = "#C98B5E"
+laterite_wet = "#6B3219"
 asphalt = "#4A4A4F"
 sheet_metal = "#9FA8AB"
 foliage = "#3F7D3A"
