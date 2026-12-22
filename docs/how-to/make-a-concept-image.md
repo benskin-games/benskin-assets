@@ -8,9 +8,9 @@ repository (`mise install`, then `just setup`). To let an agent make the image, 
 2. Describe the subject and pick its colours from `style/palette.toml`.
 3. Run `just recipes`.
 4. Generate the image with the provider and the model named in the recipe, three tries at most. Save it in `output/`, which git ignores.
-5. Create a draft release and attach the image.
-6. Open a pull request with the recipe and a link to the draft.
+5. A person chooses one image. Copy it to `concepts/<recipe name>.png`.
+6. Open a pull request with the recipe and the image.
 7. The Photography agent writes its colour checks in the pull request.
-8. A person approves: they set `status = "approved"`, raise `version`, publish the release and merge.
+8. A person approves: they set `status = "approved"`, raise `version` and merge.
 
 Related: [the recipe format](../reference/recipes.md).
