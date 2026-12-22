@@ -7,9 +7,9 @@ style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhou
 colours = ["street_lamp", "sky_night", "ripe_plantain", "asphalt"]
 
 [provider]
-name = "meshy"
+name = "fal"
 api = "text-to-image"
-model = "nano-banana-3"
+model = "google/nano-banana-3"
 
 [licence]
 output = "CC-BY-4.0"
