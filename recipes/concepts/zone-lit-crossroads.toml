@@ -1,0 +1,16 @@
+series = "zone"
+status = "draft"
+version = 0
+
+subject = "A lively crossroads at night with bright lamps, food sellers and several parked motorbikes. It feels safe. Wide view at rider height."
+style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
+colours = ["street_lamp", "sky_night", "ripe_plantain", "asphalt"]
+
+[provider]
+name = "meshy"
+api = "text-to-image"
+model = "nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

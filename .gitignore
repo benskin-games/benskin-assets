@@ -1,0 +1,5 @@
+.agents/
+.claude/
+__pycache__/
+/output/
+skills-lock.json

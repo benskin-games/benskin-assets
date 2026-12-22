@@ -1,0 +1,16 @@
+series = "zone"
+status = "draft"
+version = 0
+
+subject = "A dark side street with one broken lamp, closed shutters and a narrow exit. Uneasy but not gruesome. Wide view at rider height."
+style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
+colours = ["sky_night", "charcoal", "asphalt", "sheet_metal"]
+
+[provider]
+name = "meshy"
+api = "text-to-image"
+model = "nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

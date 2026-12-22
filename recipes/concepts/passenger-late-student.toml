@@ -1,0 +1,16 @@
+series = "passenger"
+status = "draft"
+version = 0
+
+subject = "A student late for an exam, bag half open, papers flying. Full body, three-quarter view, plain background."
+style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
+colours = ["cloth_blue", "wall_cream", "charcoal"]
+
+[provider]
+name = "meshy"
+api = "text-to-image"
+model = "nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

@@ -1,0 +1,16 @@
+# The only colours of Benskin. PROPOSED: a person approves this file before the first mesh.
+status = "proposed"
+
+[colours]
+laterite = "#A8532B"
+asphalt = "#4A4A4F"
+sheet_metal = "#9FA8AB"
+foliage = "#3F7D3A"
+ripe_plantain = "#E8B62C"
+bike_red = "#C8362B"
+sky_day = "#9EC7E0"
+sky_night = "#1B2340"
+street_lamp = "#FFC870"
+wall_cream = "#EADFC8"
+cloth_blue = "#2F62A8"
+charcoal = "#1E1B1A"

@@ -1,0 +1,16 @@
+series = "bandit"
+status = "draft"
+version = 0
+
+subject = "The same two people, caps down, scarves up, no visible weapon. Full body, three-quarter view, plain background."
+style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
+colours = ["charcoal", "foliage", "sky_night"]
+
+[provider]
+name = "meshy"
+api = "text-to-image"
+model = "nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
