@@ -153,6 +153,12 @@ The handcart looks towards `-x`, as the bike does. Its push bar is at `x` = 0.98
 The model `handcart-pusher` is the man who pushes it. In his clip `push`, his hands hold the bar when
 he stands 0.32 m behind it and looks the same way as the cart.
 
+## The tray of the market trader
+
+`prop-plantain-tray` is not part of `passenger-market-trader`. The game puts it on her bone
+`mixamorig:Head`. The tray is 0.56 m wide. Its lowest point sits 2.5 cm below the top of her
+headscarf.
+
 ## The parts of the bike
 
 The bike looks towards `-x`. Left and right are those of its driver. The axes below are those that
