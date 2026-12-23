@@ -63,13 +63,15 @@ A piece that needs two colours is not supported: cut it, or model it as two piec
 
 ## A character
 
-A recipe with `height_m` describes a character. `just meshes` keeps its skeleton, its shape and the
-colours of its texture.
+A recipe with `height_m` describes a character: a person or an animal. `just meshes` keeps its
+skeleton, its shape and the colours of its texture.
 
 | Field | Meaning |
 |---|---|
 | `height_m` | The real height, in metres |
 | `texture` | The side of the texture inside the clean mesh. 512 when it is absent |
+| `skeleton` | `person` or `four-legs`. `person` when it is absent |
+| `coats` | More textures for the same mesh. `black` is `models/<model>-black.png`, with 2048 pixels and the layout of the GLB |
 | `[clips]` | The movements to keep, by their name in the source file |
 
 | Field of a clip | Meaning |
@@ -83,10 +85,13 @@ of a longer clip, its last 6 poses melt into the 6 before its start.
 The run fails when:
 
 - the mesh has too many triangles, or its height is not that of the recipe
-- a bone of the shared skeleton is missing, or a point follows no bone or more than four
+- a bone of the skeleton is missing, or a point follows no bone or more than four
+- the file of a coat is missing
 - a loop jumps by more than 2 cm where it starts again
 
-Every character has the same skeleton, that of Mixamo. So a movement made for one plays on another.
+Every person has the same skeleton, that of Mixamo. So a movement made for one plays on another.
+
+Each coat becomes `models/clean/<model>-<coat>.png`. The game draws the clean GLB with that texture.
 
 ## A mesh with named parts
 

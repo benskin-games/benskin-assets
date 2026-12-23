@@ -145,6 +145,80 @@ class CleanDriver(unittest.TestCase):
         self.assert_refused("catch_breath = { poses = [131, 210], loop = false }", "catch_breath = {}", "where it starts again")
 
 
+class CleanZebu(unittest.TestCase):
+    """An animal: another skeleton, and more than one coat on the same mesh."""
+
+    @classmethod
+    def setUpClass(cls):
+        folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        cls.root = Path(folder.name)
+        (cls.root / "recipes/meshes").mkdir(parents=True)
+        (cls.root / "models").mkdir()
+        cls.recipe = cls.root / "recipes/meshes/zebu.toml"
+        shutil.copy(ROOT / "recipes/meshes/zebu.toml", cls.recipe)
+        for name in ("zebu.glb", "zebu-black.png", "zebu-brown.png"):
+            shutil.copy(ROOT / "models" / name, cls.root / "models")
+        cls.result = run(cls.root)
+        assert cls.result.returncode == 0, cls.result.stdout + cls.result.stderr
+        cls.clean = cls.root / "models/clean"
+        cls.skeleton, cls.body, cls.actions = script.load_character(cls.clean / "zebu.glb", "four-legs")
+
+    def ground(self):
+        shown = self.body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        low = min((self.body.matrix_world @ vert.co).z for vert in shown.to_mesh().vertices)
+        shown.to_mesh_clear()
+        return low
+
+    def test_each_loop_closes_and_keeps_the_hooves_on_the_ground(self):
+        self.assertEqual(sorted(self.actions), ["idle", "run", "walk"])
+        for name, action in self.actions.items():
+            poses = script.read_poses(self.skeleton, action, 0, round(action.frame_range[1]))
+            joints = np.array([script.joints(self.skeleton, pose) for pose in poses])
+            self.assertLess(np.linalg.norm(joints[0] - joints[-1], axis=-1).max(), script.JUMP, name)
+            grounds = []
+            for pose in poses:
+                script.joints(self.skeleton, pose)
+                grounds.append(self.ground())
+            self.assertGreater(min(grounds), -0.03, name)
+            self.assertLess(min(grounds), 0.03, name)
+            if name != "run":  # a run has moments in the air
+                self.assertLess(max(grounds), 0.03, name)
+
+    def test_each_coat_has_its_own_colours(self):
+        light = []
+        for name in ("zebu", "zebu-black", "zebu-brown"):
+            image = bpy.data.images.load(str(self.clean / f"{name}.png"))
+            self.assertEqual(tuple(image.size), (2048, 2048))
+            light.append(np.median(script.read_texture(image)[..., 0]))
+        self.assertGreater(light[0], light[2] + 20)
+        self.assertGreater(light[2], light[1] + 5)
+
+    def assert_refused(self, old, new, reason):
+        text = self.recipe.read_text()
+        self.assertEqual(text.count(old), 1)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            shutil.copytree(self.root / "recipes", root / "recipes")
+            (root / "models").symlink_to(self.root / "models")
+            (root / "recipes/meshes/zebu.toml").write_text(text.replace(old, new))
+            kept = {path: path.read_bytes() for path in self.clean.iterdir()}
+            result = run(root)
+            for path, content in kept.items():
+                path.write_bytes(content)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(reason, result.stdout)
+
+    def test_refuses_a_coat_without_a_file(self):
+        self.assert_refused('"brown"', '"blue"', "the coat blue has no file zebu-blue.png")
+
+    def test_refuses_the_skeleton_of_a_person(self):
+        self.assert_refused('skeleton = "four-legs"', 'skeleton = "person"', "the skeleton has no bone mixamorig:")
+
+    def test_refuses_an_unknown_skeleton(self):
+        self.assert_refused('skeleton = "four-legs"', 'skeleton = "bird"', "no skeleton is called bird")
+
+
 class Refusals(unittest.TestCase):
     """What the recipe cannot cause: a file with another skeleton or a point without a bone."""
 

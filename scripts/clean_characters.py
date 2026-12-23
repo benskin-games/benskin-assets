@@ -1,7 +1,7 @@
 """Cleans the characters of models/ into models/clean/. Runs inside Blender: `just meshes`.
 
 A character is a model whose recipe has a `height_m`. It keeps its skeleton, and its texture keeps
-the colours that a person approved. `clean_meshes.py` cleans every other model.
+the colours that a person approved. An animal is a character too, on a skeleton of its own. `clean_meshes.py` cleans every other model.
 """
 
 import argparse
@@ -36,6 +36,12 @@ ROOT_BONE = "mixamorig:Hips"
 SIDES = ("Shoulder", "Arm", "ForeArm", "Hand", "UpLeg", "Leg", "Foot", "ToeBase")
 BONES = {f"mixamorig:{name}" for name in ("Hips", "Spine", "Spine1", "Spine2", "Neck", "Head")}
 BONES |= {f"mixamorig:{side}{name}" for side in ("Left", "Right") for name in SIDES}
+# The skeleton that Meshy gives to an animal with four legs.
+ANIMAL_BONES = {"hips", "spine2", "chest", "neck1", "head"} | {
+    f"{end}{name}.{side}" for end in ("front", "rear") for name in ("Upr", "Lwr", "Horselink", "Toe") for side in "LR"
+}
+# For each skeleton that a recipe can name: the bone that carries the movement, and the bones it must have.
+SKELETONS = {"person": (ROOT_BONE, BONES), "four-legs": ("hips", ANIMAL_BONES)}
 # The graphics chip mixes four bones for each point.
 MOST_BONES = 4
 # How far the height and the ground may be from the recipe, in metres.
@@ -46,7 +52,7 @@ BLEND = 6
 JUMP = 0.02
 
 
-def load_character(source):
+def load_character(source, kind="person"):
     """Imports one GLB, and returns its skeleton, its only mesh and its clips by name."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.render.fps = RATE
@@ -56,10 +62,17 @@ def load_character(source):
     meshes = [thing for thing in things if thing.type == "MESH"]
     if len(skeletons) != 1 or len(meshes) != 1 or len(meshes[0].data.materials) != 1:
         raise Rejected("expected one skeleton and one mesh with one material")
-    missing = BONES - {bone.name for bone in skeletons[0].data.bones}
+    if kind not in SKELETONS:
+        raise Rejected(f"no skeleton is called {kind}: choose one of {', '.join(SKELETONS)}")
+    missing = SKELETONS[kind][1] - {bone.name for bone in skeletons[0].data.bones}
     if missing:
         raise Rejected(f"the skeleton has no bone {min(missing)}")
     return skeletons[0], meshes[0], {action.name: action for action in bpy.data.actions}
+
+
+def root_of(skeleton):
+    """Names the bone that carries the movement of the whole body."""
+    return next(root for root, _ in SKELETONS.values() if root in skeleton.data.bones)
 
 
 def check_body(skeleton, body, recipe):
@@ -80,27 +93,37 @@ def check_body(skeleton, body, recipe):
     return triangles
 
 
-def clean_texture(body, width):
-    """Fills the empty texels with the nearest colour, so that no small size mixes them in."""
-    images = [node.image for node in body.data.materials[0].node_tree.nodes if node.type == "TEX_IMAGE" and node.image]
-    if len(images) != 1 or tuple(images[0].size) != (ORIGINAL_SIZE, ORIGINAL_SIZE):
+def read_texture(image):
+    """Returns the colours of an image, in Lab."""
+    if tuple(image.size) != (ORIGINAL_SIZE, ORIGINAL_SIZE):
         raise Rejected(f"expected one texture of {ORIGINAL_SIZE} pixels")
-    pixels = np.empty(len(images[0].pixels), np.float32)
-    images[0].pixels.foreach_get(pixels)
-    lab = to_lab(pixels.reshape(ORIGINAL_SIZE, ORIGINAL_SIZE, -1)[..., :3].astype(float))
+    pixels = np.empty(len(image.pixels), np.float32)
+    image.pixels.foreach_get(pixels)
+    return to_lab(pixels.reshape(ORIGINAL_SIZE, ORIGINAL_SIZE, -1)[..., :3].astype(float))
+
+
+def clean_texture(body, width, coats):
+    """Fills the empty texels with the nearest colour, so that no small size mixes them in.
+
+    Returns the texture of the file and that of each coat, which has the same layout.
+    """
+    images = [node.image for node in body.data.materials[0].node_tree.nodes if node.type == "TEX_IMAGE" and node.image]
+    if len(images) != 1:
+        raise Rejected("expected one texture")
+    labs = [read_texture(image) for image in (images[0], *(bpy.data.images.load(str(coat)) for coat in coats))]
     mesh = bmesh.new()
     mesh.from_mesh(body.data)
     bmesh.ops.triangulate(mesh, faces=mesh.faces)
     uv = mesh.loops.layers.uv.active
-    known = np.zeros(lab.shape[:2], bool)
+    known = np.zeros(labs[0].shape[:2], bool)
     for face in mesh.faces:
         x, y, _ = texels(face, uv, uv, ORIGINAL_SIZE)
         known[y, x] = True
     span = texture_span(mesh, uv)
     mesh.free()
-    small = to_srgb(spread(*shrink(lab, known, width)))
+    small = to_srgb(spread(*shrink(labs[0], known, width)))
     set_texture(body, small)
-    return to_srgb(spread(lab, known)), span
+    return [to_srgb(spread(lab, known)) for lab in labs], span
 
 
 def read_poses(skeleton, action, first, last):
@@ -120,8 +143,9 @@ def stay_in_place(skeleton, poses, first, loops):
 
     A loop loses its mean speed and keeps its sway. Any other clip starts at the origin.
     """
-    turn = skeleton.data.bones[ROOT_BONE].matrix_local.to_3x3()
-    places = np.array([turn @ pose[ROOT_BONE][0] for pose in poses])
+    root = root_of(skeleton)
+    turn = skeleton.data.bones[root].matrix_local.to_3x3()
+    places = np.array([turn @ pose[root][0] for pose in poses])
     if loops:
         speed = (places[-1] - places[first]) / (len(poses) - 1 - first)
         places[:, :2] -= (np.arange(len(poses))[:, None] - first) * speed[:2]
@@ -129,7 +153,7 @@ def stay_in_place(skeleton, poses, first, loops):
     else:
         places[:, :2] -= places[first, :2]
     for pose, place in zip(poses, places):
-        pose[ROOT_BONE] = (turn.inverted() @ Vector(place), pose[ROOT_BONE][1])
+        pose[root] = (turn.inverted() @ Vector(place), pose[root][1])
 
 
 def close_loop(poses):
@@ -175,6 +199,7 @@ def clean_clip(skeleton, name, action, wanted):
 
 def write_clips(skeleton, clips):
     """Replaces every clip of the file by the clean ones, each in a track of its own."""
+    root = root_of(skeleton)
     skeleton.animation_data_clear()
     for action in list(bpy.data.actions):
         bpy.data.actions.remove(action)
@@ -190,7 +215,7 @@ def write_clips(skeleton, clips):
                 turns[bone_name] = turn
                 bone.location, bone.rotation_quaternion = place, turn
                 bone.keyframe_insert("rotation_quaternion", frame=frame)
-                if bone_name == ROOT_BONE:
+                if bone_name == root:
                     bone.keyframe_insert("location", frame=frame)
         action = skeleton.animation_data.action
         track = skeleton.animation_data.nla_tracks.new()
@@ -206,12 +231,16 @@ def clean(source, target, recipe):
     width = recipe.get("texture", 512)
     if width not in (64, 128, 256, 512, TEXTURE_LIMIT):
         raise Rejected(f"a texture of {width} pixels: it must be a power of two from 64 to {TEXTURE_LIMIT}")
-    skeleton, body, actions = load_character(source)
+    skeleton, body, actions = load_character(source, recipe.get("skeleton", "person"))
     skeleton.animation_data_clear()
     for bone in skeleton.pose.bones:
         bone.matrix_basis.identity()
+    coats = {name: source.with_name(f"{source.stem}-{name}.png") for name in recipe.get("coats", [])}
+    for name, path in coats.items():
+        if not path.is_file():
+            raise Rejected(f"the coat {name} has no file {path.name}")
     triangles = check_body(skeleton, body, recipe)
-    original, span = clean_texture(body, width)
+    originals, span = clean_texture(body, width, coats.values())
     clips = {}
     for name, wanted in sorted(recipe["clips"].items()):
         if name not in actions:
@@ -231,8 +260,9 @@ def clean(source, target, recipe):
         export_animation_mode="NLA_TRACKS",
         export_optimize_animation_size=True,
     )
-    save_original(target.with_suffix(".png"), original)
-    return f"{triangles} triangles, {len(clips)} clips, {target.stat().st_size} bytes, texture over {span} m"
+    for path, original in zip([target.with_suffix(".png"), *(target.with_name(coat.name) for coat in coats.values())], originals):
+        save_original(path, original)
+    return f"{triangles} triangles, {len(clips)} clips, {len(coats)} more coat(s), {target.stat().st_size} bytes, texture over {span} m"
 
 
 def main():
@@ -246,7 +276,8 @@ def main():
             continue
         found += 1
         source, target = (options.root / folder / f"{path.stem}.glb" for folder in ("models", "models/clean"))
-        for old in (target, target.with_suffix(".png")):
+        coats = [target.with_name(f"{path.stem}-{coat}.png") for coat in recipe.get("coats", [])]
+        for old in (target, target.with_suffix(".png"), *coats):
             old.unlink(missing_ok=True)
         try:
             print(f"{source.name}: {clean(source, target, recipe)}")
