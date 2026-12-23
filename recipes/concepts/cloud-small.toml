@@ -1,0 +1,16 @@
+series = "prop"
+status = "approved"
+version = 1
+
+subject = "A small cloud: three rounded lumps close together, one clearly larger than the two others. About twice as long as it is high. One solid, closed shape made of large flat facets, about 100 triangles, with a completely flat bottom. No thin, loose or transparent pieces, no mist. Every facet has the same colour, wall cream #EADFC8, with only soft shading between them. Single object, whole object visible, three-quarter view from slightly above, plain sky blue #9EC7E0 background, no ground, no sun, no other cloud."
+style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
+colours = ["wall_cream", "sky_day"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
