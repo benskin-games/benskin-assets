@@ -1,0 +1,16 @@
+series = "zone"
+status = "draft"
+version = 0
+
+subject = "A street in the wealthiest quarter of Yaoundé, Cameroon, by day, on a hillside. A smooth, clean asphalt avenue with white lane marks climbs in a gentle curve between paved sidewalks and tall street lamps. High white and cream walls with hedges, red bougainvillea and solid metal gates hide large villas; one looks like an embassy, with a guard booth and one guard in a plain uniform. One modern four-storey apartment building with glass balconies, and one small café terrace with parasols and a few well-dressed clients. Large old trees and royal palms give shade. Two dark SUVs are parked, one yellow taxi passes, one moto-taxi with a passenger rides up. Very few people walk. Two green wooded hills stand behind the roofs. Wide view at the height of a rider's eyes. Natural adult people. No readable writing, no brand, no flag. Main colours: asphalt #4A4A4F, cream #EADFC8, green #3F7D3A, day sky blue #9EC7E0, red #C8362B, charcoal #1E1B1A, yellow #E8B62C."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["asphalt", "wall_cream", "foliage", "sky_day", "bike_red", "charcoal", "ripe_plantain"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
