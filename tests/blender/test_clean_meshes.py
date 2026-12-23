@@ -297,6 +297,20 @@ class CleanBike(unittest.TestCase):
             along = np.linalg.svd(points - points.mean(axis=0))[2][0]
             self.assertGreater(abs(np.dot(along, up)), 0.999)
 
+    def test_the_handlebar_turns_just_behind_the_fork(self):
+        turns_at, up = self.parts["handlebar"].matrix_world.translation, self.parts["handlebar"].matrix_world.to_3x3().col[2]
+        axle = self.parts["wheel_front"].matrix_world.translation
+        self.assertAlmostEqual(turns_at.y, 0, places=3)
+        ahead = (axle - turns_at) - (axle - turns_at).dot(up) * up
+        self.assertLess(ahead.x, 0)
+        self.assertLess(ahead.length, 0.08)
+
+    def test_what_folds_or_breaks_turns_at_its_fixing_point(self):
+        for name in ("stand", "headlamp", "mirror_left", "mirror_right"):
+            place, points = np.array(self.parts[name].matrix_world.translation), self.points(name)
+            gap = np.maximum(points.min(axis=0) - place, place - points.max(axis=0)).max()
+            self.assertLess(gap, 0.03, name)
+
     def test_left_and_right_are_those_of_the_driver(self):
         # The bike looks towards -x, so its left is towards -y.
         self.assertLess(self.points("headlamp")[:, 0].max(), self.points("seat")[:, 0].min())
@@ -339,6 +353,9 @@ class RefusedParts(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertIn(reason, result.stdout)
             self.assertFalse(clean.exists())
+
+    def test_refuses_a_texture_that_is_too_heavy(self):
+        self.assert_refused("texture = 1024", "texture = 2048", "a texture of 2048 pixels")
 
     def test_refuses_a_box_with_no_piece(self):
         self.assert_refused("[0.90, -0.01, 0.56, 0.92, 0.01, 0.58]", "[3, 3, 3, 4, 4, 4]", "no piece has its middle in the box")

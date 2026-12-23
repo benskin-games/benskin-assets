@@ -11,7 +11,9 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
-TEXTURE_SIZE = 256  # A recipe may ask for another size.
+# The side of the texture in pixels, when the recipe asks for no other. More than the limit is
+# too heavy for a phone.
+TEXTURE_SIZE, TEXTURE_LIMIT = 256, 1024
 # Free texels around each piece of the texture, and samples per texel in each direction.
 GUTTER, DETAIL = 3, 8
 # Plain distance in CIELAB. People judge with CIEDE2000, and a limit of 5.
@@ -453,6 +455,9 @@ def split(thing, changes):
 
 
 def clean(source, target, recipe, expected, palette):
+    width = recipe.get("texture", TEXTURE_SIZE)
+    if not 1 <= width <= TEXTURE_LIMIT:
+        raise Rejected(f"a texture of {width} pixels, outside 1 to {TEXTURE_LIMIT}")
     thing, mesh = load(source)
     size = resize(mesh, recipe["length_m"])
     uv = mesh.loops.layers.uv.active
@@ -472,7 +477,6 @@ def clean(source, target, recipe, expected, palette):
         changes.apply()
     triangles = check_shape(mesh, recipe["triangles"])
 
-    width = recipe.get("texture", TEXTURE_SIZE)
     before, uv = pack(thing, mesh, width)
     mesh.normal_update()
 

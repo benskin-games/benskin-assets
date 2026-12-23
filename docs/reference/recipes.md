@@ -25,10 +25,10 @@ One TOML file in `recipes/meshes/` describes one mesh. It has the name of its co
 |---|---|---|
 | `length_m` | number | The real length of the longest horizontal side, in metres |
 | `triangles` | number | The limit. A mesh above it fails |
-| `texture` | number | The side of the texture in pixels. 256 when it is absent |
+| `texture` | number | The side of the texture in pixels, 1024 at most. 256 when it is absent |
 | `provider` | table | `name`, `api`, `model` and `settings` that made the mesh |
 
-`just meshes` reads `length_m`, `triangles` and the `colours` of the concept recipe.
+`just meshes` reads all the fields but `provider`, and the `colours` of the concept recipe.
 
 ## What `just meshes` does to a mesh
 
@@ -73,8 +73,9 @@ matches, and the others are the part `frame`.
 
 ## The parts of the bike
 
-The bike looks towards `-x`. Left and right are those of its driver. The axes below are those of
-the file, where `y` is up.
+The bike looks towards `-x`. Left and right are those of its driver. The axes below are those that
+the game reads in the GLB file, where `y` is up. In Blender, `z` is up: its `z` is the `y` of the
+file, and its `y` is the `-z` of the file.
 
 | Part | Turns around | Moves with it |
 |---|---|---|
