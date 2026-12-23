@@ -40,8 +40,10 @@ BONES |= {f"mixamorig:{side}{name}" for side in ("Left", "Right") for name in SI
 ANIMAL_BONES = {"hips", "spine2", "chest", "neck1", "head"} | {
     f"{end}{name}.{side}" for end in ("front", "rear") for name in ("Upr", "Lwr", "Horselink", "Toe") for side in "LR"
 }
+# Meshy has no skeleton for a bird: a Blender script made this one.
+BIRD_BONES = {"hips", "neck", "head", "tail"} | {f"{name}.{side}" for name in ("leg", "shank", "foot") for side in "LR"}
 # For each skeleton that a recipe can name: the bone that carries the movement, and the bones it must have.
-SKELETONS = {"person": (ROOT_BONE, BONES), "four-legs": ("hips", ANIMAL_BONES)}
+SKELETONS = {"person": (ROOT_BONE, BONES), "four-legs": ("hips", ANIMAL_BONES), "bird": ("hips", BIRD_BONES)}
 # The graphics chip mixes four bones for each point.
 MOST_BONES = 4
 # How far the height and the ground may be from the recipe, in metres.
