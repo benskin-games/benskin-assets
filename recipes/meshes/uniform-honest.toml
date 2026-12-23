@@ -1,6 +1,7 @@
 height_m = 1.68
 triangles = 4000
 texture = 512
+coats = ["gendarme", "intervention", "municipal"]  # other forces, in the same clothes
 
 # Poses count from 0, with 30 in a second. The tired run and the breath are the clips of the driver.
 [clips]
