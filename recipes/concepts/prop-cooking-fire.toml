@@ -1,0 +1,16 @@
+series = "prop"
+status = "approved"
+version = 1
+
+subject = "Three stones, ash and burning wood: a fire in a back yard, without its pot. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["wall_cream", "laterite_wet", "street_lamp", "bike_red"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

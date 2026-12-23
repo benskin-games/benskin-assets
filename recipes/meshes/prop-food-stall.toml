@@ -4,6 +4,10 @@ texture = 64
 texture_px = 64
 keep_colours = true  # one plain square for each shade
 
+[broken]
+cuts = [-0.07]
+inside = "laterite_dust"
+
 [provider]
 name = "blender"
 api = "script"

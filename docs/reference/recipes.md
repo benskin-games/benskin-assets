@@ -228,7 +228,8 @@ is not in a hand. It rolls 0.72 m in front of the boy and 0.20 m to his right, a
 
 ## The things of the street
 
-These models come from the approved `zone-*` images. The front of a building, a stall or a chair looks
+Most of these models come from the approved `zone-*` images. The others have no image before them: their
+concept image is a picture of the model. The front of a building, a stall or a chair looks
 towards `-y`. A vehicle looks towards `-x`, as the bike does.
 
 | Group | Models |
@@ -236,9 +237,12 @@ towards `-y`. A vehicle looks towards `-x`, as the bike does.
 | Vehicles | `prop-taxi`, `prop-car`, `prop-suv`, `prop-minibus`, `prop-truck` |
 | Market | `prop-parasol-*` in four colours, `prop-food-stall`, `prop-cloth-stall`, `prop-fruit-crate`, `prop-basket` |
 | Bar | `prop-chair-*` in three colours, `prop-plastic-table`, `prop-bottle-crates`, `prop-grill` |
-| Roadside | `prop-street-lamp`, `prop-street-lamp-broken`, `prop-power-pole`, `prop-billboard`, `prop-tyre-pile`, `prop-jerrycan` |
+| Roadside | `prop-street-lamp`, `prop-street-lamp-broken`, `prop-power-pole`, `prop-billboard`, `prop-tyre-pile`, `prop-jerrycan`, `prop-barrier`, `prop-drum` |
 | Plants | `prop-tree-large`, `prop-tree-small`, `prop-bush`, `prop-palm`, `prop-banana-plant` |
-| Buildings | `building-*`: `tin-house`, `shop`, `bar`, `two-storey`, `flats`, `unfinished`, `villa`, `kitchen`, `kiosk`, `wall`, `gate` |
+| Buildings | `building-*`: `tin-house`, `shop`, `bar`, `two-storey`, `flats`, `unfinished`, `villa`, `kitchen`, `kiosk`, `wall`, `gate`, `repair-shop`, `veranda` |
+| Back yard | `prop-washing-line`, `prop-cooking-pot`, `prop-cooking-fire` |
+| Bike | `prop-tool-box`, `prop-spanner`, `prop-padlock` |
+| Landmarks | See [The landmarks](#the-landmarks) |
 
 Each vehicle has the parts `frame`, `wheel_front_left`, `wheel_front_right`, `wheel_rear_left` and
 `wheel_rear_right`. Left is the left of its driver. A wheel turns around its own `z` in the GLB file.
@@ -246,6 +250,32 @@ The front wheels steer around their own `y`. A rear wheel of the truck is two ty
 
 Except for the vehicles, each shade fills one plain square of the texture. So 64 pixels look the same
 as 2048, and `texture_px = 64` saves memory.
+
+### Places and sizes
+
+- `building-veranda`: the bike rides along `x`, between the wall and the posts. The way is 2.3 m wide, with a
+  ramp at each end. The floor is 0.16 m high.
+- `prop-cooking-pot` stands on `prop-cooking-fire`, 0.17 m above the ground. The two are separate, so the pot
+  can fall.
+- `prop-padlock`: its chain goes around the tyre and the rim of a wheel. The wheel passes through along `y`.
+
+### What replaces a thing after a hit
+
+`prop-drum-dented` replaces `prop-drum`, and `prop-fruit-crate-smashed` replaces `prop-fruit-crate`. They are
+whole models. The barrier, both stalls, the chairs and the plastic table break into pieces: see
+[A mesh that breaks](#a-mesh-that-breaks).
+
+### The landmarks
+
+Each neighbourhood has one landmark that a player sees from far.
+
+| Neighbourhood | Model | Height |
+|---|---|---|
+| Market | `building-market-hall` | 17.7 m |
+| Housing estate | `building-water-tower` | 25.2 m |
+| Bus station | `building-station-gate`: vehicles pass through the gate, 8 m wide and 5 m high | 18.4 m |
+| Crossroads | `building-monument` | 14.6 m |
+| Lowland | `prop-kapok-tree` | 22.5 m |
 
 ## The people and animals who cross the street
 
