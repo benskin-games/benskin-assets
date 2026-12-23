@@ -200,6 +200,23 @@ The basic bike needs no model: hide `rack`, `guard_left`, `guard_right` and `mir
 
 The sticks lie along `x`. No movement holds these things yet.
 
+## The things of the street
+
+These models come from the approved `zone-*` images. The front of a building, a stall or a chair looks
+towards `-y`. A vehicle looks towards `-x`, as the bike does, and its wheels do not turn.
+
+| Group | Models |
+|---|---|
+| Vehicles | `prop-taxi`, `prop-car`, `prop-suv`, `prop-minibus`, `prop-truck` |
+| Market | `prop-parasol-*` in four colours, `prop-food-stall`, `prop-cloth-stall`, `prop-fruit-crate`, `prop-basket` |
+| Bar | `prop-chair-*` in three colours, `prop-plastic-table`, `prop-bottle-crates`, `prop-grill` |
+| Roadside | `prop-street-lamp`, `prop-street-lamp-broken`, `prop-power-pole`, `prop-billboard`, `prop-tyre-pile`, `prop-jerrycan` |
+| Plants | `prop-tree-large`, `prop-tree-small`, `prop-bush`, `prop-palm`, `prop-banana-plant` |
+| Buildings | `building-*`: `tin-house`, `shop`, `bar`, `two-storey`, `flats`, `unfinished`, `villa`, `kitchen`, `kiosk`, `wall`, `gate` |
+
+Except for the vehicles, each shade fills one plain square of the texture. So 64 pixels look the same
+as 2048, and `texture_px = 64` saves memory.
+
 ## The people and animals who cross the street
 
 Each figure of the `crossing-*` images is a model of its own, except the man with the handcart: the

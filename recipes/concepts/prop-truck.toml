@@ -1,0 +1,16 @@
+series = "prop"
+status = "approved"
+version = 1
+
+subject = "The old truck with a grey tarpaulin, cut out of the approved image zone-main-road, without a brand badge."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["sheet_metal", "laterite_dust", "charcoal"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = ["concepts/zone-main-road.png, CC-BY-4.0"]

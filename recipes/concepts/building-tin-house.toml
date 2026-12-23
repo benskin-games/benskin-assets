@@ -1,0 +1,16 @@
+series = "building"
+status = "approved"
+version = 1
+
+subject = "A low house with a sheet roof, a barred window and red shutters, as in the approved image zone-street-day. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["wall_cream", "laterite_dust", "sheet_metal", "laterite", "charcoal", "bike_red"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = ["concepts/zone-street-day.png, CC-BY-4.0"]

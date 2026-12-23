@@ -1,0 +1,12 @@
+# It looks towards -x, as the bike does. A Blender script closed its small holes.
+# Meshy invented a bad front. A script painted new headlamps and a new grille.
+length_m = 4.7
+triangles = 2000
+texture = 512
+keep_colours = true  # glass, lamps and rust
+
+[provider]
+name = "meshy"
+api = "image-to-3d"
+model = "meshy-t2.5"
+settings = { target_polycount = 1900, texture_model = "meshy-n1" }

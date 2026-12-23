@@ -1,0 +1,16 @@
+series = "building"
+status = "approved"
+version = 1
+
+subject = "A wooden kiosk with goods on its counter, as in the approved image zone-small-town. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["laterite_wet", "laterite_dust", "foliage", "charcoal", "bike_red", "ripe_plantain", "wall_cream", "cloth_blue", "laterite", "sheet_metal"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = ["concepts/zone-small-town.png, CC-BY-4.0"]

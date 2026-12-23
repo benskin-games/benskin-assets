@@ -1,0 +1,16 @@
+series = "prop"
+status = "approved"
+version = 1
+
+subject = "A wooden table with plantains, tomatoes and yams, and two crates in front of it, as in the approved image zone-market-lane. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["laterite_wet", "foliage", "ripe_plantain", "laterite_dust", "bike_red", "laterite"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = ["concepts/zone-market-lane.png, CC-BY-4.0"]
