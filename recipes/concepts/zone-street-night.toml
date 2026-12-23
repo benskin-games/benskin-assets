@@ -13,4 +13,4 @@ model = "google/nano-banana-3/edit"
 
 [licence]
 output = "CC-BY-4.0"
-references = ["concepts/zone-street-day.png, CC-BY-4.0"]
+references = ["an earlier try of zone-street-day, CC-BY-4.0"]

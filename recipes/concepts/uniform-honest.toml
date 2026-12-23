@@ -2,9 +2,9 @@ series = "uniform"
 status = "draft"
 version = 0
 
-subject = "An honest police officer of an invented country, a woman about 35 years old, polite and straight. Natural adult proportions, about six and a half heads tall, strong simple hands, a calm natural face with small simple features, dark brown skin. A likeable person with dignity, not a caricature: no exaggerated lips, nose, eyes or teeth. Neat blue uniform, invented: blue shirt tucked in, blue trousers, black belt, black boots, blue cap. One large round plain yellow badge on the chest, very visible. One hand up, palm open, to ask a driver to stop, the other arm down. Beside her, a proper red and cream road barrier with a round warm lamp that shines. No weapon. No real insignia, no flag, no letters. Standing, three-quarter front view from slightly above. Whole body visible with empty space around it, plain light background, no ground, no writing. Main colours: blue #2F62A8, yellow #E8B62C, warm light #FFC870, red #C8362B, cream #EADFC8, charcoal #1E1B1A, dark brown #6B3219."
-style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
-colours = ["cloth_blue", "ripe_plantain", "street_lamp", "bike_red", "wall_cream", "charcoal", "laterite_wet"]
+subject = "A police officer at a road check in a Central African city, a woman about 36 years old, firm and correct. Serious, realistic adult proportions, seven and a half heads tall, small head, angular face with hard planes, tired eyes, skin dark brown. Not cute, not a toy, not a caricature. Clothes worn, creased and dusty at the hem. Believable invented uniform for Central Africa: light blue long-sleeved shirt tucked in, dark navy trousers, black belt, dark navy beret. No weapon, no real insignia, no flag, no letters. Plain round yellow badge on the chest, black boots. One arm raised, palm open, to stop a driver. Standing, three-quarter front view. Whole body visible, plain light background, no ground, no other people, no writing. Main colours: day sky blue #9EC7E0, night blue #1B2340, yellow #E8B62C, charcoal #1E1B1A, dark brown #6B3219."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["sky_day", "sky_night", "ripe_plantain", "charcoal", "laterite_wet"]
 
 [provider]
 name = "fal"

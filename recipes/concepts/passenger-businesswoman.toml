@@ -2,9 +2,9 @@ series = "passenger"
 status = "draft"
 version = 0
 
-subject = "A busy businesswoman from Cameroon, about 40 years old, client of a moto-taxi. Natural adult proportions, about six and a half heads tall, strong simple hands, a calm natural face with small simple features, dark brown skin. A likeable person with dignity, not a caricature: no exaggerated lips, nose, eyes or teeth. She has two phones and no patience: one phone at her ear, the other in her other hand, and she looks at the second one with one eyebrow raised. Elegant blue jacket and knee-length blue skirt, cream blouse, black low shoes, black shoulder bag, black hair in a neat bun, small warm gold earrings. Standing, three-quarter front view from slightly above. Whole body visible with empty space around it, plain light background, no ground, no other people, no writing. Main colours: blue #2F62A8, cream #EADFC8, charcoal #1E1B1A, warm light #FFC870, dark brown #6B3219."
-style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
-colours = ["cloth_blue", "wall_cream", "charcoal", "street_lamp", "laterite_wet"]
+subject = "A hurried businesswoman in Douala, Cameroon, about 42 years old, visibly irritated. Serious, realistic adult proportions, seven and a half heads tall, small head, angular face with hard planes, tired eyes, skin dark brown. Not cute, not a toy, not a caricature. Clothes worn, creased and dusty at the hem. One phone at her ear, a second phone in her other hand, jaw tight, frowning. Fitted blue jacket and knee-length skirt, cream blouse, black low shoes with red dust, black shoulder bag, braided hair tied back. Standing, three-quarter front view. Whole body visible, plain light background, no ground, no other people, no writing. Main colours: blue #2F62A8, cream #EADFC8, charcoal #1E1B1A, dark brown #6B3219."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["cloth_blue", "wall_cream", "charcoal", "laterite_wet"]
 
 [provider]
 name = "fal"

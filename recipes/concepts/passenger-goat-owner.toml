@@ -2,8 +2,8 @@ series = "passenger"
 status = "draft"
 version = 0
 
-subject = "A calm man from Cameroon, about 50 years old, client of a moto-taxi, who holds a goat in both arms. Natural adult proportions, about six and a half heads tall, strong simple hands, a calm natural face with small simple features, dark brown skin. A likeable person with dignity, not a caricature: no exaggerated lips, nose, eyes or teeth. The man is perfectly calm. The goat is not: it is small, cream with one brown patch, its legs kick in the air, its mouth is open. Nobody is hurt. Simple green long shirt, brown trousers, sandals, short grey-black hair. The man and the goat read as two clear shapes. Standing, three-quarter front view from slightly above. Whole body visible with empty space around it, plain light background, no ground, no other people, no writing. Main colours: green #3F7D3A, laterite #A8532B, cream #EADFC8, charcoal #1E1B1A, dark brown #6B3219."
-style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
+subject = "A farmer from western Cameroon, about 52 years old, who takes a goat to town. Serious, realistic adult proportions, seven and a half heads tall, small head, angular face with hard planes, tired eyes, skin dark brown. Not cute, not a toy, not a caricature. Clothes worn, creased and dusty at the hem. He is stern and unmoved, with a grey stubble beard. He holds a cream and brown goat against his chest with both arms, and it struggles. Faded green shirt with rolled sleeves, brown trousers, black rubber sandals, old cap. Standing, three-quarter front view. Whole body visible, plain light background, no ground, no other people, no writing. Main colours: green #3F7D3A, laterite #A8532B, cream #EADFC8, charcoal #1E1B1A, dark brown #6B3219."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
 colours = ["foliage", "laterite", "wall_cream", "charcoal", "laterite_wet"]
 
 [provider]

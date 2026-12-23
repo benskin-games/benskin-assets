@@ -1,0 +1,16 @@
+series = "zone"
+status = "draft"
+version = 0
+
+subject = "A calm, wealthier residential street in a city in Cameroon by day. The road is well paved with grey interlocking blocks, clean and even, with a gutter and a kerb. High cream walls with metal gates, two-storey villas with balconies behind them, palm and mango trees, one guard on a chair, one parked car, one yellow moto-taxi far away. Very few people. Wide view at the height of a rider's eyes. Natural adult people, not cute. No readable writing, no brand, no flag. Main colours: asphalt #4A4A4F, cream #EADFC8, sheet metal #9FA8AB, green #3F7D3A, laterite #A8532B, day sky blue #9EC7E0."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["asphalt", "wall_cream", "sheet_metal", "foliage", "laterite", "sky_day"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
