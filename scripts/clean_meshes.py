@@ -519,7 +519,13 @@ def main():
     options = argparse.ArgumentParser()
     options.add_argument("--root", type=Path, default=Path(__file__).parent.parent)
     options = options.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
-    read = lambda path: tomllib.loads((options.root / path).read_text())
+
+    def read(path):
+        try:
+            return tomllib.loads((options.root / path).read_text())
+        except FileNotFoundError:
+            raise FileNotFoundError(f"{path} not found") from None
+
     palette = read("style/palette.toml")["colours"]
     sources = sorted((options.root / "models").glob("*.glb"))
     failures = 0

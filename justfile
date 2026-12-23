@@ -18,6 +18,10 @@ recipes:
     python -m unittest discover -s tests
     python scripts/check_recipes.py
 
+# Measure the colours of an image against the palette
+colours image:
+    python scripts/check_colours.py {{image}}
+
 # Clean every mesh of models/ into models/clean/
 meshes:
     {{ blender }} scripts/clean_meshes.py
