@@ -5,6 +5,26 @@ triangles = 2000
 texture = 512
 keep_colours = true  # glass, lamps and rust
 
+[[parts]]
+name = "wheel_front_left"
+at = [[-1.35, -0.74, 0.29, -1.25, -0.64, 0.39]]
+turns_at = [-1.300, -0.694, 0.336]
+
+[[parts]]
+name = "wheel_front_right"
+at = [[-1.35, 0.64, 0.29, -1.25, 0.74, 0.39]]
+turns_at = [-1.300, 0.694, 0.336]
+
+[[parts]]
+name = "wheel_rear_left"
+at = [[1.26, -0.74, 0.29, 1.36, -0.64, 0.39]]
+turns_at = [1.311, -0.694, 0.336]
+
+[[parts]]
+name = "wheel_rear_right"
+at = [[1.26, 0.64, 0.29, 1.36, 0.74, 0.39]]
+turns_at = [1.311, 0.694, 0.336]
+
 [provider]
 name = "meshy"
 api = "image-to-3d"

@@ -1,0 +1,54 @@
+# The interface
+
+The icons are in `icons/`, one SVG file each. The font and the text sizes are in `style/type.toml`.
+
+## The icons
+
+| Icon | Where the game shows it |
+|---|---|
+| `mood-worried` | Above a client who is worried |
+| `mood-wants-off` | Above a client who wants to get off |
+| `map-driver` | In the middle of the map. The point shows where the driver goes |
+| `map-destination` | On the map, where the client goes |
+| `map-repair-shop` | On the map, at the repair shop |
+| `get-off`, `get-on` | On the button of a stopped bike |
+| `money` | Beside an amount |
+| `pause`, `close`, `check` | In the menus. `check` marks what the bike already has |
+| `umbrella`, `padlock`, `finish` | At the counter of the repair shop |
+
+A calm client shows no icon. The map has no icon for the police or for bandits, because it never
+shows them.
+
+## The format of an icon
+
+- The box is 64 by 64, and the icon has no background.
+- The shapes are polygons and lines with straight sides, as the models have.
+- Each colour comes from `style/palette.toml`.
+- A dark edge goes around an icon that the game draws over the street.
+- Two icons for the same place have two outlines, so that they read without colour.
+
+`just recipes` checks the box, the shapes and the colours. A person checks the rest.
+
+## The colours of text
+
+| Text | Background | Contrast |
+|---|---|---|
+| `wall_cream` | `charcoal` | 12.9 |
+| `ripe_plantain` | `charcoal` | 9.1 |
+| `charcoal` | `ripe_plantain` | 9.1 |
+| `wall_cream` | `asphalt` | 6.7 |
+
+WCAG AA asks for 4.5. `bike_red` never carries text: cream on it reaches only 4.0.
+
+## The font
+
+Baloo 2 is under the SIL Open Font License 1.1. A game may contain it, sold or free, when the
+licence text comes with it. Nobody may sell the font alone.
+
+It has every French accent. It does not have:
+
+- U+202F, the narrow space before `?` and `!` in French. Use U+00A0.
+- `ɔ`, `ɛ`, `ɓ` and `ɗ`, which some languages of Cameroon use.
+
+Each file is 420 kB, because it also holds Devanagari. With only the Latin letters it is 93 kB. The
+licence allows that change, because the font has no reserved name.

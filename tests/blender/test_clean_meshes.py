@@ -507,6 +507,46 @@ class CleanHandcart(unittest.TestCase):
         self.assertEqual([self.clean.read_bytes(), self.clean.with_suffix(".png").read_bytes()], first)
 
 
+class CleanVehicles(unittest.TestCase):
+    """The game turns the wheels of each vehicle, and steers those in front."""
+
+    # The radius of the front and of the rear wheels, in metres.
+    RADII = {"taxi": (0.31, 0.30), "car": (0.31, 0.31), "suv": (0.40, 0.39), "minibus": (0.34, 0.35), "truck": (0.54, 0.47)}
+
+    def test_each_wheel_turns_around_its_axle_and_stands_on_the_ground(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in ("concepts", "meshes"):
+                (root / "recipes" / name).mkdir(parents=True)
+            shutil.copytree(ROOT / "style", root / "style")
+            (root / "models").mkdir()
+            for name in self.RADII:
+                for kind in ("concepts", "meshes"):
+                    shutil.copy(ROOT / f"recipes/{kind}/prop-{name}.toml", root / "recipes" / kind)
+                shutil.copy(ROOT / f"models/prop-{name}.glb", root / "models")
+            result = run(root)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            for name, radii in self.RADII.items():
+                with self.subTest(name):
+                    self.check_wheels(root / f"models/clean/prop-{name}.glb", radii)
+
+    def check_wheels(self, path, radii):
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        bpy.ops.import_scene.gltf(filepath=str(path))
+        bpy.context.view_layer.update()
+        parts = {thing.name: thing for thing in bpy.context.scene.objects if thing.type == "MESH"}
+        wheels = {f"wheel_{end}_{side}" for end in ("front", "rear") for side in ("left", "right")}
+        self.assertEqual(set(parts), wheels | {"frame"})
+        for name in wheels:
+            end, side = name.split("_")[1:]
+            place, points = parts[name].matrix_world.translation, np.array([vert.co for vert in parts[name].data.vertices])
+            radius = np.hypot(points[:, 0], points[:, 2]).max()
+            self.assertAlmostEqual(radius, radii[end == "rear"], delta=0.03, msg=name)
+            # A wheel that is not round enough would jump up and down.
+            self.assertAlmostEqual(place.z + points[:, 2].min(), 0, delta=0.03, msg=name)
+            self.assertEqual((place.x < 0, place.y < 0), (end == "front", side == "left"), name)
+
+
 class Colours(unittest.TestCase):
     def test_lab_matches_the_published_value_of_srgb_red(self):
         np.testing.assert_allclose(script.to_lab(np.array([1.0, 0, 0])), [53.24, 80.09, 67.20], atol=0.05)

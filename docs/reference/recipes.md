@@ -83,8 +83,9 @@ skeleton, its shape and the colours of its texture.
 |---|---|
 | `poses` | The first and the last pose to keep, counted from 0, with 30 in a second. The whole clip when it is absent |
 | `loop` | `false` for a movement that plays once. A loop when it is absent |
+| `keep_place` | `true` keeps the body where the source file has it, so that two clips join. The clean file centres it when absent |
 
-The clean file never moves the character forward, because the game does. When `poses` cuts a loop out
+Without `keep_place`, the clean file never moves the character forward, because the game does. When `poses` cuts a loop out
 of a longer clip, its last 6 poses melt into the 6 before its start.
 
 The run fails when:
@@ -198,13 +199,26 @@ The basic bike needs no model: hide `rack`, `guard_left`, `guard_right` and `mir
 | `prop-football` | `crossing-football-boy`, at his feet |
 | `prop-hoop-tyre`, `prop-hoop-stick` | `crossing-tyre-boy` |
 
-The sticks lie along `x`. No movement holds these things yet.
+The sticks lie along `x`. In the clip `walk_carry`, the hand holds the thing. The boy with the tyre also
+has `run_carry`. The game hangs the clean mesh from the bone of the hand, with the place and the turn
+of this table. They are those of the GLB file, and a turn is a quaternion `x, y, z, w`.
+
+| Model | Bone | Place | Turn |
+|---|---|---|---|
+| `prop-packet-box` | `mixamorig:LeftHand` | `0.018, 0.025, 0.026` | `0.538, 0.766, 0.336, 0.101` |
+| `prop-black-umbrella` | `mixamorig:LeftHand` | `0.083, 0.068, -0.071` | `-0.356, 0.738, 0.569, 0.071` |
+| `prop-shopping-bag` | `mixamorig:LeftHand` | `0.058, 0.532, 0.007` | `-0.883, 0.036, 0.467, 0.015` |
+| `prop-herder-stick` | `mixamorig:LeftHand` | `-0.086, 0.102, 0.148` | `-0.300, -0.813, -0.450, 0.215` |
+| `prop-hoop-stick` | `mixamorig:RightHand` | `-0.039, 0.267, 0.010` | `0.687, 0.719, 0.062, 0.086` |
+
+The hand keeps its direction during the whole clip, so the umbrella and the bag stay upright. The tyre
+is not in a hand. It rolls 0.72 m in front of the boy and 0.20 m to his right, and the game turns it.
 
 ## The things of the street
 
 Most of these models come from the approved `zone-*` images. The others have no image before them: their
 concept image is a picture of the model. The front of a building, a stall or a chair looks
-towards `-y`. A vehicle looks towards `-x`, as the bike does, and its wheels do not turn.
+towards `-y`. A vehicle looks towards `-x`, as the bike does.
 
 | Group | Models |
 |---|---|
@@ -217,6 +231,10 @@ towards `-y`. A vehicle looks towards `-x`, as the bike does, and its wheels do 
 | Back yard | `prop-washing-line`, `prop-cooking-pot`, `prop-cooking-fire` |
 | Bike | `prop-tool-box`, `prop-spanner`, `prop-padlock` |
 | Landmarks | See [The landmarks](#the-landmarks) |
+
+Each vehicle has the parts `frame`, `wheel_front_left`, `wheel_front_right`, `wheel_rear_left` and
+`wheel_rear_right`. Left is the left of its driver. A wheel turns around its own `z` in the GLB file.
+The front wheels steer around their own `y`. A rear wheel of the truck is two tyres on one axle.
 
 Except for the vehicles, each shade fills one plain square of the texture. So 64 pixels look the same
 as 2048, and `texture_px = 64` saves memory.
@@ -279,3 +297,27 @@ degrees more, for the brakes. The game can mix the two.
 
 He looks towards `+z`. When he looks the same way as the bike, his origin is 0.17 m behind the origin
 of the bike, on the ground.
+
+## The driver off the bike
+
+| Clip of `driver` | What he does |
+|---|---|
+| `anger` | He kicks the air, then throws his arms open twice. 4.3 seconds, once |
+| `repair_kneel` | He goes down on one knee. 1.7 seconds, once. Backwards, he stands up again |
+| `repair` | On his knee, he works on a wheel with both hands. A loop of 2 seconds |
+| `pay` | He takes money from his pocket, counts it and hands it over with his right hand. 5.2 seconds, once |
+
+`repair` starts in the last pose of `repair_kneel`. The wheel that he repairs is 0.42 m in front of his
+origin. The front wheel of the bike fits when the bike stands across his way. His right hand passes the
+money at about 3.5 to 4.2 seconds. No clip holds a tool or notes: the hands are empty.
+
+## The passengers on the bike
+
+In the clip `ride` of the six `passenger-*` models, the passenger sits behind the driver. The first
+pose is upright. In the last one, a third of a second later, the brakes throw the passenger forward by
+18 degrees. The game picks the time of the clip that fits the brakes. The men sit astride. The market
+trader and the businesswoman wear a skirt, so they sit sideways with both legs on the left.
+
+The origin of a passenger is on the ground, 0.60 m behind the origin of the bike.
+
+In the clip `wave`, the passenger stands at the side of the road and calls a moto with the right hand.

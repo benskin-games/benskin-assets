@@ -187,7 +187,8 @@ def clean_clip(skeleton, name, action, wanted):
     if first < before:
         raise Rejected(f"the loop {name} needs {BLEND} poses before its start")
     poses = read_poses(skeleton, action, first - before, last)
-    stay_in_place(skeleton, poses, before, loops)
+    if not wanted.get("keep_place", False):
+        stay_in_place(skeleton, poses, before, loops)
     if before:
         poses = close_loop(poses)
     if loops:

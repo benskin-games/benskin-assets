@@ -13,10 +13,11 @@ setup:
 # Everything CI checks
 check: recipes mesh-tests guard docs
 
-# Recipe format and its tests
+# Format of the recipes and of the icons, and their tests
 recipes:
     python -m unittest discover -s tests
     python scripts/check_recipes.py
+    python scripts/check_icons.py
 
 # Measure the colours of an image against the palette
 colours image:
