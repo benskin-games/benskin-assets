@@ -96,6 +96,10 @@ The run fails when:
 
 Every person has the same skeleton, that of Mixamo. So a movement made for one plays on another.
 
+The two bandits share one image. The man with the cap is `bandit-cap-disguised` before he covers his
+face and `bandit-cap-revealed` after. The man with the open shirt is `bandit-shirt-disguised` and
+`bandit-shirt-revealed`. Both files of a man have the same height, skeleton and clips.
+
 Each coat becomes `models/clean/<model>-<coat>.png`. The game draws the clean GLB with that texture.
 
 ## A mesh with named parts
