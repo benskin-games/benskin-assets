@@ -1,0 +1,16 @@
+series = "prop"
+status = "draft"
+version = 0
+
+subject = "Three pupils in Cameroon who cross a road on the way home from school, side by side: a secondary school girl of 15 in a plain sky blue uniform dress, a secondary school boy of 14 in a khaki shirt and khaki trousers, and a primary school boy of 8 in a blue shirt and blue shorts who runs a step ahead. Serious, realistic proportions for their age, angular faces with hard planes, skin dark brown. Not cute, not toys, not caricatures. Schoolbags on their backs, dusty shoes and sandals. They look to the side for traffic. Every figure stands apart from the others with a clear gap, whole body visible, three-quarter view from slightly above, plain light background, no ground, no writing. Main colours: blue #2F62A8, day sky blue #9EC7E0, dusty laterite #C98B5E, charcoal #1E1B1A, dark brown #6B3219."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["cloth_blue", "sky_day", "laterite_dust", "charcoal", "laterite_wet"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

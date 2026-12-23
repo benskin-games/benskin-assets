@@ -1,0 +1,16 @@
+series = "prop"
+status = "draft"
+version = 0
+
+subject = "Four adults who cross a busy road in Douala, Cameroon: a mother who carries her baby on her back in a printed cloth and holds a bag, a street seller who walks with a flat box of small packets on his shoulder, an old woman with a black umbrella against the sun, and a muscular man who pushes a two-wheeled wooden handcart loaded with sacks. Serious, realistic proportions for their age, angular faces with hard planes, skin dark brown. Not cute, not toys, not caricatures. Worn everyday clothes, sandals, tired faces. Every figure stands apart from the others with a clear gap, whole body visible, three-quarter view from slightly above, plain light background, no ground, no writing. Main colours: blue #2F62A8, yellow #E8B62C, red #C8362B, green #3F7D3A, cream #EADFC8, charcoal #1E1B1A, dark brown #6B3219."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["cloth_blue", "ripe_plantain", "bike_red", "foliage", "wall_cream", "charcoal", "laterite_wet"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

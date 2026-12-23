@@ -1,0 +1,16 @@
+series = "prop"
+status = "draft"
+version = 0
+
+subject = "Three children in a popular quarter of Douala, Cameroon, who play in the street and forget the traffic: a boy of 10 runs after a worn football, a girl of 9 in a simple dress jumps aside, and a boy of 8 rolls an old bicycle tyre with a stick. Serious, realistic proportions for their age, angular faces with hard planes, skin dark brown. Not cute, not toys, not caricatures. T-shirts, shorts and plastic sandals, faded and dusty, all fully dressed. Every figure stands apart from the others with a clear gap, whole body visible, three-quarter view from slightly above, plain light background, no ground, no writing. Main colours: red #C8362B, yellow #E8B62C, green #3F7D3A, blue #2F62A8, charcoal #1E1B1A, dark brown #6B3219."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["bike_red", "ripe_plantain", "foliage", "cloth_blue", "charcoal", "laterite_wet"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
