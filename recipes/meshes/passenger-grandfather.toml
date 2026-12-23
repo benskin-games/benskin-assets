@@ -10,6 +10,8 @@ run_tired = { poses = [79, 103] }
 catch_breath = { poses = [131, 210], loop = false }  # from the moment he stands still
 ride = { loop = false }  # he sits behind the driver: from upright to thrown forward by the brakes
 wave = {}  # he calls a moto from the side of the road
+wait_carry = {}  # stands and holds the things
+walk_carry = {}
 
 [provider]
 name = "meshy"

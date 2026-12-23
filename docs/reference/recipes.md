@@ -166,11 +166,23 @@ The handcart looks towards `-x`, as the bike does. Its push bar is at `x` = 0.98
 The model `handcart-pusher` is the man who pushes it. In his clip `push`, his hands hold the bar when
 he stands 0.32 m behind it and looks the same way as the cart.
 
-## The tray of the market trader
+## The things that passengers hold
 
-`prop-plantain-tray` is not part of `passenger-market-trader`. The game puts it on her bone
-`mixamorig:Head`. The tray is 0.56 m wide. Its lowest point sits 2.5 cm below the top of her
-headscarf.
+Four passengers hold their things in two clips: `wait_carry` standing and `walk_carry` walking. The
+things are models of their own. The game hangs the clean mesh from the bone of this table, with the
+place and the turn of the GLB file. A turn is a quaternion `x, y, z, w`.
+
+| Passenger | Model | Bone | Place | Turn |
+|---|---|---|---|---|
+| `passenger-market-trader` | `prop-plantain-tray` | `mixamorig:Head` | `-0.017, 0.225, -0.023` | `-0.064, 0.037, 0.037, 0.997` |
+| `passenger-goat-owner` | `goat`, at 0.62 of its size | `mixamorig:Spine2` | `-0.011, -0.273, 0.214` | `0.134, 0.694, 0.170, 0.687` |
+| `passenger-grandfather` | `prop-walking-stick` | `mixamorig:RightHand` | `-0.621, 0.562, 0.550` | `-0.802, -0.216, -0.331, 0.447` |
+| `passenger-grandfather` | `prop-radio` | `mixamorig:LeftHand` | `0.035, 0.133, -0.005` | `0.099, -0.444, -0.700, 0.550` |
+| `passenger-businesswoman` | `prop-phone` | `mixamorig:RightHand` | `-0.044, 0.009, -0.004` | `0.086, -0.344, -0.226, 0.907` |
+| `passenger-businesswoman` | `prop-phone` | `mixamorig:LeftHand` | `0.039, 0.037, -0.005` | `0.081, 0.367, 0.201, 0.905` |
+
+The goat plays its clip `carried`: its legs hang and it looks around. The walking stick touches the
+ground together with the left foot.
 
 ## The parts of the bike's variants
 

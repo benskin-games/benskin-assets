@@ -274,7 +274,7 @@ class CleanZebu(unittest.TestCase):
 
 
 class CleanPassengers(unittest.TestCase):
-    """The six passengers: how they sit behind the driver, and how they call him."""
+    """The six passengers: how they sit behind the driver, how they call him, and how four hold their things."""
 
     @classmethod
     def setUpClass(cls):
@@ -289,13 +289,17 @@ class CleanPassengers(unittest.TestCase):
             shutil.copy(ROOT / f"models/{name}.glb", root / "models")
         result = run(root)
         assert result.returncode == 0, result.stdout + result.stderr
-        cls.joints = {}
+        cls.joints, cls.heads = {}, {}
         for name in names:
             skeleton, _, actions = script.load_character(root / f"models/clean/{name}.glb")
             bones = [bone.removeprefix("mixamorig:") for bone in skeleton.pose.bones.keys()]
-            for clip in ("ride", "wave"):
+            for clip in {"ride", "wave", "wait_carry", "walk_carry"} & set(actions):
                 poses = script.read_poses(skeleton, actions[clip], 0, round(actions[clip].frame_range[1]))
-                places = np.array([script.joints(skeleton, pose) for pose in poses])
+                places, cls.heads[name, clip] = [], []
+                for pose in poses:
+                    places.append(script.joints(skeleton, pose))
+                    cls.heads[name, clip].append(skeleton.pose.bones["mixamorig:Head"].matrix.to_quaternion())
+                places = np.array(places)
                 cls.joints[name, clip] = {bone: places[:, i] for i, bone in enumerate(bones)}
 
     def each(self, clip):
@@ -328,6 +332,30 @@ class CleanPassengers(unittest.TestCase):
                     self.assertLess(np.abs(joints[side + "Foot"] - joints[side + "Foot"][0]).max(), 0.005)
                 self.assertGreater((joints["RightHand"] - joints["Head"])[:, 2].min(), 0)
                 self.assertGreater(np.ptp(joints["RightHand"][:, 0]), 0.1)
+
+    def test_a_hand_that_holds_stays_at_the_chest_or_the_head(self):
+        # The thing hangs from the hand, the chest or the head. A hand that moves away from it lets it go.
+        follows = {
+            "businesswoman": {"Right": "Head", "Left": "Spine2"},
+            "goat-owner": {"Right": "Spine2", "Left": "Spine2"},
+            "grandfather": {"Left": "Spine2"},
+            "market-trader": {"Left": "Head", "Right": "Spine2"},
+        }
+        self.assertEqual({name for name, clip in self.joints if clip == "walk_carry"}, {f"passenger-{name}" for name in follows})
+        for name, hands in follows.items():
+            for side, bone in hands.items():
+                with self.subTest(name, side=side):
+                    clips = [self.joints[f"passenger-{name}", clip] for clip in ("wait_carry", "walk_carry")]
+                    away = np.concatenate([np.linalg.norm(joints[side + "Hand"] - joints[bone], axis=1) for joints in clips])
+                    self.assertLess(np.ptp(away), 0.01)
+
+    def test_the_head_under_the_tray_never_tilts(self):
+        turns = self.heads["passenger-market-trader", "wait_carry"] + self.heads["passenger-market-trader", "walk_carry"]
+        self.assertLess(max(turns[0].rotation_difference(turn).angle for turn in turns), 0.02)
+
+    def test_the_hand_on_the_walking_stick_goes_with_the_left_foot(self):
+        joints = self.joints["passenger-grandfather", "walk_carry"]
+        self.assertGreater(np.corrcoef(joints["RightHand"][:, 1], joints["LeftToeBase"][:, 1])[0, 1], 0.95)
 
 
 class CleanPusher(unittest.TestCase):
