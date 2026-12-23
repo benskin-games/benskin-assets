@@ -1,0 +1,16 @@
+series = "prop"
+status = "draft"
+version = 0
+
+subject = "The blue steel drum after a bike hit it, with a deep dent. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["cloth_blue", "laterite"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

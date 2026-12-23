@@ -1,8 +1,12 @@
 length_m = 0.851
-triangles = 100
+triangles = 240
 texture = 64
 texture_px = 64
 keep_colours = true  # one plain square for each shade
+
+[broken]
+cuts = [-0.12]
+inside = "wall_cream"
 
 [provider]
 name = "blender"

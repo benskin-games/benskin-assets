@@ -1,8 +1,12 @@
 length_m = 1.801
-triangles = 600
+triangles = 820
 texture = 64
 texture_px = 64
 keep_colours = true  # one plain square for each shade
+
+[broken]
+cuts = [0.0]
+inside = "laterite_dust"
 
 [provider]
 name = "blender"

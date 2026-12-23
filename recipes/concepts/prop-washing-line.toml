@@ -1,0 +1,16 @@
+series = "prop"
+status = "draft"
+version = 0
+
+subject = "A washing line between two wooden posts, with a pagne, two shirts, trousers and a cloth. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["laterite_wet", "sheet_metal", "foliage", "ripe_plantain", "wall_cream", "charcoal", "bike_red", "cloth_blue", "laterite_dust"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
