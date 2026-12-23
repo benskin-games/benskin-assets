@@ -280,3 +280,14 @@ of the bike, on the ground.
 `repair` starts in the last pose of `repair_kneel`. The wheel that he repairs is 0.42 m in front of his
 origin. The front wheel of the bike fits when the bike stands across his way. His right hand passes the
 money at about 3.5 to 4.2 seconds. No clip holds a tool or notes: the hands are empty.
+
+## The passengers on the bike
+
+In the clip `ride` of the six `passenger-*` models, the passenger sits behind the driver. The first
+pose is upright. In the last one, a third of a second later, the brakes throw the passenger forward by
+18 degrees. The game picks the time of the clip that fits the brakes. The men sit astride. The market
+trader and the businesswoman wear a skirt, so they sit sideways with both legs on the left.
+
+The origin of a passenger is on the ground, 0.60 m behind the origin of the bike.
+
+In the clip `wave`, the passenger stands at the side of the road and calls a moto with the right hand.
