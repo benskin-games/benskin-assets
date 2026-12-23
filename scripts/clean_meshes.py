@@ -11,11 +11,16 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
-# The side of the texture in pixels, when the recipe asks for no other. More than the limit is
-# too heavy for a phone.
+# The side of the texture in the GLB in pixels, when the recipe asks for no other. More than the
+# limit is too heavy for a phone.
 TEXTURE_SIZE, TEXTURE_LIMIT = 256, 1024
-# Free texels around each piece of the texture, and samples per texel in each direction.
-GUTTER, DETAIL = 3, 8
+# The side of the texture beside the GLB, from which the game bakes the sizes that it streams.
+ORIGINAL_SIZE = 2048
+# Free texels around each piece of the texture, at the size in the GLB.
+GUTTER = 3
+# Free texels around all the pieces of one colour, at the original size. At 64 px, a texel is 32
+# of them, and the graphics chip reads half a texel further. Two more, for rounding.
+COLOUR_GUTTER = 32 + 16 + 2
 # Plain distance in CIELAB. People judge with CIEDE2000, and a limit of 5.
 COLOUR_LIMIT = 3
 # How much darker and lighter than the palette colour the grain may be, in CIELAB lightness.
@@ -116,28 +121,87 @@ def find_sides(part):
     return list(sides.values())
 
 
-def pack(thing, mesh, size):
-    """Moves the pieces of the texture apart, so a small texture does not mix their colours."""
-    old = mesh.loops.layers.uv.active
-    kept = mesh.loops.layers.uv.new("before")
-    for loop in (loop for face in mesh.faces for loop in face.loops):
-        loop[kept].uv = loop[old].uv
-    mesh.to_mesh(thing.data)
-    bpy.context.view_layer.objects.active = thing
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.select_all(action="SELECT")
-    margin = GUTTER / size
-    # The faces that this script adds share one small island for each colour, so they lie on each other.
-    shared = mesh.faces.layers.int.get("flat") is not None
-    bpy.ops.uv.pack_islands(
-        shape_method="AABB", rotate_method="CARDINAL", margin_method="FRACTION", margin=margin, merge_overlap=shared
-    )
-    bpy.ops.object.mode_set(mode="OBJECT")
-    mesh.clear()
-    mesh.from_mesh(thing.data)
-    mesh.faces.ensure_lookup_table()
-    return mesh.loops.layers.uv["before"], mesh.loops.layers.uv[0]
+def pack(mesh, parts, chosen, size):
+    """Moves the pieces of the texture apart, so a small texture does not mix their colours.
+
+    The pieces of one colour lie in rows, in a band of their own. Only the bands need a wide gutter:
+    with one around each of its 540 pieces, the bike would lose two thirds of its sharpness.
+    """
+    before, after = mesh.loops.layers.uv["before"], mesh.loops.layers.uv[0]
+    bands = defaultdict(list)
+    for part, colour in zip(parts, chosen):
+        bands[colour].extend(part)
+    bands = [[Island(loops, before) for loops in find_islands(faces, before)] for _, faces in sorted(bands.items())]
+    for band in bands:
+        band.sort(key=lambda island: -island.size[1])
+    # The largest scale at which every band fits.
+    low, high = 0, 1 / max(island.size[0] for band in bands for island in band)
+    for _ in range(30):
+        middle = (low + high) / 2
+        low, high = (middle, high) if place(bands, middle, GUTTER / size) else (low, middle)
+    for island, corner in place(bands, low, GUTTER / size):
+        for loop, point in zip(island.loops, island.points):
+            loop[after].uv = corner + point * low
+    return before, after
+
+
+class Island:
+    """A piece of the texture, turned so that it is wider than high."""
+
+    def __init__(self, loops, uv):
+        self.loops = loops
+        points = np.array([loop[uv].uv for loop in loops])
+        if np.ptp(points[:, 1]) > np.ptp(points[:, 0]):
+            points = np.stack([points[:, 1], -points[:, 0]], axis=-1)
+        self.points = points - points.min(axis=0)
+        self.size = self.points.max(axis=0)
+
+
+def find_islands(faces, uv):
+    """Groups the loops of the faces that share a point of the texture."""
+    groups = {}
+    for face in faces:
+        loops = list(face.loops)
+        keys = [tuple(round(value, 6) for value in loop[uv].uv) for loop in loops]
+        near = {id(groups[key]): groups[key] for key in keys if key in groups}
+        largest = max(near.values(), key=lambda group: len(group[0]), default=([], []))
+        for group in near.values():
+            if group is not largest:
+                largest[0].extend(group[0])
+                largest[1].extend(group[1])
+                groups.update(dict.fromkeys(group[1], largest))
+        largest[0].extend(loops)
+        largest[1].extend(keys)
+        groups.update(dict.fromkeys(keys, largest))
+    return [loops for loops, _ in {id(group): group for group in groups.values()}.values()]
+
+
+def place(bands, scale, gutter):
+    """Lists each island with its corner in the texture, or nothing when they do not fit."""
+    edge, found = COLOUR_GUTTER / ORIGINAL_SIZE, []
+    x, y, row = edge, edge, 0
+    for band in bands:
+        for island in band:
+            width, height = island.size * scale
+            if x + width > 1 - edge:
+                x, y, row = edge, y + row + 2 * gutter, 0
+            if x + width > 1 - edge or y + height > 1 - edge:
+                return None
+            found.append((island, np.array([x, y])))
+            x, row = x + width + 2 * gutter, max(row, height)
+        x, y, row = edge, y + row + 2 * edge, 0
+    return found
+
+
+def texture_span(mesh, uv):
+    """Returns the metres of surface that the width of the texture covers. Flat faces do not count."""
+    flat = mesh.faces.layers.int.get("flat")
+    metres = texture = 0
+    for face in (face for face in mesh.faces if not is_flat(face, flat)):
+        a, b, c = (loop[uv].uv for loop in face.loops)
+        metres += face.calc_area()
+        texture += abs((b - a).cross(c - a)) / 2
+    return round((metres / texture) ** 0.5, 3)
 
 
 def texels(face, before, after, size):
@@ -169,14 +233,12 @@ def side_colour(side, uv, lab):
     return np.median(sample(lab, points), axis=0)
 
 
-def paint(parts, before, after, lab, colours, flat, width, plain=()):
-    """Paints the small texture: the colour of each part, with the grain of the old texture.
+def paint(parts, before, after, lab, colours, flat, plain=()):
+    """Paints the original: the colour of each part, with the grain of the old texture.
 
-    The faces in `plain` get no grain.
+    Returns it with the texels that a part covers. The faces in `plain` get no grain.
     """
-    # A larger texture needs fewer samples per texel: the old one has 2048 texels.
-    detail = max(DETAIL * TEXTURE_SIZE // width, 1)
-    size = width * detail
+    size = ORIGINAL_SIZE
     total = np.zeros((size, size, 3))
     covered = np.zeros((size, size), bool)
     last = []
@@ -196,14 +258,24 @@ def paint(parts, before, after, lab, colours, flat, width, plain=()):
     for y, x, colour in last:
         total[y, x] = colour
         covered[y, x] = True
-    blocks = (width, detail, width, detail)
-    count = covered.reshape(blocks).sum(axis=(1, 3))
-    average = total.reshape(*blocks, 3).sum(axis=(1, 3)) / np.maximum(count, 1)[..., None]
-    return spread(average, count > 0)
+    return total, covered
+
+
+def shrink(image, known, width):
+    """Averages the known texels of each square, down to a texture of this width."""
+    step = len(image) // width
+    count = known.reshape(width, step, width, step).sum(axis=(1, 3))
+    total = (image * known[..., None]).reshape(width, step, width, step, 3).sum(axis=(1, 3))
+    return total / np.maximum(count, 1)[..., None], count > 0
 
 
 def spread(image, known):
-    """Fills the unused texels from their neighbours, so no edge shows a wrong colour."""
+    """Fills the unused texels from the nearest used ones, so no edge shows a wrong colour."""
+    if len(image) > 512:
+        # A smaller copy is exact enough for the free space, and much faster.
+        step = len(image) // 512
+        small = spread(*shrink(image, known, 512))
+        return np.where(known[..., None], image, small.repeat(step, axis=0).repeat(step, axis=1))
     while not known.all():
         fresh = known.copy()
         for here, there in ((np.s_[1:], np.s_[:-1]), (np.s_[:-1], np.s_[1:]), (np.s_[:, 1:], np.s_[:, :-1]), (np.s_[:, :-1], np.s_[:, 1:])):
@@ -214,10 +286,23 @@ def spread(image, known):
     return image
 
 
-def set_texture(thing, srgb):
+def new_image(name, srgb):
     height, width = srgb.shape[:2]
-    image = bpy.data.images.new(thing.name, width, height, alpha=False)
+    image = bpy.data.images.new(name, width, height, alpha=False)
     image.pixels.foreach_set(np.dstack([srgb, np.ones((height, width))]).astype(np.float32).ravel())
+    return image
+
+
+def save_original(path, srgb):
+    """Writes a PNG with 8 bits a channel, in sRGB and without transparency."""
+    image = new_image("original", srgb)
+    image.file_format = "PNG"
+    image.save(filepath=str(path))
+    bpy.data.images.remove(image)
+
+
+def set_texture(thing, srgb):
+    image = new_image(thing.name, srgb)
     image.pack()
     for node in thing.data.materials[0].node_tree.nodes:
         if node.type == "TEX_IMAGE":
@@ -452,12 +537,13 @@ def split(thing, changes):
         objects[part["name"]].parent = objects[parent] if parent else root
         objects[part["name"]].matrix_local = places[parent].inverted() @ places[part["name"]]
     bpy.data.objects.remove(thing)
+    return root
 
 
 def clean(source, target, recipe, expected, palette):
     width = recipe.get("texture", TEXTURE_SIZE)
-    if not 1 <= width <= TEXTURE_LIMIT:
-        raise Rejected(f"a texture of {width} pixels, outside 1 to {TEXTURE_LIMIT}")
+    if width not in (64, 128, 256, 512, TEXTURE_LIMIT):
+        raise Rejected(f"a texture of {width} pixels: it must be a power of two from 64 to {TEXTURE_LIMIT}")
     thing, mesh = load(source)
     size = resize(mesh, recipe["length_m"])
     uv = mesh.loops.layers.uv.active
@@ -477,9 +563,9 @@ def clean(source, target, recipe, expected, palette):
         changes.apply()
     triangles = check_shape(mesh, recipe["triangles"])
 
-    before, uv = pack(thing, mesh, width)
+    before = mesh.loops.layers.uv.new("before")
+    before.copy_from(mesh.loops.layers.uv[0])
     mesh.normal_update()
-
     parts, flat = find_parts(mesh), mesh.faces.layers.int.get("flat")
     if changes:
         changes.uv = before
@@ -488,13 +574,18 @@ def clean(source, target, recipe, expected, palette):
     else:
         chosen = [choose_colour(part, before, lab, {name: swatches[name] for name in expected}) for part in parts]
     colours = [swatches[name] for name in chosen]
+    before, uv = pack(mesh, parts, chosen, width)
 
     def painted(plain=()):
-        final = to_srgb(paint(parts, before, uv, lab, colours, flat, width, plain))
-        result = to_lab(final)
-        sides = ((side, part, name, colour) for part, name, colour in zip(parts, chosen, colours) for side in find_sides(part))
-        distances = [(np.linalg.norm(side_colour(side, uv, result) - colour), part, name) for side, part, name, colour in sides]
-        return final, [off for off in distances if off[0] > COLOUR_LIMIT]
+        """Returns the original, the texture of the GLB, and the parts whose colour is wrong in one of them."""
+        whole = paint(parts, before, uv, lab, colours, flat, plain)
+        final = [to_srgb(spread(*whole)), to_srgb(spread(*shrink(*whole, width)))]
+        wrong = []
+        for result in map(to_lab, final):
+            sides = ((side, part, name, colour) for part, name, colour in zip(parts, chosen, colours) for side in find_sides(part))
+            distances = [(np.linalg.norm(side_colour(side, uv, result) - colour), part, name) for side, part, name, colour in sides]
+            wrong += [off for off in distances if off[0] > COLOUR_LIMIT]
+        return final, wrong
 
     final, wrong = painted()
     if wrong and changes:
@@ -504,15 +595,19 @@ def clean(source, target, recipe, expected, palette):
         distance, _, name = wrong[0]
         raise Rejected(f"a side is {distance:.1f} away from {name}, over the limit of {COLOUR_LIMIT}")
 
+    span = texture_span(mesh, uv)
     mesh.loops.layers.uv.remove(before)
     mesh.to_mesh(thing.data)
-    set_texture(thing, final)
-    if changes:
-        split(thing, changes)
+    original, embedded = final
+    set_texture(thing, embedded)
+    whole = split(thing, changes) if changes else thing
+    # The game reads it to choose the size that it streams.
+    whole["texture_span_m"] = span
     target.parent.mkdir(parents=True, exist_ok=True)
-    bpy.ops.export_scene.gltf(filepath=str(target), export_format="GLB", export_animations=False)
+    bpy.ops.export_scene.gltf(filepath=str(target), export_format="GLB", export_animations=False, export_extras=True)
+    save_original(target.with_suffix(".png"), original)
     sides = " x ".join(f"{side:.2f}" for side in size)
-    return f"{triangles} triangles, {len(parts)} parts, {sides} m, {target.stat().st_size} bytes"
+    return f"{triangles} triangles, {len(parts)} parts, {sides} m, {target.stat().st_size} bytes, texture over {span} m"
 
 
 def main():
@@ -531,7 +626,8 @@ def main():
     failures = 0
     for source in sources:
         target = options.root / "models/clean" / source.name
-        target.unlink(missing_ok=True)
+        for old in (target, target.with_suffix(".png")):
+            old.unlink(missing_ok=True)
         try:
             recipe = read(f"recipes/meshes/{source.stem}.toml")
             expected = read(f"recipes/concepts/{source.stem}.toml")["colours"]
