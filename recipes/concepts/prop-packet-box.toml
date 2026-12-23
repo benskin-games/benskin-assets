@@ -1,0 +1,16 @@
+series = "prop"
+status = "approved"
+version = 1
+
+subject = "The open wooden box full of small packets that the street seller carries on his shoulder. Cut out of the approved image crossing-adults."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["laterite_dust", "wall_cream", "cloth_blue", "bike_red", "ripe_plantain", "foliage", "sheet_metal"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = ["concepts/crossing-adults.png, CC-BY-4.0"]

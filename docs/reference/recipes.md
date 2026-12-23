@@ -171,6 +171,35 @@ he stands 0.32 m behind it and looks the same way as the cart.
 `mixamorig:Head`. The tray is 0.56 m wide. Its lowest point sits 2.5 cm below the top of her
 headscarf.
 
+## The parts of the bike's variants
+
+`bike-umbrella`, `bike-luxury` and `bike-broken` hold only what changes on the bike. Add the place in
+the table to the origin of `bike.glb`. As above, `z` is up here.
+
+| Model | Its place on the bike | Parts | Hide on the bike |
+|---|---|---|---|
+| `bike-umbrella` | `[0.065, 0, 0.980]` | `frame` is the pole. Show `umbrella_open` or `umbrella_closed` | Nothing |
+| `bike-luxury` | `[0.071, 0, 0.280]` | `frame` is the red seat with its backrest. `lamps` and `light_row` shine. `cap_front` and `cap_rear` turn with the wheels | `seat` |
+| `bike-broken` | `[-0.031, -0.060, 0.176]` | `frame` is the torn seat. `headlamp_glass`, `mirror_left` and `mudguard_front` replace the parts of the same name | `seat`, `headlamp_glass`, `mirror_left`, `mudguard_front` |
+
+The pole of the umbrella, the mirror, the mudguard, the glass and the caps move with the parts of the
+bike that hold them. The open umbrella and the luxury parts together add 486 triangles to the bike.
+
+The basic bike needs no model: hide `rack`, `guard_left`, `guard_right` and `mirror_left`.
+
+## The things that people carry
+
+| Model | Who holds it |
+|---|---|
+| `prop-packet-box` | `crossing-street-seller`, on his shoulder |
+| `prop-black-umbrella` | `crossing-old-woman` |
+| `prop-shopping-bag` | `crossing-mother` |
+| `prop-herder-stick` | `crossing-herder` |
+| `prop-football` | `crossing-football-boy`, at his feet |
+| `prop-hoop-tyre`, `prop-hoop-stick` | `crossing-tyre-boy` |
+
+The sticks lie along `x`. No movement holds these things yet.
+
 ## The people and animals who cross the street
 
 Each figure of the `crossing-*` images is a model of its own, except the man with the handcart: the

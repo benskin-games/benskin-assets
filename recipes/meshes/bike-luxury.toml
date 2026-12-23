@@ -1,0 +1,30 @@
+# The seat and the backrest are the part `frame`.
+length_m = 1.587
+triangles = 500
+texture = 64
+texture_px = 64
+keep_colours = true  # one plain square for each shade
+
+[[parts]]
+name = "lamps"
+at = [[-0.50, -0.25, 0.18, -0.40, 0.25, 0.28]]
+
+[[parts]]
+name = "light_row"
+at = [[0.08, -0.16, 0.42, 0.29, -0.10, 0.45], [0.08, 0.10, 0.42, 0.29, 0.16, 0.45]]
+
+[[parts]]
+name = "cap_front"
+at = [[-0.80, -0.15, 0.0, -0.72, 0.15, 0.06]]
+turns_at = [-0.759, 0.004, 0.030]
+
+[[parts]]
+name = "cap_rear"
+at = [[0.46, -0.10, 0.0, 0.54, 0.10, 0.06]]
+turns_at = [0.501, -0.004, 0.029]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+settings = { shades = 64 }
