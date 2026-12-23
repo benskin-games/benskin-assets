@@ -58,6 +58,36 @@ def add_second_mesh(content, binary):
     content["scenes"][0]["nodes"].append(len(content["nodes"]) - 1)
 
 
+def read_png(path):
+    """Returns the colours of a PNG in CIELAB, from the bottom row up, as the UV layout counts them."""
+    image = bpy.data.images.load(str(path))
+    return script.to_lab(np.array(image.pixels).reshape(image.size[1], image.size[0], -1)[..., :3])
+
+
+def furthest_leak(mesh, lab, chroma):
+    """Returns how far any texel that a face reads at 64 px is from the nearest colour of the mesh.
+
+    Each point also reads the texels around it, as the graphics chip does.
+    """
+    step = len(lab) // 64
+    small = lab.reshape(64, step, 64, step, 3).mean(axis=(1, 3))
+    uv, furthest = mesh.loops.layers.uv.active, 0
+    grid = np.array([(i, j, 8 - i - j) for i in range(9) for j in range(9 - i)]) / 8
+    for part in script.find_parts(mesh):
+        colour = script.side_colour(part, uv, lab)[1:]
+        colour = chroma[np.linalg.norm(chroma - colour, axis=1).argmin()]
+        points = np.concatenate([grid @ np.array([loop[uv].uv for loop in face.loops]) for face in part])
+        for corner in ((-0.5, -0.5), (-0.5, 0.5), (0.5, -0.5), (0.5, 0.5)):
+            near = script.sample(small, points + np.array(corner) / 64)[:, 1:]
+            furthest = max(furthest, np.linalg.norm(near - colour, axis=1).max())
+    return furthest
+
+
+def chroma_of(*names):
+    palette = tomllib.loads((ROOT / "style/palette.toml").read_text())["colours"]
+    return np.array([script.to_lab(script.hex_to_srgb(palette[name]))[1:] for name in names])
+
+
 class CleanMeshes(unittest.TestCase):
     cleaned = None
 
@@ -70,6 +100,7 @@ class CleanMeshes(unittest.TestCase):
         (self.root / "models").mkdir()
         self.source = self.root / "models/prop-bench.glb"
         self.clean = self.root / "models/clean/prop-bench.glb"
+        self.original = self.clean.with_suffix(".png")
         shutil.copy(ROOT / "models/prop-bench.glb", self.source)
 
     def recipe(self, length=1.5, triangles=200):
@@ -79,9 +110,10 @@ class CleanMeshes(unittest.TestCase):
         """Cleans the bench of the repository. The tests that only read the result share one run."""
         if CleanMeshes.cleaned is None:
             self.assertEqual(run(self.root).returncode, 0)
-            CleanMeshes.cleaned = self.clean.read_bytes()
+            CleanMeshes.cleaned = self.clean.read_bytes(), self.original.read_bytes()
         self.clean.parent.mkdir(exist_ok=True)
-        self.clean.write_bytes(CleanMeshes.cleaned)
+        self.clean.write_bytes(CleanMeshes.cleaned[0])
+        self.original.write_bytes(CleanMeshes.cleaned[1])
 
     def load(self, path):
         """Returns the mesh of a file, and its texture in CIELAB."""
@@ -93,10 +125,12 @@ class CleanMeshes(unittest.TestCase):
     def assert_refused(self, reason):
         self.clean.parent.mkdir()
         self.clean.write_text("an older clean version")
+        self.original.write_text("an older original")
         result = run(self.root)
         self.assertEqual(result.returncode, 1)
         self.assertIn(reason, result.stdout)
         self.assertFalse(self.clean.exists())
+        self.assertFalse(self.original.exists())
 
     def test_the_length_of_the_recipe_is_the_real_length(self):
         self.recipe(length=2)
@@ -158,17 +192,49 @@ class CleanMeshes(unittest.TestCase):
         self.clean_once()
         self.assertEqual(self.load(self.clean)[1].shape, (256, 256, 3))
 
+    def test_the_original_is_a_solid_srgb_png_of_2048_pixels(self):
+        self.clean_once()
+        data = self.original.read_bytes()
+        # Width, height, 8 bits a channel, and colour type 2: no transparency.
+        self.assertEqual(struct.unpack_from(">4sIIBB", data, 12), (b"IHDR", 2048, 2048, 8, 2))
+        self.assertLess(len(data), 10_000_000)
+
+    def test_the_original_has_the_colours_of_the_texture_in_the_glb(self):
+        self.clean_once()
+        mesh, small = self.load(self.clean)
+        large, uv = read_png(self.original), mesh.loops.layers.uv.active
+        for side in (side for part in script.find_parts(mesh) for side in script.find_sides(part)):
+            off = script.side_colour(side, uv, large) - script.side_colour(side, uv, small)
+            self.assertLess(np.linalg.norm(off), 3)
+
+    def test_no_other_colour_leaks_in_at_64_pixels(self):
+        self.clean_once()
+        mesh = self.load(self.clean)[0]
+        self.assertLess(furthest_leak(mesh, read_png(self.original), chroma_of("laterite", "wall_cream")), 12)
+
+    def test_the_glb_says_how_many_metres_its_texture_covers(self):
+        self.clean_once()
+        data = self.clean.read_bytes()
+        node = json.loads(data[20 : 20 + struct.unpack_from("<I", data, 12)[0]])["nodes"][0]
+        mesh = self.load(self.clean)[0]
+        uv = mesh.loops.layers.uv.active
+        # Each edge of the bench keeps its length in the texture, at this scale.
+        for edge in mesh.edges:
+            loop = edge.link_loops[0]
+            length = (loop.link_loop_next[uv].uv - loop[uv].uv).length * node["extras"]["texture_span_m"]
+            self.assertAlmostEqual(length, edge.calc_length(), delta=0.02)
+
     def test_the_bench_in_the_game_does_not_change(self):
         self.clean_once()
         # The value of `SOURCES.txt` in the game. Change both when the bench changes on purpose.
-        expected = "72853261207cead9da4935af74d3ea97f81a43909ec86032c870393e8bfff2b0"
+        expected = "ce4728f4f0aa850654df55d2843cb5c2cd49ff71bdc1e42b38303bddc3d0b7ef"
         self.assertEqual(hashlib.sha256(self.clean.read_bytes()).hexdigest(), expected)
 
     def test_the_same_input_gives_the_same_bytes(self):
         run(self.root, seed="1")
-        first = self.clean.read_bytes()
+        first = self.clean.read_bytes(), self.original.read_bytes()
         run(self.root, seed="2")
-        self.assertEqual(self.clean.read_bytes(), first)
+        self.assertEqual((self.clean.read_bytes(), self.original.read_bytes()), first)
 
     def test_refuses_a_mesh_over_its_triangle_limit(self):
         self.recipe(triangles=185)
@@ -188,7 +254,7 @@ class CleanMeshes(unittest.TestCase):
 
     def test_refuses_a_colour_too_far_from_the_palette(self):
         palette = {"laterite": "#A8532B", "wall_cream": "#EADFC8"}
-        black = np.zeros((256, 256, 3))
+        black = np.zeros((2048, 2048, 3)), np.ones((2048, 2048), bool)
         with mock.patch.object(script, "paint", return_value=black), self.assertRaisesRegex(script.Rejected, "away from"):
             script.clean(self.source, self.clean, {"length_m": 1.5, "triangles": 200}, list(palette), palette)
 
@@ -331,6 +397,12 @@ class CleanBike(unittest.TestCase):
     def test_the_number_plate_is_gone(self):
         middles = [script.middle_of(piece) for piece in script.find_parts(self.mesh("frame"))]
         self.assertFalse([m for m in middles if script.within(m, [0.88, -0.03, 0.54, 0.94, 0.03, 0.60])])
+
+    def test_no_other_colour_leaks_in_at_64_pixels(self):
+        original = read_png(self.clean.with_suffix(".png"))
+        chroma = chroma_of("charcoal", "sheet_metal", "ripe_plantain", "bike_red", "wall_cream")
+        for name in self.parts:
+            self.assertLess(furthest_leak(self.mesh(name), original, chroma), 12, name)
 
     def test_the_texture_has_the_size_of_the_recipe(self):
         self.assertEqual(tuple(self.image.size), (1024, 1024))

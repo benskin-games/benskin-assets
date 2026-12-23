@@ -25,10 +25,27 @@ One TOML file in `recipes/meshes/` describes one mesh. It has the name of its co
 |---|---|---|
 | `length_m` | number | The real length of the longest horizontal side, in metres |
 | `triangles` | number | The limit. A mesh above it fails |
-| `texture` | number | The side of the texture in pixels, 1024 at most. 256 when it is absent |
+| `texture` | number | The side of the texture inside the clean mesh: a power of two from 64 to 1024 pixels. 256 when it is absent |
+| `texture_px` | number | Optional. The largest texture that the game streams: a power of two from 64 to 2048 pixels |
 | `provider` | table | `name`, `api`, `model` and `settings` that made the mesh |
 
-`just meshes` reads all the fields but `provider`, and the `colours` of the concept recipe.
+`just meshes` reads the `colours` of the concept recipe, and every field but `provider` and
+`texture_px`. The game reads `texture_px`. Without it, a model whose name starts with `bike` or
+`sign` goes up to 1024 pixels, and any other up to 512. `just recipes` checks its value.
+
+## The files of a clean mesh
+
+| File | Holds |
+|---|---|
+| `models/clean/<model>.glb` | The mesh, with its small texture |
+| `models/clean/<model>.png` | The same texture at 2048 pixels, from which the game bakes the sizes that it streams. It is sRGB, with 8 bits a channel and no transparency |
+
+Both textures have the same layout, so the game can replace one by the other. In the layout, the
+pieces of one colour lie together. At 2048 pixels, 50 free pixels surround them, so no other
+colour leaks in at 64 pixels. Pieces of the same colour lie closer, to keep the texture sharp.
+
+The whole object in the GLB has the extra value `texture_span_m`: the metres of surface that the
+width of the texture covers. The game needs it to choose a size.
 
 ## What `just meshes` does to a mesh
 
@@ -38,7 +55,7 @@ One TOML file in `recipes/meshes/` describes one mesh. It has the name of its co
 | Size and origin | The length of the recipe. The origin is on the ground, in the centre |
 | Colours | Each part gets one colour of its concept recipe: the nearest for most of its surface |
 | Grain | The light and dark lines of the original stay, around that colour |
-| Texture | The size of the recipe. The run fails when a side is too far from its palette colour |
+| Texture | The size of the recipe, and a PNG of 2048 pixels. The run fails when a side is too far from its palette colour |
 
 A piece that needs two colours is not supported: cut it, or model it as two pieces.
 
