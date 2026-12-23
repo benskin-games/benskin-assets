@@ -1,0 +1,17 @@
+# From the concept `crossing-small-animals`. Meshy copied the pose of the image, in the middle of a
+# step. A Blender script put the four legs straight.
+skeleton = "four-legs"
+height_m = 0.76  # with the horns
+triangles = 4000
+texture = 512
+
+[clips]
+walk = {}
+idle = {}
+run = {}
+
+[provider]
+name = "meshy"
+api = "image-to-3d, rigging and animations"
+model = "meshy-t2.5"
+settings = { target_polycount = 1900, texture_model = "meshy-n1", skeleton = "quadruped", height_meters = 0.75 }
