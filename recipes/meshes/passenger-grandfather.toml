@@ -2,12 +2,14 @@ height_m = 1.70
 triangles = 4000
 texture = 512
 
-# Poses count from 0, with 30 in a second. The last two are the clips of the driver.
+# Poses count from 0, with 30 in a second. `run_tired` and `catch_breath` are the clips of the driver.
 [clips]
 walk = {}
 run = {}
 run_tired = { poses = [79, 103] }
 catch_breath = { poses = [131, 210], loop = false }  # from the moment he stands still
+ride = { loop = false }  # he sits behind the driver: from upright to thrown forward by the brakes
+wave = {}  # he calls a moto from the side of the road
 
 [provider]
 name = "meshy"
