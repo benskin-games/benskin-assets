@@ -171,6 +171,52 @@ he stands 0.32 m behind it and looks the same way as the cart.
 `mixamorig:Head`. The tray is 0.56 m wide. Its lowest point sits 2.5 cm below the top of her
 headscarf.
 
+## The parts of the bike's variants
+
+`bike-umbrella`, `bike-luxury` and `bike-broken` hold only what changes on the bike. Add the place in
+the table to the origin of `bike.glb`. As above, `z` is up here.
+
+| Model | Its place on the bike | Parts | Hide on the bike |
+|---|---|---|---|
+| `bike-umbrella` | `[0.065, 0, 0.980]` | `frame` is the pole. Show `umbrella_open` or `umbrella_closed` | Nothing |
+| `bike-luxury` | `[0.071, 0, 0.280]` | `frame` is the red seat with its backrest. `lamps` and `light_row` shine. `cap_front` and `cap_rear` turn with the wheels | `seat` |
+| `bike-broken` | `[-0.031, -0.060, 0.176]` | `frame` is the torn seat. `headlamp_glass`, `mirror_left` and `mudguard_front` replace the parts of the same name | `seat`, `headlamp_glass`, `mirror_left`, `mudguard_front` |
+
+The pole of the umbrella, the mirror, the mudguard, the glass and the caps move with the parts of the
+bike that hold them. The open umbrella and the luxury parts together add 486 triangles to the bike.
+
+The basic bike needs no model: hide `rack`, `guard_left`, `guard_right` and `mirror_left`.
+
+## The things that people carry
+
+| Model | Who holds it |
+|---|---|
+| `prop-packet-box` | `crossing-street-seller`, on his shoulder |
+| `prop-black-umbrella` | `crossing-old-woman` |
+| `prop-shopping-bag` | `crossing-mother` |
+| `prop-herder-stick` | `crossing-herder` |
+| `prop-football` | `crossing-football-boy`, at his feet |
+| `prop-hoop-tyre`, `prop-hoop-stick` | `crossing-tyre-boy` |
+
+The sticks lie along `x`. No movement holds these things yet.
+
+## The things of the street
+
+These models come from the approved `zone-*` images. The front of a building, a stall or a chair looks
+towards `-y`. A vehicle looks towards `-x`, as the bike does, and its wheels do not turn.
+
+| Group | Models |
+|---|---|
+| Vehicles | `prop-taxi`, `prop-car`, `prop-suv`, `prop-minibus`, `prop-truck` |
+| Market | `prop-parasol-*` in four colours, `prop-food-stall`, `prop-cloth-stall`, `prop-fruit-crate`, `prop-basket` |
+| Bar | `prop-chair-*` in three colours, `prop-plastic-table`, `prop-bottle-crates`, `prop-grill` |
+| Roadside | `prop-street-lamp`, `prop-street-lamp-broken`, `prop-power-pole`, `prop-billboard`, `prop-tyre-pile`, `prop-jerrycan` |
+| Plants | `prop-tree-large`, `prop-tree-small`, `prop-bush`, `prop-palm`, `prop-banana-plant` |
+| Buildings | `building-*`: `tin-house`, `shop`, `bar`, `two-storey`, `flats`, `unfinished`, `villa`, `kitchen`, `kiosk`, `wall`, `gate` |
+
+Except for the vehicles, each shade fills one plain square of the texture. So 64 pixels look the same
+as 2048, and `texture_px = 64` saves memory.
+
 ## The people and animals who cross the street
 
 Each figure of the `crossing-*` images is a model of its own, except the man with the handcart: the

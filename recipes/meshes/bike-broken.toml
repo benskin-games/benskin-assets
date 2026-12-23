@@ -1,0 +1,24 @@
+# The torn seat, with its tape and foam, is the part `frame`.
+length_m = 1.613
+triangles = 500
+texture = 64
+texture_px = 64
+keep_colours = true  # one plain square for each shade
+
+[[parts]]
+name = "headlamp_glass"
+at = [[-0.58, -0.05, 0.62, -0.55, 0.16, 0.82]]
+
+[[parts]]
+name = "mirror_left"
+at = [[-0.28, -0.22, 0.93, -0.23, -0.15, 1.02]]
+
+[[parts]]
+name = "mudguard_front"
+at = [[-0.60, -0.02, 0.27, -0.50, 0.14, 0.40], [-0.36, 0.0, 0.03, -0.30, 0.10, 0.09]]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+settings = { shades = 64 }

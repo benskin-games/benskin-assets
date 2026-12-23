@@ -1,0 +1,20 @@
+# The pole and its clamp are the part `frame`. The game shows one of the two umbrellas.
+length_m = 1.894
+triangles = 250
+texture = 64
+texture_px = 64
+keep_colours = true  # one plain square for each shade
+
+[[parts]]
+name = "umbrella_open"
+at = [[-0.05, -0.05, 0.85, 0.05, 0.05, 1.0]]
+
+[[parts]]
+name = "umbrella_closed"
+at = [[-0.45, -0.05, 0.62, -0.35, 0.05, 0.70]]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+settings = { shades = 64 }
