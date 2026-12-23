@@ -1,0 +1,16 @@
+series = "prop"
+status = "draft"
+version = 0
+
+subject = "The knotty walking stick of the grandfather. Cut out of the approved image passenger-grandfather."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["laterite_dust"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = ["concepts/passenger-grandfather.png, CC-BY-4.0"]
