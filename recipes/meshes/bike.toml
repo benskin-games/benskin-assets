@@ -1,5 +1,5 @@
 length_m = 2.0
-triangles = 5000
+triangles = 6000
 
 [provider]
 name = "fal"
