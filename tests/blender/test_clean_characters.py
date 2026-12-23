@@ -222,6 +222,29 @@ class CleanZebu(unittest.TestCase):
         self.assert_refused('skeleton = "four-legs"', 'skeleton = "bird"', "the skeleton has no bone ")
 
 
+class CleanPusher(unittest.TestCase):
+    """The man who pushes the handcart: his hands stay on its bar while he walks."""
+
+    def test_the_hands_hold_the_bar_during_the_whole_loop(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "recipes/meshes").mkdir(parents=True)
+            (root / "models").mkdir()
+            shutil.copy(ROOT / "recipes/meshes/handcart-pusher.toml", root / "recipes/meshes")
+            shutil.copy(ROOT / "models/handcart-pusher.glb", root / "models")
+            result = run(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            skeleton, _, actions = script.load_character(root / "models/clean/handcart-pusher.glb")
+        self.assertEqual(sorted(actions), ["catch_breath", "push", "run", "run_tired", "walk"])
+        poses = script.read_poses(skeleton, actions["push"], 0, round(actions["push"].frame_range[1]))
+        names = list(skeleton.pose.bones.keys())
+        joints = np.array([script.joints(skeleton, pose) for pose in poses])
+        for side, across in (("Left", 0.27), ("Right", -0.27)):
+            wrist = joints[:, names.index(f"mixamorig:{side}Hand")]
+            # The bar is 0.32 m in front of him and 0.95 m high. A wrist is 9 cm behind it and just above.
+            np.testing.assert_allclose(wrist, np.broadcast_to([across, -0.23, 0.99], wrist.shape), atol=0.02)
+
+
 class Refusals(unittest.TestCase):
     """What the recipe cannot cause: a file with another skeleton or a point without a bone."""
 

@@ -27,6 +27,7 @@ One TOML file in `recipes/meshes/` describes one mesh. It has the name of its co
 | `triangles` | number | The limit. A mesh above it fails |
 | `texture` | number | The side of the texture inside the clean mesh: a power of two from 64 to 1024 pixels. 256 when it is absent |
 | `texture_px` | number | Optional. The largest texture that the game streams: a power of two from 64 to 2048 pixels |
+| `keep_colours` | true or false | Optional. `true` keeps the colours of the texture that a person approved, such as rust and dirt |
 | `provider` | table | `name`, `api`, `model` and `settings` that made the mesh |
 
 A character has `height_m` in place of `length_m`: see [A character](#a-character).
@@ -60,6 +61,10 @@ width of the texture covers. The game needs it to choose a size.
 | Texture | The size of the recipe, and a PNG of 2048 pixels. The run fails when a side is too far from its palette colour |
 
 A piece that needs two colours is not supported: cut it, or model it as two pieces.
+
+With `keep_colours = true`, the texture and its layout stay as they are, so the steps for colours and
+grain do not run. Such a recipe cannot add faces: no `[[wheels]]`, no `[[blocks]]`, and no hole to
+close.
 
 ## A character
 
@@ -138,6 +143,14 @@ together they look like the intact mesh. They use the same texture layout, so th
 mesh fits them too. All the pieces together have at most 1.5 times the `triangles` of the recipe.
 
 A mesh with named parts cannot break.
+
+## The parts of the handcart
+
+The handcart looks towards `-x`, as the bike does. Its push bar is at `x` = 0.98 m, 0.95 m high.
+`wheel_left` and `wheel_right` turn around their axle, and `frame` is the rest with the load.
+
+The model `handcart-pusher` is the man who pushes it. In his clip `push`, his hands hold the bar when
+he stands 0.32 m behind it and looks the same way as the cart.
 
 ## The parts of the bike
 
