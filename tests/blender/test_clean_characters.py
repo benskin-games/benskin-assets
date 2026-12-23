@@ -216,7 +216,10 @@ class CleanZebu(unittest.TestCase):
         self.assert_refused('skeleton = "four-legs"', 'skeleton = "person"', "the skeleton has no bone mixamorig:")
 
     def test_refuses_an_unknown_skeleton(self):
-        self.assert_refused('skeleton = "four-legs"', 'skeleton = "bird"', "no skeleton is called bird")
+        self.assert_refused('skeleton = "four-legs"', 'skeleton = "snake"', "no skeleton is called snake")
+
+    def test_refuses_the_skeleton_of_a_bird(self):
+        self.assert_refused('skeleton = "four-legs"', 'skeleton = "bird"', "the skeleton has no bone ")
 
 
 class Refusals(unittest.TestCase):
