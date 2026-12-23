@@ -172,28 +172,28 @@ def read_png(path: Path) -> tuple[int, int, list[tuple[int, int, int, int]]]:
 def main_colours(
     pixels: list[tuple[int, int, int, int]], min_share: float = 0.01, max_colours: int = 8, merge: float = MAX_DISTANCE
 ) -> list[tuple[tuple[int, int, int], float]]:
-    """The colours that cover the image, merged when their distance is under `merge`."""
+    """The colours that cover the image: every shade joins a main colour, then the small ones go."""
     counts: dict[tuple[int, int, int], int] = {}
     for red, green, blue, alpha in pixels:
         if alpha >= 128:
             colour = (red, green, blue)
             counts[colour] = counts.get(colour, 0) + 1
     total = sum(counts.values())
-    found: list[tuple[tuple[int, int, int], float]] = []
     if not total:
-        return found
+        return []
+    labs = {colour: srgb_to_lab(colour) for colour in counts}
+    merged: list[tuple[tuple[int, int, int], float]] = []
     for colour, count in sorted(counts.items(), key=lambda item: item[1], reverse=True):
         share = count / total
-        if share < min_share or len(found) >= max_colours:
-            break
-        lab = srgb_to_lab(colour)
-        for index, (chosen, chosen_share) in enumerate(found):
-            if delta_e(lab, srgb_to_lab(chosen)) <= merge:
-                found[index] = (chosen, chosen_share + share)
+        lab = labs[colour]
+        for index, (chosen, chosen_share) in enumerate(merged):
+            if delta_e(lab, labs[chosen]) <= merge:
+                merged[index] = (chosen, chosen_share + share)
                 break
         else:
-            found.append((colour, share))
-    return found
+            merged.append((colour, share))
+    main = sorted((entry for entry in merged if entry[1] >= min_share), key=lambda entry: entry[1], reverse=True)
+    return main[:max_colours]
 
 
 def nearest(colour: tuple[int, int, int], palette: dict[str, str]) -> tuple[str, float]:
@@ -232,6 +232,8 @@ def main(argv: list[str] | None = None) -> int:
             name, distance = nearest(colour, palette)
             mark = "ok" if distance <= args.limit else "too far"
             print(f"  #{colour[0]:02X}{colour[1]:02X}{colour[2]:02X} {share:6.1%}  nearest {name}  dE00 {distance:5.1f}  {mark}")
+        if not found:
+            failures.append(f"{path.name}: nothing to measure")
         failures += [f"{path.name}: {problem}" for problem in problems(found, palette, args.limit)]
     print(f"check-colours: {len(args.images)} image(s), {len(failures)} problem(s)")
     for failure in failures:
