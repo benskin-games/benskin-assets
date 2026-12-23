@@ -1,16 +1,16 @@
 series = "zone"
-status = "draft"
-version = 0
+status = "approved"
+version = 1
 
-subject = "A busy fictional neighbourhood street in Central Africa at midday: a very uneven road of dry dust, red earth and wet earth, with ruts, potholes, puddles and patches of broken asphalt, painted shop fronts, sheet-metal roofs, a fruit stall. Wide view at rider height."
-style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
-colours = ["laterite", "laterite_dust", "laterite_wet", "asphalt", "wall_cream", "sheet_metal", "sky_day"]
+subject = "Edit this image of a street. Keep everything the same: the houses, the road, the people, the light, the camera and the style. Add one woman who walks along the right side in the middle distance, in a long loose blue kaba dress, with a wide flat tray of plantains on her head, one hand up to steady it. Add one yellow taxi far away on the road. No writing. Main colours: laterite #A8532B, dusty laterite #C98B5E, dark brown #6B3219, asphalt #4A4A4F, cream #EADFC8, sheet metal #9FA8AB, day sky blue #9EC7E0, green #3F7D3A, yellow #E8B62C."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["laterite", "laterite_dust", "laterite_wet", "asphalt", "wall_cream", "sheet_metal", "sky_day", "foliage", "ripe_plantain"]
 
 [provider]
 name = "fal"
-api = "text-to-image"
-model = "google/nano-banana-3"
+api = "image-to-image"
+model = "google/nano-banana-3/edit"
 
 [licence]
 output = "CC-BY-4.0"
-references = []
+references = ["an earlier try of this recipe, CC-BY-4.0"]

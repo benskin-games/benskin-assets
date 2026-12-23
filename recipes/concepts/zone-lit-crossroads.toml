@@ -1,10 +1,10 @@
 series = "zone"
-status = "draft"
-version = 0
+status = "approved"
+version = 1
 
-subject = "A lively crossroads at night with bright lamps, food sellers and several parked motorbikes. It feels safe. Wide view at rider height."
+subject = "A lively crossroads at night in an invented neighbourhood of a city in Central Africa. It feels safe and welcoming: several bright warm street lamps, two food stalls with cooks, warm light and a little smoke, people who talk and eat, four parked yellow moto-taxis in a row, an uneven road of earth and broken asphalt. Low houses with sheet-metal roofs behind. Dark blue sky. All faces are natural and simple, not caricatures. Wide view at the height of a rider's eyes. No writing, no brand, no flag. Main colours: warm light #FFC870, night blue #1B2340, yellow #E8B62C, asphalt #4A4A4F, laterite #A8532B."
 style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
-colours = ["street_lamp", "sky_night", "ripe_plantain", "asphalt"]
+colours = ["street_lamp", "sky_night", "ripe_plantain", "asphalt", "laterite"]
 
 [provider]
 name = "fal"

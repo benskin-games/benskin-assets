@@ -1,10 +1,10 @@
 series = "uniform"
-status = "draft"
-version = 0
+status = "approved"
+version = 1
 
-subject = "A police officer in a neat fictional uniform with a clear badge, a lit barrier beside him. No real insignia. Full body, three-quarter view, plain background."
-style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
-colours = ["cloth_blue", "street_lamp", "charcoal"]
+subject = "A police officer at a road check in a Central African city, a woman about 36 years old, firm and correct. Serious, realistic adult proportions, seven and a half heads tall, small head, angular face with hard planes, tired eyes, skin dark brown. Not cute, not a toy, not a caricature. Clothes worn, creased and dusty at the hem. Believable invented uniform for Central Africa: light blue long-sleeved shirt tucked in, dark navy trousers, black belt, dark navy beret. No weapon, no real insignia, no flag, no letters. Plain round yellow badge on the chest, black boots. One arm raised, palm open, to stop a driver. Standing, three-quarter front view. Whole body visible, plain light background, no ground, no other people, no writing. Main colours: day sky blue #9EC7E0, night blue #1B2340, yellow #E8B62C, charcoal #1E1B1A, dark brown #6B3219."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["sky_day", "sky_night", "ripe_plantain", "charcoal", "laterite_wet"]
 
 [provider]
 name = "fal"

@@ -1,0 +1,16 @@
+series = "bike"
+status = "approved"
+version = 1
+
+subject = "A moto-taxi driver from Douala in Cameroon, about 32 years old, street-smart and hardened by long days on the road. Serious, realistic adult proportions, seven and a half heads tall, small head, angular face with hard planes, tired eyes, skin dark brown. Not cute, not a toy, not a caricature. Clothes worn, creased and dusty at the hem. Short beard and mustache. He wears a thick old charcoal jacket, zipped up against wind and dust, a rust-brown wool hat, faded blue trousers and worn brown sandals on bare feet. No vest, no helmet, no gloves, no bag. T-pose: both arms stretched out level to the sides, palms down, fingers together, legs slightly apart, looking straight ahead. Exact front view, symmetrical. Whole body visible, plain light background, no ground, no other people, no writing. Main colours: charcoal #1E1B1A, laterite #A8532B, blue #2F62A8, dark brown #6B3219."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["charcoal", "laterite", "cloth_blue", "laterite_wet"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
