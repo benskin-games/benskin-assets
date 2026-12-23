@@ -171,6 +171,15 @@ he stands 0.32 m behind it and looks the same way as the cart.
 `mixamorig:Head`. The tray is 0.56 m wide. Its lowest point sits 2.5 cm below the top of her
 headscarf.
 
+## The people and animals who cross the street
+
+Each figure of the `crossing-*` images is a model of its own, except the man with the handcart: the
+approved `handcart` and `handcart-pusher` replace him. The hands are empty, and what a figure holds
+is a separate model. The baby of `crossing-mother` is part of her mesh.
+
+In the run, a foot passes through the skirt of `crossing-mother` and `crossing-old-woman`. Let them
+walk.
+
 ## The parts of the bike
 
 The bike looks towards `-x`. Left and right are those of its driver. The axes below are those that
