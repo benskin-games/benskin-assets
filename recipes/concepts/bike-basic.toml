@@ -1,0 +1,16 @@
+series = "bike"
+status = "draft"
+version = 0
+
+subject = "Edit this image of a motorbike. Keep the same bike, the same colours, the same three-quarter view, the same size in the frame and the same style. Now it is the cheapest, most basic version of the same bike. Remove the whole luggage rack behind the seat. Remove the metal tube guard around the engine and the metal tube guards beside the rear wheel. Remove the mirror farthest from the viewer, so only one mirror is left. Remove the small blank plate under the tail light and all loose cables. Everything else stays: yellow tank, red side covers, long black seat, tail lamp, mudguards, mud flaps, five-spoke wheels, exhaust, footrests and centre stand. The bike is plain but in good condition, clean, no dust. No brand, no number plate, no rider, no people. Plain light background, no ground. Main colours: yellow #E8B62C, bike red #C8362B, charcoal #1E1B1A, sheet metal #9FA8AB."
+style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
+colours = ["ripe_plantain", "bike_red", "charcoal", "sheet_metal"]
+
+[provider]
+name = "fal"
+api = "image-to-image"
+model = "google/nano-banana-3/edit"
+
+[licence]
+output = "CC-BY-4.0"
+references = ["concepts/bike.png, CC-BY-4.0"]

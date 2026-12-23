@@ -1,0 +1,151 @@
+length_m = 2.0
+triangles = 6000
+texture = 1024
+scraps = 20  # triangles that hang between the spokes
+delete = [
+    [-0.42, -0.16, 0.90, -0.38, -0.12, 0.94],  # cable
+    [-0.42, 0.12, 0.90, -0.38, 0.16, 0.94],    # cable
+    [-0.45, -0.04, 0.67, -0.43, -0.02, 0.69],  # cable
+    [-0.05, -0.02, 0.60, 0.03, 0.03, 0.615],   # three cables
+    [0.90, -0.01, 0.56, 0.92, 0.01, 0.58],     # number plate
+]
+
+[[cuts]]  # headlamp: the glass
+at = [-0.57, -0.02, 0.87, -0.53, 0.02, 0.91]
+faces = [-0.61, -0.10, 0.79, -0.588, 0.10, 0.99]
+colour = "wall_cream"
+
+[[cuts]]  # headlamp
+at = [-0.57, -0.02, 0.87, -0.53, 0.02, 0.91]
+colours = ["charcoal", "sheet_metal"]
+
+[[cuts]]  # rear mudguard
+at = [0.61, -0.02, 0.56, 0.65, 0.02, 0.60]
+colours = ["charcoal", "sheet_metal"]
+
+[[cuts]]  # tank, seat and side covers
+at = [0.18, -0.02, 0.66, 0.22, 0.02, 0.70]
+colours = ["ripe_plantain", "charcoal", "bike_red"]
+
+[[cuts]]  # seat, apart from the frame under it
+at = [0.36, -0.02, 0.62, 0.44, 0.02, 0.68]
+faces = [0.0, -0.30, 0.69, 0.95, 0.30, 1.0]
+colour = "charcoal"
+
+[[cuts]]  # the frame under the left side cover
+at = [0.17, -0.13, 0.55, 0.21, -0.09, 0.60]
+faces = [0.0, -0.30, 0.40, 0.50, 0.0, 0.525]
+colour = "charcoal"
+
+[[blocks]]  # closes the gaps between the fins of the engine
+box = [-0.155, -0.05, 0.42, -0.06, 0.06, 0.60]
+colour = "sheet_metal"
+part = "frame"
+
+[[wheels]]
+name = "front"
+at = [-0.70, -0.02, 0.29, -0.66, 0.02, 0.33]
+sides = 36
+tyre = [[0.247, -0.04], [0.28, -0.05], [0.31, 0], [0.28, 0.05], [0.247, 0.04]]
+rim = [[0.212, -0.042], [0.25, -0.042], [0.25, 0.042], [0.212, 0.042]]
+
+[[wheels]]
+name = "rear"
+at = [0.55, -0.02, 0.29, 0.59, 0.02, 0.33]
+sides = 36
+tyre = [[0.247, -0.04], [0.28, -0.05], [0.31, 0], [0.28, 0.05], [0.247, 0.04]]
+rim = [[0.212, -0.042], [0.25, -0.042], [0.25, 0.042], [0.212, 0.042]]
+
+[[parts]]
+name = "wheel_front"
+parent = "handlebar"
+at = [[-0.82, -0.04, 0.18, -0.55, 0.04, 0.45]]
+
+[[parts]]
+name = "tyre_front"
+parent = "wheel_front"
+
+[[parts]]
+name = "mudguard_front"
+parent = "handlebar"
+at = [[-0.66, -0.07, 0.451, -0.55, 0.07, 0.56], [-0.38, -0.02, 0.22, -0.34, 0.02, 0.26]]
+
+[[parts]]
+name = "headlamp_glass"
+parent = "headlamp"
+at = [[-0.61, -0.02, 0.86, -0.583, 0.02, 0.92]]
+
+[[parts]]
+name = "headlamp"
+parent = "handlebar"
+at = [[-0.583, -0.02, 0.86, -0.44, 0.02, 0.92]]
+turns_at = [-0.5, 0, 0.89]
+
+[[parts]]
+name = "mirror_left"
+parent = "handlebar"
+at = [[-0.32, -0.36, 1.12, -0.24, -0.24, 1.24]]
+turns_at = [-0.3, -0.21, 1.09]
+
+[[parts]]
+name = "mirror_right"
+parent = "handlebar"
+at = [[-0.32, 0.24, 1.12, -0.24, 0.36, 1.24]]
+turns_at = [-0.3, 0.21, 1.09]
+
+[[parts]]
+name = "wheel_rear"
+at = [[0.44, -0.06, 0.17, 0.72, 0.06, 0.45]]
+
+[[parts]]
+name = "tyre_rear"
+parent = "wheel_rear"
+
+[[parts]]
+name = "seat"
+at = [[0.4, -0.02, 0.7, 0.5, 0.02, 0.78]]
+
+[[parts]]
+name = "tank"
+at = [[-0.2, -0.03, 0.73, -0.06, 0.03, 0.92]]
+
+[[parts]]
+name = "side_cover_left"
+at = [[0.12, -0.16, 0.53, 0.24, -0.03, 0.64]]
+
+[[parts]]
+name = "side_cover_right"
+at = [[0.12, 0.03, 0.53, 0.24, 0.16, 0.64]]
+
+[[parts]]
+name = "rack"
+at = [[0.6, -0.16, 0.73, 1.0, 0.16, 0.84]]
+
+[[parts]]
+name = "guard_front"
+at = [[-0.34, -0.02, 0.45, -0.285, 0.02, 0.61]]
+
+[[parts]]
+name = "guard_left"
+at = [[0.4, -0.2, 0.36, 0.54, -0.15, 0.52]]
+
+[[parts]]
+name = "guard_right"
+at = [[0.4, 0.15, 0.36, 0.54, 0.2, 0.52]]
+
+[[parts]]
+name = "stand"
+at = [[0.08, -0.14, 0.03, 0.13, 0.1, 0.13]]
+turns_at = [0.1, 0, 0.22]
+
+[[parts]]
+name = "handlebar"
+at = [[-0.62, -0.36, 0.55, -0.35, 0.36, 1.10], [-0.36, -0.36, 0.98, -0.24, 0.36, 1.10]]
+turns_at = [-0.4, 0, 0.82]
+axis = [0.438, 0, 0.899]
+
+[provider]
+name = "fal"
+api = "image-to-3d"
+model = "meshy/t2.5/image-to-3d"
+settings = { target_polycount = 4600, texture_model = "meshy-n1", enable_pbr = false }

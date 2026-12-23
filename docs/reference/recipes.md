@@ -1,4 +1,6 @@
-# The recipe format
+# The recipe formats
+
+## A concept image
 
 One TOML file in `recipes/concepts/` describes one image. The file name is its id.
 
@@ -14,3 +16,71 @@ One TOML file in `recipes/concepts/` describes one image. The file name is its i
 | `licence` | table | `output` licence, and the `references` used with theirs |
 
 `just recipes` checks this format.
+
+## A mesh
+
+One TOML file in `recipes/meshes/` describes one mesh. It has the name of its concept recipe.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `length_m` | number | The real length of the longest horizontal side, in metres |
+| `triangles` | number | The limit. A mesh above it fails |
+| `texture` | number | The side of the texture in pixels, 1024 at most. 256 when it is absent |
+| `provider` | table | `name`, `api`, `model` and `settings` that made the mesh |
+
+`just meshes` reads all the fields but `provider`, and the `colours` of the concept recipe.
+
+## What `just meshes` does to a mesh
+
+| Step | Result |
+|---|---|
+| Shape | Fails when the mesh has too many triangles, or when a part has a hole |
+| Size and origin | The length of the recipe. The origin is on the ground, in the centre |
+| Colours | Each part gets one colour of its concept recipe: the nearest for most of its surface |
+| Grain | The light and dark lines of the original stay, around that colour |
+| Texture | The size of the recipe. The run fails when a side is too far from its palette colour |
+
+A piece that needs two colours is not supported: cut it, or model it as two pieces.
+
+## A mesh with named parts
+
+A recipe with `[[parts]]` gives a file with one object for each part, so the game can find it by
+name. A mesh without them stays one object.
+
+Places are in metres on the clean mesh: `x` along its length, `y` across, `z` up. A box is
+`[x, y, z, x, y, z]`: its lowest corner, then its highest. A box chooses the pieces that have their
+middle in it.
+
+| Field | Meaning |
+|---|---|
+| `scraps` | Deletes the open pieces with this many triangles or fewer |
+| `delete` | Boxes of the pieces to delete |
+| `[[cuts]]` | Cuts the pieces in the box `at`: where two `colours` meet, or around the `faces` in a box, which get a `colour` |
+| `[[paint]]` | Gives a palette `colour` to the pieces in the box `at` |
+| `[[wheels]]` | Replaces the tyre in the box `at` by `tyre_<name>` and a rim in `wheel_<name>`, with this many `sides`. `tyre` and `rim` list the radius and the `y` of each corner |
+| `[[blocks]]` | Adds a `box` of a `colour` to a `part` |
+
+Then the holes are closed, and `[[parts]]` names the pieces. A piece takes the first part that
+matches, and the others are the part `frame`.
+
+| Field of a part | Meaning |
+|---|---|
+| `name` | The name in the file |
+| `at` | A list of boxes |
+| `parent` | The part that moves it. Without one, it hangs from the whole object |
+| `turns_at` | The point it turns around. A wheel has its axle without this field |
+| `axis` | The direction that becomes the vertical of the part. Without one, it is the vertical of the bike |
+
+## The parts of the bike
+
+The bike looks towards `-x`. Left and right are those of its driver. The axes below are those that
+the game reads in the GLB file, where `y` is up. In Blender, `z` is up: its `z` is the `y` of the
+file, and its `y` is the `-z` of the file.
+
+| Part | Turns around | Moves with it |
+|---|---|---|
+| `handlebar`, with the fork and the dials | Its `y`, the line of the fork | `wheel_front`, `mudguard_front`, `headlamp`, `mirror_left`, `mirror_right` |
+| `wheel_front`, `wheel_rear`: rim, spokes and hub | Its `z`, the axle | `tyre_front`, `tyre_rear` |
+| `stand` | Its `z`, the top of its legs | Nothing |
+| `headlamp`, `mirror_left`, `mirror_right` | Their fixing point | `headlamp_glass`, with the headlamp |
+| `frame`, `tank`, `seat`, `side_cover_left`, `side_cover_right`, `rack`, `guard_front`, `guard_left`, `guard_right` | Nothing | Nothing |

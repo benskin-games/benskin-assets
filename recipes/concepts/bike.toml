@@ -1,0 +1,16 @@
+series = "bike"
+status = "approved"
+version = 1
+
+subject = "A small, simple, upright 125 cc street motorbike used as a moto-taxi in Cameroon. Rounded fuel tank in a warm, slightly dark golden yellow, small red side covers, long flat black seat with room for the driver and two clients. Behind the seat, a flat luggage rack of thick metal tubes. Thick metal tube guards: one around the engine in front, and one low along each side of the rear wheel. Round headlamp, two round mirrors on short thick stalks, wide simple handlebar. A metal mudguard over each wheel, a wide black rubber mud flap hanging low behind the rear wheel and a smaller one behind the front wheel. Two wheels of the same size, each with a black tyre and five thick metal spokes, with a clear gap between the wheel, the fork and the mudguard. One simple engine block with a few thick fins, one long low exhaust, two rear shock absorbers, two pairs of footrests. Front wheel and handlebar point straight ahead. The bike stands upright on its centre stand. Used but well kept, clean, no dust. No cables, no indicator lamps, no stickers, no umbrella. No brand, no number plate, no rider. Single object, whole object visible, three-quarter front view from slightly above, plain light background, no ground, no people. Main colours: yellow #E8B62C, bike red #C8362B, charcoal #1E1B1A, sheet metal #9FA8AB."
+style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
+colours = ["ripe_plantain", "bike_red", "charcoal", "sheet_metal"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

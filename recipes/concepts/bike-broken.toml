@@ -1,0 +1,16 @@
+series = "bike"
+status = "draft"
+version = 0
+
+subject = "Edit this image of a motorbike. Keep the same bike, the same three-quarter view, the same size in the frame and the same style. Now the bike is damaged after a hard ride, but it still stands and could still be ridden slowly to a repair shop. The mirror nearest to the viewer is missing: only its short broken stalk is left. The headlamp glass is broken, with a dark hole and a few large cracks. The front mudguard is bent and twisted to one side. The front wheel rim is slightly bent. The black seat has one large tear that shows yellow foam, closed with one strip of grey tape. The tank has one big dent. Keep each damage large and simple, so it reads on a small screen. No rust pattern, no dust, no loose pieces on the ground, no blood. Remove the small blank plate under the tail light and all loose cables. No brand, no number plate, no rider, no people. Plain light background, no ground. Main colours: yellow #E8B62C, bike red #C8362B, charcoal #1E1B1A, sheet metal #9FA8AB."
+style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
+colours = ["ripe_plantain", "bike_red", "charcoal", "sheet_metal"]
+
+[provider]
+name = "fal"
+api = "image-to-image"
+model = "google/nano-banana-3/edit"
+
+[licence]
+output = "CC-BY-4.0"
+references = ["concepts/bike.png, CC-BY-4.0"]

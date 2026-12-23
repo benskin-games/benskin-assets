@@ -1,5 +1,6 @@
 .agents/
 .claude/
 __pycache__/
+/models/clean/
 /output/
 skills-lock.json

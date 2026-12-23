@@ -1,6 +1,7 @@
 # Run `mise install` once, then `just setup`.
 
 skills := "https://github.com/benskin-games/skills/archive/0fb911ea8f2f83f2774bf04784e665cb2d6888b3.tar.gz"
+blender := "blender --background --factory-startup --python-exit-code 1 --python"
 
 default:
     @just --list
@@ -10,7 +11,7 @@ setup:
     npx --yes "{{ skills }}"
 
 # Everything CI checks
-check: recipes guard docs
+check: recipes mesh-tests guard docs
 
 # Recipe format and its tests
 recipes:
@@ -20,6 +21,14 @@ recipes:
 # Measure the colours of an image against the palette
 colours image:
     python scripts/check_colours.py {{image}}
+
+# Clean every mesh of models/ into models/clean/
+meshes:
+    {{ blender }} scripts/clean_meshes.py
+
+# The tests of the mesh cleaning, inside Blender
+mesh-tests:
+    {{ blender }} tests/blender/test_clean_meshes.py
 
 # No build output in git
 guard:

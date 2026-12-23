@@ -1,0 +1,21 @@
+# The second of two 3D models of the moto-taxi, as Meshy made it. The game uses the first one,
+# models/bike.glb. @stephane-segning asked to keep this one on 2026-12-23.
+#
+# It has more detail on the engine, and its tank, seat and side covers are already separate.
+# It was not chosen: its spokes are open at the back, and it needs about 6,400 triangles once clean.
+# It still has the number plate and the cables of the image.
+
+concept = "bike"
+file = "bike-second-try.glb"
+sha256 = "28260d9a899d2159092720d529ac22b618a056946fc761bf00decc893c7f7c4b"
+triangles = 5699
+made = 2026-12-23
+price_usd = 0.80
+licence = "CC-BY-4.0"
+
+[provider]
+name = "fal"
+api = "image-to-3d"
+model = "meshy/t2.5/image-to-3d"
+settings = { target_polycount = 6000, texture_model = "meshy-n1", enable_pbr = false }
+seed = 499776876

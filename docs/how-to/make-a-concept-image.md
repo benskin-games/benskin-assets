@@ -13,4 +13,4 @@ repository (`mise install`, then `just setup`). To let an agent make the image, 
 7. The Photography agent writes its colour checks in the pull request.
 8. A person approves: they set `status = "approved"`, raise `version` and merge.
 
-Related: [the recipe format](../reference/recipes.md).
+Related: [the recipe formats](../reference/recipes.md).
