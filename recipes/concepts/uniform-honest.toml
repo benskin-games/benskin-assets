@@ -2,9 +2,9 @@ series = "uniform"
 status = "draft"
 version = 0
 
-subject = "A police officer in a neat fictional uniform with a clear badge, a lit barrier beside him. No real insignia. Full body, three-quarter view, plain background."
+subject = "An honest police officer of an invented country, a woman about 35 years old, polite and straight. Natural adult proportions, about six and a half heads tall, strong simple hands, a calm natural face with small simple features, dark brown skin. A likeable person with dignity, not a caricature: no exaggerated lips, nose, eyes or teeth. Neat blue uniform, invented: blue shirt tucked in, blue trousers, black belt, black boots, blue cap. One large round plain yellow badge on the chest, very visible. One hand up, palm open, to ask a driver to stop, the other arm down. Beside her, a proper red and cream road barrier with a round warm lamp that shines. No weapon. No real insignia, no flag, no letters. Standing, three-quarter front view from slightly above. Whole body visible with empty space around it, plain light background, no ground, no writing. Main colours: blue #2F62A8, yellow #E8B62C, warm light #FFC870, red #C8362B, cream #EADFC8, charcoal #1E1B1A, dark brown #6B3219."
 style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
-colours = ["cloth_blue", "street_lamp", "charcoal"]
+colours = ["cloth_blue", "ripe_plantain", "street_lamp", "bike_red", "wall_cream", "charcoal", "laterite_wet"]
 
 [provider]
 name = "fal"

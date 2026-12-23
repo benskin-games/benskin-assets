@@ -2,15 +2,15 @@ series = "bike"
 status = "draft"
 version = 0
 
-subject = "The same motorbike taxi and rider. Three-quarter view on a plain background."
+subject = "The first image shows a motorbike. The second image shows its driver in a T-pose. Show this driver sitting on this motorbike as if he rides it: both hands on the handlebar, both feet on the front footrests, back straight, the long seat behind him empty for clients. Keep the bike exactly as it is: yellow tank, red side covers, long black seat, luggage rack, metal guards, five-spoke wheels. Its stand is folded up. Keep the driver exactly as he is: same face, yellow vest, cream T-shirt, blue trousers, black shoes, and add a simple round red helmet with no visor, so his face is visible. No brand, no number plate, no writing. The same three-quarter front view from slightly above as the first image. The whole bike and the whole driver are visible, plain light background, no ground. Main colours: yellow #E8B62C, red #C8362B, charcoal #1E1B1A, sheet metal #9FA8AB, cream #EADFC8, blue #2F62A8, dark brown #6B3219."
 style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
-colours = ["bike_red", "charcoal", "sheet_metal"]
+colours = ["ripe_plantain", "bike_red", "charcoal", "sheet_metal", "wall_cream", "cloth_blue", "laterite_wet"]
 
 [provider]
 name = "fal"
-api = "text-to-image"
-model = "google/nano-banana-3"
+api = "image-to-image"
+model = "google/nano-banana-3/edit"
 
 [licence]
 output = "CC-BY-4.0"
-references = []
+references = ["concepts/bike.png, CC-BY-4.0", "concepts/driver.png, CC-BY-4.0"]

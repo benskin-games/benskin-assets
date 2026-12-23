@@ -2,9 +2,9 @@ series = "bandit"
 status = "draft"
 version = 0
 
-subject = "Two people who look like ordinary clients, one looking over his shoulder. Full body, three-quarter view, plain background."
+subject = "Two adults who look like ordinary clients of a moto-taxi, a man and a woman about 30 years old, side by side with a clear gap between them. Natural adult proportions, about six and a half heads tall, strong simple hands, a calm natural face with small simple features, dark brown skin. A likeable person with dignity, not a caricature: no exaggerated lips, nose, eyes or teeth. They look friendly and normal, with one clue: the man looks back over his shoulder. The man wears a green jacket, charcoal trousers, a charcoal cap pushed up and a loose cream scarf around his neck. The woman wears a cream jacket, green trousers, a green cap pushed up and a loose charcoal scarf around her neck. Both faces fully visible, empty hands, no weapon. Standing, three-quarter front view from slightly above. Whole body visible with empty space around it, plain light background, no ground, no writing. Main colours: cream #EADFC8, green #3F7D3A, charcoal #1E1B1A, dark brown #6B3219."
 style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
-colours = ["wall_cream", "foliage", "charcoal"]
+colours = ["wall_cream", "foliage", "charcoal", "laterite_wet"]
 
 [provider]
 name = "fal"

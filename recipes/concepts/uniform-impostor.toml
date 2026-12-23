@@ -2,9 +2,9 @@ series = "uniform"
 status = "draft"
 version = 0
 
-subject = "A thief pretending to be a police officer: mismatched uniform, no badge, beach sandals, a torch. Full body, three-quarter view, plain background."
+subject = "A thief who pretends to be a police officer, a man about 30 years old, nervous. Natural adult proportions, about six and a half heads tall, strong simple hands, a calm natural face with small simple features, dark brown skin. A likeable person with dignity, not a caricature: no exaggerated lips, nose, eyes or teeth. His uniform does not match: a blue shirt too big for him, red sports trousers, open beach sandals with bare feet, no cap, and no badge at all: the chest is plain and empty. He holds a large torch that is switched on, pointed to the side, with a short warm light. No barrier, no weapon. No real insignia, no flag, no letters. Standing, three-quarter front view from slightly above. Whole body visible with empty space around it, plain light background, no ground, no writing. Main colours: blue #2F62A8, red #C8362B, warm light #FFC870, charcoal #1E1B1A, dark brown #6B3219."
 style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
-colours = ["cloth_blue", "bike_red", "charcoal"]
+colours = ["cloth_blue", "bike_red", "street_lamp", "charcoal", "laterite_wet"]
 
 [provider]
 name = "fal"

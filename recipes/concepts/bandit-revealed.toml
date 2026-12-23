@@ -2,15 +2,15 @@ series = "bandit"
 status = "draft"
 version = 0
 
-subject = "The same two people, caps down, scarves up, no visible weapon. Full body, three-quarter view, plain background."
+subject = "Edit this image of two people. Keep the same two people, the same clothes and shapes, the same places in the frame, the same view and the same style. Now they show that they are bandits: both caps are pulled down low over the eyes, both scarves are pulled up over the nose and the mouth, and both stand wide and lean forward to block the way. Their jackets are closed and darker. The hands are empty. No weapon, no blood. Plain light background, no ground, no writing. Main colours: charcoal #1E1B1A, green #3F7D3A, cream #EADFC8, night blue #1B2340, dark brown #6B3219."
 style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
-colours = ["charcoal", "foliage", "sky_night"]
+colours = ["charcoal", "foliage", "wall_cream", "sky_night", "laterite_wet"]
 
 [provider]
 name = "fal"
-api = "text-to-image"
-model = "google/nano-banana-3"
+api = "image-to-image"
+model = "google/nano-banana-3/edit"
 
 [licence]
 output = "CC-BY-4.0"
-references = []
+references = ["concepts/bandit-disguised.png, CC-BY-4.0"]

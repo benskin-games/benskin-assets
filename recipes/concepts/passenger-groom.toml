@@ -2,9 +2,9 @@ series = "passenger"
 status = "draft"
 version = 0
 
-subject = "A groom in a shiny suit protecting a huge cake. Full body, three-quarter view, plain background."
+subject = "A groom from Cameroon on his wedding day, about 30 years old, client of a moto-taxi, late and worried for his cake. Natural adult proportions, about six and a half heads tall, strong simple hands, a calm natural face with small simple features, dark brown skin. A likeable person with dignity, not a caricature: no exaggerated lips, nose, eyes or teeth. He wears a shiny blue suit with a cream shirt, a black bow tie and black shoes. He carries a huge cream wedding cake with three round layers on a flat tray, in both arms, and leans over it to protect it. The cake is as wide as his shoulders, and his face is visible above it. Standing, three-quarter front view from slightly above. Whole body visible with empty space around it, plain light background, no ground, no other people, no writing. Main colours: blue #2F62A8, cream #EADFC8, charcoal #1E1B1A, dark brown #6B3219."
 style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
-colours = ["wall_cream", "charcoal", "cloth_blue"]
+colours = ["cloth_blue", "wall_cream", "charcoal", "laterite_wet"]
 
 [provider]
 name = "fal"

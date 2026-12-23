@@ -2,9 +2,9 @@ series = "uniform"
 status = "draft"
 version = 0
 
-subject = "A police officer in the same fictional uniform, badge visible, shirt untucked, hand slightly open, an improvised barrier made of a branch. Full body, three-quarter view, plain background."
+subject = "A corrupt police officer of an invented country, a man about 45 years old, relaxed and sly. Natural adult proportions, about six and a half heads tall, strong simple hands, a calm natural face with small simple features, dark brown skin. A likeable person with dignity, not a caricature: no exaggerated lips, nose, eyes or teeth. The same kind of invented blue uniform, but careless: the blue shirt hangs out over the trousers, the top button is open, the blue cap sits crooked, black boots. One small yellow badge on the chest, visible. One hand is held out low, palm up, as if he waits for something. Beside him, an improvised barrier: one long leafy green branch laid across two old stones. No lamp, no weapon, no money. No real insignia, no flag, no letters. Standing, three-quarter front view from slightly above. Whole body visible with empty space around it, plain light background, no ground, no writing. Main colours: blue #2F62A8, yellow #E8B62C, green #3F7D3A, asphalt #4A4A4F, charcoal #1E1B1A, dark brown #6B3219."
 style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
-colours = ["cloth_blue", "foliage", "charcoal"]
+colours = ["cloth_blue", "ripe_plantain", "foliage", "asphalt", "charcoal", "laterite_wet"]
 
 [provider]
 name = "fal"

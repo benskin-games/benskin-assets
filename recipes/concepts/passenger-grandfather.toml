@@ -2,9 +2,9 @@ series = "passenger"
 status = "draft"
 version = 0
 
-subject = "A dignified grandfather with a walking stick and a radio. Full body, three-quarter view, plain background."
+subject = "A dignified grandfather from Cameroon, about 75 years old, client of a moto-taxi. Natural adult proportions, about six and a half heads tall, strong simple hands, a calm natural face with small simple features, dark brown skin. A likeable person with dignity, not a caricature: no exaggerated lips, nose, eyes or teeth. He stands upright and proud, with one hand on a simple wooden walking stick and a small old portable radio with a long antenna held under the other arm. Long cream tunic and cream trousers with a wide green border at the neck and the sleeves, a simple round green cap, white-grey short beard, black sandals. No religious or royal sign. Standing, three-quarter front view from slightly above. Whole body visible with empty space around it, plain light background, no ground, no other people, no writing. Main colours: cream #EADFC8, green #3F7D3A, charcoal #1E1B1A, laterite #A8532B, dark brown #6B3219."
 style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
-colours = ["wall_cream", "foliage", "charcoal"]
+colours = ["wall_cream", "foliage", "charcoal", "laterite", "laterite_wet"]
 
 [provider]
 name = "fal"
