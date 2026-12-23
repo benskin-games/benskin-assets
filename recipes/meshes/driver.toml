@@ -8,6 +8,7 @@ texture_px = 1024  # he is always on the screen
 walk = {}
 run = {}
 run_tired = { poses = [79, 103] }
+steer = { loop = false }  # he sits on the bike: the handlebar goes from 0.5 radians right to 0.5 left
 catch_breath = { poses = [131, 210], loop = false }  # from the moment he stands still
 
 [provider]

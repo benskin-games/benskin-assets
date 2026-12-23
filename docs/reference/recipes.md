@@ -184,3 +184,12 @@ file, and its `y` is the `-z` of the file.
 | `stand` | Its `z`, the top of its legs | Nothing |
 | `headlamp`, `mirror_left`, `mirror_right` | Their fixing point | `headlamp_glass`, with the headlamp |
 | `frame`, `tank`, `seat`, `side_cover_left`, `side_cover_right`, `rack`, `guard_front`, `guard_left`, `guard_right` | Nothing | Nothing |
+
+## The driver on the bike
+
+In the clip `steer` of the model `driver`, he sits on the bike. The handlebar goes from 0.5 radians to
+the right in the first pose to 0.5 to the left in the last, 1 second later. His hands stay on it, so
+the game picks the time of the clip that fits the angle.
+
+He looks towards `+z`. When he looks the same way as the bike, his origin is 0.17 m behind the origin
+of the bike, on the ground.
