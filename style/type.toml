@@ -1,0 +1,23 @@
+# The font of Benskin, chosen by @stephane-segning on 2026-12-23.
+# The files are not in git: the game takes them from this package and checks their SHA-256.
+family = "Baloo 2"
+licence = "OFL-1.1"
+copyright = "Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)"
+package = "https://registry.npmjs.org/@expo-google-fonts/baloo-2/-/baloo-2-0.4.2.tgz"
+licence_file = "package/LICENSE_FONT"
+
+[weights.text]
+weight = 500
+file = "package/500Medium/Baloo2_500Medium.ttf"
+sha256 = "308e67c7e366d4a2a8c05bf8cee6dae6aaa7586db69f53444ed5b142dc517c02"
+
+[weights.title]
+weight = 700
+file = "package/700Bold/Baloo2_700Bold.ttf"
+sha256 = "e1bc2e47cfd8897297d0713cbc22e6656b7e5eadddfac6ca16f78c5618c3fe60"
+
+# In logical pixels. No text is smaller than `small`.
+[sizes]
+small = 18
+body = 24
+title = 32
