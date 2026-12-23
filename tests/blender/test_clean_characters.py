@@ -1,5 +1,6 @@
 """Tests of scripts/clean_characters.py. They run inside Blender: `just mesh-tests`."""
 
+import math
 import os
 import shutil
 import subprocess
@@ -11,6 +12,7 @@ from pathlib import Path
 
 import bpy
 import numpy as np
+from mathutils import Quaternion, Vector
 
 ROOT = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -63,8 +65,9 @@ class CleanDriver(unittest.TestCase):
         return np.array([script.joints(self.skeleton, pose) for pose in self.poses[clip]])
 
     def test_the_clips_of_the_recipe_are_in_the_file(self):
-        self.assertEqual(sorted(self.actions), ["catch_breath", "run", "run_tired", "walk"])
-        self.assertEqual({name: len(poses) for name, poses in self.poses.items()}, {"catch_breath": 80, "run": 20, "run_tired": 25, "walk": 32})
+        self.assertEqual(sorted(self.actions), ["catch_breath", "run", "run_tired", "steer", "steer_bent", "walk"])
+        found = {name: len(poses) for name, poses in self.poses.items()}
+        self.assertEqual(found, {"catch_breath": 80, "run": 20, "run_tired": 25, "steer": 31, "steer_bent": 31, "walk": 32})
 
     def test_the_shape_the_texture_layout_and_the_weights_stay(self):
         after = corners(self.body)
@@ -85,6 +88,26 @@ class CleanDriver(unittest.TestCase):
         hips = list(self.skeleton.pose.bones.keys()).index(script.ROOT_BONE)
         for name in self.poses:
             self.assertLess(np.abs(self.joints(name)[:, hips, :2]).max(), 0.25, name)
+
+    def test_the_hands_of_the_driver_follow_the_handlebar_and_his_feet_stay(self):
+        """`docs/reference/recipes.md` says where the bike is. He looks towards `-y` in Blender."""
+        names = list(self.skeleton.pose.bones.keys())
+        for name in ("steer", "steer_bent"):
+            with self.subTest(name):
+                self.check_hands_and_feet(names, self.joints(name))
+
+    def check_hands_and_feet(self, names, joints):
+        feet = joints[:, [names.index(f"mixamorig:{side}Foot") for side in ("Left", "Right")]]
+        self.assertLess(np.abs(feet - feet[0]).max(), 0.005)
+        # The line of the fork goes through this point of the bike, 0.17 m nearer to him in his file.
+        axis, lean = Vector((0, -0.57, 0.82)), 0.4536
+        fork = Vector((0, math.sin(lean), math.cos(lean)))
+        for side, across in (("Left", 0.325), ("Right", -0.325)):
+            grip = Vector((across, -0.415, 1.05)) - axis
+            for pose, joint in enumerate(joints[:, names.index(f"mixamorig:{side}Hand")]):
+                there = axis + Quaternion(fork, pose / 30 - 0.5) @ grip
+                # The wrist is behind the grip, by about half a hand. At the ends, his arms are straight.
+                self.assertLess((Vector(joint) - there).length, 0.15, f"{side}, pose {pose}")
 
     def test_the_small_texture_shows_the_colours_of_the_original(self):
         small = next(n.image for n in self.body.data.materials[0].node_tree.nodes if n.type == "TEX_IMAGE")
