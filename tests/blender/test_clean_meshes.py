@@ -259,6 +259,14 @@ class CleanBike(unittest.TestCase):
         fixed += ("guard_front", "guard_left", "guard_right", "stand")
         self.assertEqual(parents, moving | dict.fromkeys(fixed, "bike"))
 
+    def test_no_piece_moves_to_another_part(self):
+        # A person looked at these pieces, each part in its own colour. The other 62 are the frame.
+        expected = {"handlebar": 22, "wheel_front": 8, "wheel_rear": 8, "rack": 8, "headlamp": 4, "mudguard_front": 4}
+        expected |= dict.fromkeys(("tank", "stand", "guard_left", "guard_right", "mirror_left", "mirror_right"), 2)
+        one = ("seat", "side_cover_left", "side_cover_right", "guard_front", "headlamp_glass", "tyre_front", "tyre_rear")
+        expected |= dict.fromkeys(one, 1) | {"frame": 62}
+        self.assertEqual({name: len(script.find_parts(self.mesh(name))) for name in self.parts}, expected)
+
     def test_the_bike_is_two_metres_long_and_stands_on_the_ground(self):
         points = self.points(*self.parts)
         self.assertAlmostEqual(np.ptp(points[:, 0]), 2, places=2)
