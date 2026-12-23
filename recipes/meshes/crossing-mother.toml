@@ -8,6 +8,7 @@ texture = 512
 [clips]
 walk = {}
 run = {}
+walk_carry = {}  # the same walk, with the hand that holds the thing
 
 [provider]
 name = "meshy"

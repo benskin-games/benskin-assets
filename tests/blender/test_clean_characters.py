@@ -18,6 +18,10 @@ ROOT = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import clean_characters as script
 
+# The clips of the driver, and how many poses each has.
+DRIVER_CLIPS = {"anger": 131, "catch_breath": 80, "pay": 156, "repair": 61, "repair_kneel": 53, "run": 20, "run_tired": 25}
+DRIVER_CLIPS |= {"steer": 31, "steer_bent": 31, "walk": 32}
+
 
 def run(root, name="clean_characters", seed="0"):
     command = [bpy.app.binary_path, "--background", "--factory-startup", "--python-exit-code", "1"]
@@ -65,9 +69,9 @@ class CleanDriver(unittest.TestCase):
         return np.array([script.joints(self.skeleton, pose) for pose in self.poses[clip]])
 
     def test_the_clips_of_the_recipe_are_in_the_file(self):
-        self.assertEqual(sorted(self.actions), ["catch_breath", "run", "run_tired", "steer", "steer_bent", "walk"])
+        self.assertEqual(sorted(self.actions), sorted(DRIVER_CLIPS))
         found = {name: len(poses) for name, poses in self.poses.items()}
-        self.assertEqual(found, {"catch_breath": 80, "run": 20, "run_tired": 25, "steer": 31, "steer_bent": 31, "walk": 32})
+        self.assertEqual(found, DRIVER_CLIPS)
 
     def test_the_shape_the_texture_layout_and_the_weights_stay(self):
         after = corners(self.body)
@@ -75,7 +79,7 @@ class CleanDriver(unittest.TestCase):
         self.assertLess(np.abs(after - self.corners_before).max(), 0.005)
 
     def test_each_loop_ends_where_it_starts(self):
-        for name in ("walk", "run", "run_tired"):
+        for name in ("walk", "run", "run_tired", "repair"):
             joints = self.joints(name)
             self.assertLess(np.linalg.norm(joints[0] - joints[-1], axis=-1).max(), script.JUMP, name)
 
@@ -95,6 +99,23 @@ class CleanDriver(unittest.TestCase):
         for name in ("steer", "steer_bent"):
             with self.subTest(name):
                 self.check_hands_and_feet(names, self.joints(name))
+
+    def test_the_kneel_ends_where_the_repair_starts(self):
+        jump = np.linalg.norm(self.joints("repair_kneel")[-1] - self.joints("repair")[0], axis=-1)
+        self.assertLess(jump.max(), 0.005)
+
+    def test_the_driver_repairs_a_wheel_in_front_of_him(self):
+        """`docs/reference/recipes.md` says where the wheel is: 0.42 m in front of him, its axle 0.31 m high."""
+        names, joints = list(self.skeleton.pose.bones.keys()), self.joints("repair")
+        axle = np.array([-0.02, -0.42, 0.31])
+        for side in ("Left", "Right"):
+            wrist = joints[:, names.index(f"mixamorig:{side}Hand")]
+            # The hands come from his side of the wheel, and reach its edge or its axle.
+            self.assertTrue((wrist[:, 1] > axle[1] + 0.05).all(), side)
+            self.assertLess(np.linalg.norm(wrist - axle, axis=-1).max(), 0.42, side)
+        knee, foot = (joints[:, names.index(f"mixamorig:{name}")] for name in ("RightLeg", "LeftFoot"))
+        self.assertLess(knee[:, 2].max(), 0.12)
+        self.assertLess(np.abs(foot - foot[0]).max(), 0.005)
 
     def check_hands_and_feet(self, names, joints):
         feet = joints[:, [names.index(f"mixamorig:{side}Foot") for side in ("Left", "Right")]]
@@ -273,6 +294,31 @@ class CleanPusher(unittest.TestCase):
             wrist = joints[:, names.index(f"mixamorig:{side}Hand")]
             # The bar is 0.32 m in front of him and 0.95 m high. A wrist is 9 cm behind it and just above.
             np.testing.assert_allclose(wrist, np.broadcast_to([across, -0.23, 0.99], wrist.shape), atol=0.02)
+
+
+class CleanCarriers(unittest.TestCase):
+    """The people who hold something while they walk: the hand never tilts, so neither does the thing."""
+
+    def test_the_hand_that_holds_keeps_its_direction(self):
+        holding = {"street-seller": "Left", "old-woman": "Left", "mother": "Left", "herder": "Left", "tyre-boy": "Right"}
+        for name, side in holding.items():
+            with self.subTest(name), tempfile.TemporaryDirectory() as folder:
+                root, model = Path(folder), f"crossing-{name}"
+                (root / "recipes/meshes").mkdir(parents=True)
+                (root / "models").mkdir()
+                shutil.copy(ROOT / f"recipes/meshes/{model}.toml", root / "recipes/meshes")
+                shutil.copy(ROOT / f"models/{model}.glb", root / "models")
+                result = run(root)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                skeleton, _, actions = script.load_character(root / f"models/clean/{model}.glb")
+                clips = [clip for clip in actions if clip.endswith("_carry")]
+                self.assertEqual(sorted(clips), ["run_carry", "walk_carry"] if name == "tyre-boy" else ["walk_carry"])
+                for clip in clips:
+                    turns = []
+                    for pose in script.read_poses(skeleton, actions[clip], 0, round(actions[clip].frame_range[1])):
+                        script.joints(skeleton, pose)
+                        turns.append(skeleton.pose.bones[f"mixamorig:{side}Hand"].matrix.to_quaternion())
+                    self.assertLess(max(turns[0].rotation_difference(turn).angle for turn in turns), 0.03, clip)
 
 
 class Refusals(unittest.TestCase):

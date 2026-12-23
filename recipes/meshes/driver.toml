@@ -10,6 +10,10 @@ run = {}
 run_tired = { poses = [79, 103] }
 steer = { loop = false }  # he sits on the bike: the handlebar goes from 0.5 radians right to 0.5 left
 steer_bent = { loop = false }  # the same, thrown forward by the brakes
+anger = { poses = [0, 130], loop = false }  # he kicks the air, then throws his arms open twice
+repair_kneel = { loop = false, keep_place = true }  # he goes down on one knee; backwards, he stands up again
+repair = { keep_place = true }  # his hands work on a wheel in front of him, for as long as the repair lasts
+pay = { loop = false }  # he takes money from his pocket, counts it and hands it over
 catch_breath = { poses = [131, 210], loop = false }  # from the moment he stands still
 
 [provider]
