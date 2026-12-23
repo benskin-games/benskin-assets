@@ -1,5 +1,6 @@
 """Tests of scripts/clean_meshes.py. They run inside Blender: `just mesh-tests`."""
 
+import hashlib
 import json
 import os
 import shutil
@@ -7,10 +8,12 @@ import struct
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 from unittest import mock
 
+import bmesh
 import bpy
 import numpy as np
 
@@ -155,6 +158,12 @@ class CleanMeshes(unittest.TestCase):
         self.clean_once()
         self.assertEqual(self.load(self.clean)[1].shape, (256, 256, 3))
 
+    def test_the_bench_in_the_game_does_not_change(self):
+        self.clean_once()
+        # The value of `SOURCES.txt` in the game. Change both when the bench changes on purpose.
+        expected = "72853261207cead9da4935af74d3ea97f81a43909ec86032c870393e8bfff2b0"
+        self.assertEqual(hashlib.sha256(self.clean.read_bytes()).hexdigest(), expected)
+
     def test_the_same_input_gives_the_same_bytes(self):
         run(self.root, seed="1")
         first = self.clean.read_bytes()
@@ -186,6 +195,148 @@ class CleanMeshes(unittest.TestCase):
     def test_refuses_a_mesh_without_a_recipe(self):
         (self.root / "recipes/meshes/prop-bench.toml").unlink()
         self.assert_refused("recipes/meshes/prop-bench.toml")
+
+
+def copy_bike(root):
+    """Copies the bike and what its cleaning reads. Returns its recipe and its clean version."""
+    for name in ("recipes", "style"):
+        shutil.copytree(ROOT / name, root / name)
+    (root / "models").mkdir()
+    shutil.copy(ROOT / "models/bike.glb", root / "models/bike.glb")
+    return root / "recipes/meshes/bike.toml", root / "models/clean/bike.glb"
+
+
+class CleanBike(unittest.TestCase):
+    """The bike has parts, which the game finds by name and moves."""
+
+    @classmethod
+    def setUpClass(cls):
+        folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        cls.root = Path(folder.name)
+        _, cls.clean = copy_bike(cls.root)
+        cls.result = run(cls.root)
+        assert cls.result.returncode == 0, cls.result.stdout
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        bpy.ops.import_scene.gltf(filepath=str(cls.clean), import_shading="FLAT")
+        bpy.context.view_layer.update()
+        cls.parts = {thing.name: thing for thing in bpy.context.scene.objects if thing.type == "MESH"}
+        material = cls.parts["frame"].data.materials[0]
+        cls.image = next(n.image for n in material.node_tree.nodes if n.type == "TEX_IMAGE")
+        cls.lab = script.to_lab(np.array(cls.image.pixels).reshape(*cls.image.size[::-1], -1)[..., :3])
+        palette = tomllib.loads((ROOT / "style/palette.toml").read_text())["colours"]
+        cls.palette = {name: script.to_lab(script.hex_to_srgb(colour)) for name, colour in palette.items()}
+
+    def mesh(self, name):
+        """Returns a part as it stands on the bike, with the vertices of its seams joined."""
+        mesh = bmesh.new()
+        self.addCleanup(mesh.free)
+        mesh.from_mesh(self.parts[name].data)
+        mesh.transform(self.parts[name].matrix_world)
+        bmesh.ops.remove_doubles(mesh, verts=mesh.verts, dist=1e-5)
+        return mesh
+
+    def points(self, *names):
+        return np.array([vert.co for name in names for vert in self.mesh(name).verts])
+
+    def colours(self, name):
+        """Returns the palette colours of a part, and how far its sides are from them."""
+        mesh, found, furthest = self.mesh(name), set(), 0
+        for side in (side for piece in script.find_parts(mesh) for side in script.find_sides(piece)):
+            colour = script.side_colour(side, mesh.loops.layers.uv.active, self.lab)
+            distances = {name: np.linalg.norm(colour - lab) for name, lab in self.palette.items()}
+            found.add(min(distances, key=distances.get))
+            furthest = max(furthest, min(distances.values()))
+        return found, furthest
+
+    def test_each_part_hangs_from_what_moves_it(self):
+        parents = {name: thing.parent.name.split(".")[0] for name, thing in self.parts.items()}
+        moving = {"handlebar": "bike", "wheel_front": "handlebar", "tyre_front": "wheel_front"}
+        moving |= {"mudguard_front": "handlebar", "headlamp": "handlebar", "headlamp_glass": "headlamp"}
+        moving |= {"mirror_left": "handlebar", "mirror_right": "handlebar"}
+        moving |= {"wheel_rear": "bike", "tyre_rear": "wheel_rear"}
+        fixed = ("frame", "seat", "tank", "side_cover_left", "side_cover_right", "rack")
+        fixed += ("guard_front", "guard_left", "guard_right", "stand")
+        self.assertEqual(parents, moving | dict.fromkeys(fixed, "bike"))
+
+    def test_the_bike_is_two_metres_long_and_stands_on_the_ground(self):
+        points = self.points(*self.parts)
+        self.assertAlmostEqual(np.ptp(points[:, 0]), 2, places=2)
+        self.assertAlmostEqual(points[:, 2].min(), 0, places=2)
+
+    def test_the_bike_respects_its_limit_with_every_part_closed(self):
+        triangles = 0
+        for name in self.parts:
+            mesh = self.mesh(name)
+            triangles += len(mesh.faces)
+            self.assertFalse([edge for edge in mesh.edges if len(edge.link_faces) == 1], f"{name} has a hole")
+        self.assertLessEqual(triangles, 6000)
+
+    def test_a_wheel_turns_around_its_axle(self):
+        for name in ("front", "rear"):
+            tyre = np.array([vert.co for vert in self.parts[f"tyre_{name}"].data.vertices])
+            self.assertEqual(self.parts[f"tyre_{name}"].location.length, 0)
+            radius = np.hypot(tyre[:, 0], tyre[:, 2])
+            np.testing.assert_allclose(np.sort(radius)[-36:], 0.31, atol=1e-4)
+            np.testing.assert_allclose([tyre[:, 1].min(), tyre[:, 1].max()], [-0.05, 0.05], atol=1e-4)
+
+    def test_the_handlebar_turns_around_the_line_of_the_fork(self):
+        up = self.parts["handlebar"].matrix_world.to_3x3().col[2]
+        legs = [p for p in script.find_parts(self.mesh("handlebar")) if np.ptp([v.co.z for f in p for v in f.verts]) > 0.5]
+        self.assertEqual(len(legs), 2)
+        for leg in legs:
+            points = np.array([vert.co for face in leg for vert in face.verts])
+            along = np.linalg.svd(points - points.mean(axis=0))[2][0]
+            self.assertGreater(abs(np.dot(along, up)), 0.999)
+
+    def test_left_and_right_are_those_of_the_driver(self):
+        # The bike looks towards -x, so its left is towards -y.
+        self.assertLess(self.points("headlamp")[:, 0].max(), self.points("seat")[:, 0].min())
+        for name in ("mirror", "side_cover", "guard"):
+            self.assertLess(self.points(f"{name}_left")[:, 1].max(), 0)
+            self.assertGreater(self.points(f"{name}_right")[:, 1].min(), 0)
+
+    def test_each_part_has_its_own_colours(self):
+        expected = {"tank": {"ripe_plantain", "sheet_metal"}, "seat": {"charcoal"}, "headlamp_glass": {"wall_cream"}}
+        expected |= {"side_cover_left": {"bike_red"}, "side_cover_right": {"bike_red"}, "stand": {"charcoal"}}
+        expected |= {"tyre_front": {"charcoal"}, "tyre_rear": {"charcoal"}, "rack": {"sheet_metal"}}
+        expected |= {"wheel_front": {"sheet_metal"}, "guard_front": {"sheet_metal"}}
+        for name, colours in expected.items():
+            found, furthest = self.colours(name)
+            self.assertEqual(found, colours, name)
+            self.assertLess(furthest, 3, name)
+
+    def test_the_number_plate_is_gone(self):
+        middles = [script.middle_of(piece) for piece in script.find_parts(self.mesh("frame"))]
+        self.assertFalse([m for m in middles if script.within(m, [0.88, -0.03, 0.54, 0.94, 0.03, 0.60])])
+
+    def test_the_texture_has_the_size_of_the_recipe(self):
+        self.assertEqual(tuple(self.image.size), (1024, 1024))
+
+    def test_the_same_input_gives_the_same_bytes(self):
+        first = self.clean.read_bytes()
+        run(self.root, seed="7")
+        self.assertEqual(self.clean.read_bytes(), first)
+
+
+class RefusedParts(unittest.TestCase):
+    def assert_refused(self, old, new, reason):
+        """Cleans the bike with one change in its recipe."""
+        with tempfile.TemporaryDirectory() as folder:
+            recipe, clean = copy_bike(Path(folder))
+            text = recipe.read_text()
+            self.assertEqual(text.count(old), 1)
+            recipe.write_text(text.replace(old, new))
+            result = run(Path(folder))
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(reason, result.stdout)
+            self.assertFalse(clean.exists())
+
+    def test_refuses_a_box_with_no_piece(self):
+        self.assert_refused("[0.90, -0.01, 0.56, 0.92, 0.01, 0.58]", "[3, 3, 3, 4, 4, 4]", "no piece has its middle in the box")
+
+    def test_refuses_a_part_with_no_piece(self):
+        self.assert_refused("at = [[0.4, -0.02, 0.7, 0.5, 0.02, 0.78]]", "at = [[3, 3, 3, 4, 4, 4]]", "no piece belongs to seat")
 
 
 class Colours(unittest.TestCase):

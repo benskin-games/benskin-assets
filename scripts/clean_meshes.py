@@ -167,24 +167,33 @@ def side_colour(side, uv, lab):
     return np.median(sample(lab, points), axis=0)
 
 
-def paint(parts, before, after, lab, colours, flat, width):
-    """Paints the small texture: the colour of each part, with the grain of the old texture."""
+def paint(parts, before, after, lab, colours, flat, width, plain=()):
+    """Paints the small texture: the colour of each part, with the grain of the old texture.
+
+    The faces in `plain` get no grain.
+    """
     # A larger texture needs fewer samples per texel: the old one has 2048 texels.
     detail = max(DETAIL * TEXTURE_SIZE // width, 1)
     size = width * detail
     total = np.zeros((size, size, 3))
     covered = np.zeros((size, size), bool)
+    last = []
     for part, colour in zip(parts, colours):
         for side in find_sides(part):
             old = [face for face in side if not is_flat(face, flat)]
             middle = side_colour(old, before, lab)[0] if old else 0
             for face in side:
                 x, y, points = texels(face, before, after, size)
+                if is_flat(face, flat) or face in plain:
+                    last.append((y, x, colour))
+                    continue
                 grain = np.clip(sample(lab, points)[:, 0] - middle, GRAIN_DARKER, GRAIN_LIGHTER)
-                if is_flat(face, flat):
-                    grain = np.zeros(len(x))
                 total[y, x] = colour + grain[:, None] * [1, 0, 0]
                 covered[y, x] = True
+    # Two pieces can share a place in the texture. There, the plain colour wins.
+    for y, x, colour in last:
+        total[y, x] = colour
+        covered[y, x] = True
     blocks = (width, detail, width, detail)
     count = covered.reshape(blocks).sum(axis=(1, 3))
     average = total.reshape(*blocks, 3).sum(axis=(1, 3)) / np.maximum(count, 1)[..., None]
@@ -281,7 +290,9 @@ class Changes:
             for face, name in chosen.items():
                 if name:
                     face[self.colour] = self.colours.index(name) + 1
-            seams = [e for e in {e for face in piece for e in face.edges} if len({chosen[f] for f in e.link_faces}) > 1]
+            # Dictionaries keep their order, so the same input gives the same bytes. Sets do not.
+            edges = dict.fromkeys(edge for face in piece for edge in face.edges)
+            seams = [e for e in edges if len({chosen[f] for f in e.link_faces}) > 1]
             bmesh.ops.split_edges(self.mesh, edges=seams)
 
     def nearest(self, colour, names):
@@ -311,7 +322,7 @@ class Changes:
         """Adds a box inside a part that lets the light through."""
         low, high = np.array(box[:3]), np.array(box[3:])
         shape = bmesh.ops.create_cube(self.mesh, matrix=Matrix.LocRotScale((low + high) / 2, None, high - low))
-        self.add(list({face for vert in shape["verts"] for face in vert.link_faces}), colour, part)
+        self.add(list(dict.fromkeys(face for vert in shape["verts"] for face in vert.link_faces)), colour, part)
 
     def add(self, faces, colour, part=None):
         """Triangulates the faces of a new piece, and gives them one flat colour."""
@@ -474,13 +485,20 @@ def clean(source, target, recipe, expected, palette):
         chosen = [choose_colour(part, before, lab, {name: swatches[name] for name in expected}) for part in parts]
     colours = [swatches[name] for name in chosen]
 
-    final = to_srgb(paint(parts, before, uv, lab, colours, flat, width))
-    painted = to_lab(final)
-    for part, name, colour in zip(parts, chosen, colours):
-        for side in find_sides(part):
-            distance = np.linalg.norm(side_colour(side, uv, painted) - colour)
-            if distance > COLOUR_LIMIT:
-                raise Rejected(f"a side is {distance:.1f} away from {name}, over the limit of {COLOUR_LIMIT}")
+    def painted(plain=()):
+        final = to_srgb(paint(parts, before, uv, lab, colours, flat, width, plain))
+        result = to_lab(final)
+        sides = ((side, part, name, colour) for part, name, colour in zip(parts, chosen, colours) for side in find_sides(part))
+        distances = [(np.linalg.norm(side_colour(side, uv, result) - colour), part, name) for side, part, name, colour in sides]
+        return final, [off for off in distances if off[0] > COLOUR_LIMIT]
+
+    final, wrong = painted()
+    if wrong and changes:
+        # These parts are too small to show their grain: a few texels would change their colour.
+        final, wrong = painted({face for _, part, _ in wrong for face in part})
+    if wrong:
+        distance, _, name = wrong[0]
+        raise Rejected(f"a side is {distance:.1f} away from {name}, over the limit of {COLOUR_LIMIT}")
 
     mesh.loops.layers.uv.remove(before)
     mesh.to_mesh(thing.data)
