@@ -9,6 +9,7 @@ walk = {}
 run = {}
 run_tired = { poses = [79, 103] }
 steer = { loop = false }  # he sits on the bike: the handlebar goes from 0.5 radians right to 0.5 left
+steer_bent = { loop = false }  # the same, thrown forward by the brakes
 catch_breath = { poses = [131, 210], loop = false }  # from the moment he stands still
 
 [provider]
