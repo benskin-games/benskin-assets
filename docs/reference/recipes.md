@@ -100,6 +100,14 @@ The two bandits share one image. The man with the cap is `bandit-cap-disguised` 
 face and `bandit-cap-revealed` after. The man with the open shirt is `bandit-shirt-disguised` and
 `bandit-shirt-revealed`. Both files of a man have the same height, skeleton and clips.
 
+The three officers wear the uniform of the police. Their coats are three other forces:
+
+| Coat | Force | Colours |
+|---|---|---|
+| `gendarme` | Gendarmerie | Petrol grey, with a red beret |
+| `intervention` | Intervention unit of the police | Black |
+| `municipal` | Municipal police | Purple shirt, midnight-blue trousers and beret |
+
 Each coat becomes `models/clean/<model>-<coat>.png`, and `<model>-<coat>-small.png` with the size of
 the texture in the GLB. The game draws the clean GLB with one of them.
 
