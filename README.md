@@ -1,6 +1,6 @@
 # Benskin assets
 
-Every image and mesh of [Benskin](https://github.com/benskin-games/benskin):
+Every image, icon and mesh of [Benskin](https://github.com/benskin-games/benskin):
 the files, and the prompts, palette, providers and licences behind them.
 
 | Folder | Holds |
@@ -8,6 +8,8 @@ the files, and the prompts, palette, providers and licences behind them.
 | `recipes/concepts/` | One recipe for each image: how it was made, and its licence |
 | `recipes/meshes/` | One recipe for each mesh: its real size, its triangle limit and how it was made |
 | `concepts/` | The images, as `<recipe name>.png` |
+| `icons/` | The icons of the interface, as SVG |
+| `style/` | The palette, the font and the text sizes |
 | `models/` | The meshes from Meshy that a person chose, as `<recipe name>.glb` |
 | `models/alternatives/` | Good meshes that the game does not use. The file beside each one says why. `just meshes` skips them |
 | `models/clean/` | The meshes for the game. `just meshes` makes them, and git ignores them |
@@ -15,8 +17,10 @@ the files, and the prompts, palette, providers and licences behind them.
 - [Make a concept image](docs/how-to/make-a-concept-image.md) (how-to)
 - [Clean a mesh](docs/how-to/clean-a-mesh.md) (how-to)
 - [The recipe formats](docs/reference/recipes.md) (reference)
+- [The interface](docs/reference/interface.md) (reference)
 
 ## Licence
 
-Recipes, images and meshes: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Recipes, images, icons and meshes: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 Scripts: [MIT](LICENSE-MIT).
+The font is not in this repository. It has its own licence: see `style/type.toml`.
