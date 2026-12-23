@@ -48,10 +48,11 @@ class BreakBench(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         cls.addClassCleanup(folder.cleanup)
         cls.root = Path(folder.name)
-        for name in ("recipes", "style"):
-            shutil.copytree(ROOT / name, cls.root / name)
-        (cls.root / "models").mkdir()
-        shutil.copy(ROOT / "models/prop-bench.glb", cls.root / "models")
+        shutil.copytree(ROOT / "style", cls.root / "style")
+        # Only the bench: a recipe of another model that breaks would fail here, without its model.
+        for name in ("recipes/concepts/prop-bench.toml", "recipes/meshes/prop-bench.toml", "models/prop-bench.glb"):
+            (cls.root / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT / name, cls.root / name)
         assert run(cls.root, "clean_meshes").returncode == 0
         result = run(cls.root, "break_meshes")
         assert result.returncode == 0, result.stdout + result.stderr
