@@ -1,0 +1,15 @@
+# From the concept `crossing-pupils`, without what the hands hold.
+height_m = 1.25
+triangles = 4000
+texture = 512
+
+# The clips of the driver.
+[clips]
+walk = {}
+run = {}
+
+[provider]
+name = "meshy"
+api = "image-to-3d and rigging"
+model = "meshy-t2.5"
+settings = { target_polycount = 3700, texture_model = "meshy-n1", pose_mode = "t-pose", skeleton_template = "mixamo", height_meters = 1.25 }
