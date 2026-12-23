@@ -22,13 +22,15 @@ recipes:
 colours image:
     python scripts/check_colours.py {{image}}
 
-# Clean every mesh of models/ into models/clean/
+# Clean every mesh of models/ into models/clean/, and cut those that break into pieces
 meshes:
     {{ blender }} scripts/clean_meshes.py
+    {{ blender }} scripts/break_meshes.py
 
-# The tests of the mesh cleaning, inside Blender
+# The tests of the mesh scripts, inside Blender
 mesh-tests:
     {{ blender }} tests/blender/test_clean_meshes.py
+    {{ blender }} tests/blender/test_break_meshes.py
 
 # No build output in git
 guard:

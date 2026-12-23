@@ -1,6 +1,10 @@
 length_m = 1.5
 triangles = 200
 
+[broken]
+cuts = [0.03]  # between the two braces
+inside = "laterite_dust"
+
 [provider]
 name = "fal"
 api = "image-to-3d"

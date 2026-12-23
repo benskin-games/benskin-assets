@@ -88,6 +88,23 @@ matches, and the others are the part `frame`.
 | `turns_at` | The point it turns around. A wheel has its axle without this field |
 | `axis` | The direction that becomes the vertical of the part. Without one, it is the vertical of the bike |
 
+## A mesh that breaks
+
+A recipe with a `[broken]` table also gives `models/clean/<model>-broken.glb`: the clean mesh, cut
+into pieces. No second model is needed.
+
+| Field | Meaning |
+|---|---|
+| `cuts` | 1 to 3 places along `x`, from the lowest to the highest. They give 2 to 4 pieces |
+| `inside` | The palette colour of the inside of a cut |
+
+Each cut has a rough edge, and the same recipe always gives the same one. The pieces are named
+`piece_1`, `piece_2` and so on, from the lowest `x`. Each turns around its middle. Where the file puts them,
+together they look like the intact mesh. They use the same texture layout, so the PNG of the intact
+mesh fits them too. All the pieces together have at most 1.5 times the `triangles` of the recipe.
+
+A mesh with named parts cannot break.
+
 ## The parts of the bike
 
 The bike looks towards `-x`. Left and right are those of its driver. The axes below are those that
