@@ -1,0 +1,16 @@
+series = "bike"
+status = "draft"
+version = 0
+
+subject = "Edit this image of a motorbike. Keep the same bike, the same colours, the same three-quarter view and the same style, unless told otherwise. Add one open motorbike umbrella, the long kind made for moto-taxis. It is not a round umbrella. Seen from above, its canopy has the shape of a long drop: a rounded dome at the front, above the handlebar, then a long, almost flat tail that stretches backwards above the whole seat and ends above the luggage rack. It is about as long as the bike and as wide as the handlebar. The front edge curves down a little, and the tail stays nearly level and ends in a straight cut edge. One straight metal pole holds it: the pole stands at the front, is fixed to the handlebar beside the mirror with one simple clamp, and meets the canopy under the front dome, not in its middle. Nothing holds the tail. The canopy is made of a few large flat panels that run from the top of the dome to the edge: yellow, red, green and blue, each colour large and clearly separate, the long tail panels in blue and green with a red edge. No fringe, no pattern, no writing. The whole umbrella and the whole bike are visible, so make the bike smaller if needed. Remove the small blank plate under the tail light and all loose cables. No brand, no number plate, no rider, no people. Plain light background, no ground. Main colours: yellow #E8B62C, bike red #C8362B, green #3F7D3A, blue #2F62A8, charcoal #1E1B1A, sheet metal #9FA8AB."
+style = "Low-poly 3D game concept art, flat colours, simple shapes, clean silhouette, no text, no logo."
+colours = ["ripe_plantain", "bike_red", "foliage", "cloth_blue", "charcoal", "sheet_metal"]
+
+[provider]
+name = "fal"
+api = "image-to-image"
+model = "google/nano-banana-3/edit"
+
+[licence]
+output = "CC-BY-4.0"
+references = ["concepts/bike.png, CC-BY-4.0"]
