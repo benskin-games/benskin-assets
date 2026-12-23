@@ -5,7 +5,8 @@ repository (`mise install`, then `just setup`). Mise installs Blender too.
 
 1. Copy a recipe in `recipes/meshes/` and give it the name of the model.
 2. Set the real length in metres and the triangle limit. If the game must move a part, name it:
-   copy `recipes/meshes/bike.toml` and change its boxes.
+   copy `recipes/meshes/bike.toml` and change its boxes. For a character, copy
+   `recipes/meshes/driver.toml` and change its height and its movements.
 3. Run `just meshes`. It cleans every model, and it costs no credit.
 4. Open the result in `models/clean/`, which git ignores. Each model has a GLB and a PNG of its
    texture.

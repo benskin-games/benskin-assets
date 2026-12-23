@@ -1,0 +1,17 @@
+height_m = 1.75
+triangles = 3000
+texture = 512
+texture_px = 1024  # he is always on the screen
+
+# Poses count from 0, with 30 in a second.
+[clips]
+walk = {}
+run = {}
+run_tired = { poses = [79, 103] }
+catch_breath = { poses = [131, 210], loop = false }  # from the moment he stands still
+
+[provider]
+name = "meshy"
+api = "image-to-3d, rigging, text-to-motion and animations"
+model = "meshy-t2.5"
+settings = { target_polycount = 3000, texture_model = "meshy-n1", pose_mode = "t-pose", skeleton_template = "mixamo", height_meters = 1.75 }

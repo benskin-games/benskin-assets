@@ -29,6 +29,8 @@ One TOML file in `recipes/meshes/` describes one mesh. It has the name of its co
 | `texture_px` | number | Optional. The largest texture that the game streams: a power of two from 64 to 2048 pixels |
 | `provider` | table | `name`, `api`, `model` and `settings` that made the mesh |
 
+A character has `height_m` in place of `length_m`: see [A character](#a-character).
+
 `just meshes` reads the `colours` of the concept recipe, and every field but `provider` and
 `texture_px`. The game reads `texture_px`. Without it, a model whose name starts with `bike` or
 `sign` goes up to 1024 pixels, and any other up to 512. `just recipes` checks its value.
@@ -58,6 +60,33 @@ width of the texture covers. The game needs it to choose a size.
 | Texture | The size of the recipe, and a PNG of 2048 pixels. The run fails when a side is too far from its palette colour |
 
 A piece that needs two colours is not supported: cut it, or model it as two pieces.
+
+## A character
+
+A recipe with `height_m` describes a character. `just meshes` keeps its skeleton, its shape and the
+colours of its texture.
+
+| Field | Meaning |
+|---|---|
+| `height_m` | The real height, in metres |
+| `texture` | The side of the texture inside the clean mesh. 512 when it is absent |
+| `[clips]` | The movements to keep, by their name in the source file |
+
+| Field of a clip | Meaning |
+|---|---|
+| `poses` | The first and the last pose to keep, counted from 0, with 30 in a second. The whole clip when it is absent |
+| `loop` | `false` for a movement that plays once. A loop when it is absent |
+
+The clean file never moves the character forward, because the game does. When `poses` cuts a loop out
+of a longer clip, its last 6 poses melt into the 6 before its start.
+
+The run fails when:
+
+- the mesh has too many triangles, or its height is not that of the recipe
+- a bone of the shared skeleton is missing, or a point follows no bone or more than four
+- a loop jumps by more than 2 cm where it starts again
+
+Every character has the same skeleton, that of Mixamo. So a movement made for one plays on another.
 
 ## A mesh with named parts
 
