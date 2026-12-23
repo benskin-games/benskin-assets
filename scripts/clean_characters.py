@@ -107,7 +107,8 @@ def read_texture(image):
 def clean_texture(body, width, coats):
     """Fills the empty texels with the nearest colour, so that no small size mixes them in.
 
-    Returns the texture of the file and that of each coat, which has the same layout.
+    Returns the texture of the file and that of each coat, which has the same layout, then the small
+    texture of each coat.
     """
     images = [node.image for node in body.data.materials[0].node_tree.nodes if node.type == "TEX_IMAGE" and node.image]
     if len(images) != 1:
@@ -120,9 +121,9 @@ def clean_texture(body, width, coats):
     known = covered_texels(mesh, uv)
     span = texture_span(mesh, uv)
     mesh.free()
-    small = to_srgb(spread(*shrink(labs[0], known, width)))
+    small, *small_coats = (to_srgb(spread(*shrink(lab, known, width))) for lab in labs)
     set_texture(body, small)
-    return [to_srgb(spread(lab, known)) for lab in labs], span
+    return [to_srgb(spread(lab, known)) for lab in labs], small_coats, span
 
 
 def read_poses(skeleton, action, first, last):
@@ -226,6 +227,11 @@ def write_clips(skeleton, clips):
         bone.matrix_basis.identity()
 
 
+def small_coat(target, coat):
+    """The texture of a coat at the size of the one in the clean mesh, for a game that does not stream."""
+    return target.with_name(f"{target.stem}-{coat}-small.png")
+
+
 def clean(source, target, recipe):
     width = recipe.get("texture", 512)
     if width not in (64, 128, 256, 512, TEXTURE_LIMIT):
@@ -239,7 +245,7 @@ def clean(source, target, recipe):
         if not path.is_file():
             raise Rejected(f"the coat {name} has no file {path.name}")
     triangles = check_body(skeleton, body, recipe)
-    originals, span = clean_texture(body, width, coats.values())
+    originals, small_coats, span = clean_texture(body, width, coats.values())
     clips = {}
     for name, wanted in sorted(recipe["clips"].items()):
         if name not in actions:
@@ -261,6 +267,8 @@ def clean(source, target, recipe):
     )
     for path, original in zip([target.with_suffix(".png"), *(target.with_name(coat.name) for coat in coats.values())], originals):
         save_original(path, original)
+    for name, small in zip(coats, small_coats):
+        save_original(small_coat(target, name), small)
     return f"{triangles} triangles, {len(clips)} clips, {len(coats)} more coat(s), {target.stat().st_size} bytes, texture over {span} m"
 
 
@@ -276,6 +284,7 @@ def main():
         found += 1
         source, target = (options.root / folder / f"{path.stem}.glb" for folder in ("models", "models/clean"))
         coats = [target.with_name(f"{path.stem}-{coat}.png") for coat in recipe.get("coats", [])]
+        coats += [small_coat(target, coat) for coat in recipe.get("coats", [])]
         for old in (target, target.with_suffix(".png"), *coats):
             old.unlink(missing_ok=True)
         try:

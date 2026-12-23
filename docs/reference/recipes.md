@@ -100,7 +100,8 @@ The two bandits share one image. The man with the cap is `bandit-cap-disguised` 
 face and `bandit-cap-revealed` after. The man with the open shirt is `bandit-shirt-disguised` and
 `bandit-shirt-revealed`. Both files of a man have the same height, skeleton and clips.
 
-Each coat becomes `models/clean/<model>-<coat>.png`. The game draws the clean GLB with that texture.
+Each coat becomes `models/clean/<model>-<coat>.png`, and `<model>-<coat>-small.png` with the size of
+the texture in the GLB. The game draws the clean GLB with one of them.
 
 ## A mesh with named parts
 
@@ -155,6 +156,12 @@ The handcart looks towards `-x`, as the bike does. Its push bar is at `x` = 0.98
 
 The model `handcart-pusher` is the man who pushes it. In his clip `push`, his hands hold the bar when
 he stands 0.32 m behind it and looks the same way as the cart.
+
+## The tray of the market trader
+
+`prop-plantain-tray` is not part of `passenger-market-trader`. The game puts it on her bone
+`mixamorig:Head`. The tray is 0.56 m wide. Its lowest point sits 2.5 cm below the top of her
+headscarf.
 
 ## The parts of the bike
 
