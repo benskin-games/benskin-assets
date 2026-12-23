@@ -436,6 +436,77 @@ class RefusedParts(unittest.TestCase):
         self.assert_refused("at = [[0.4, -0.02, 0.7, 0.5, 0.02, 0.78]]", "at = [[3, 3, 3, 4, 4, 4]]", "no piece belongs to seat")
 
 
+class CleanHandcart(unittest.TestCase):
+    """The handcart keeps the rust and the dirt of its texture, and its wheels turn."""
+
+    @classmethod
+    def setUpClass(cls):
+        folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        cls.root = Path(folder.name)
+        for name in ("concepts", "meshes"):
+            (cls.root / "recipes" / name).mkdir(parents=True)
+            shutil.copy(ROOT / f"recipes/{name}/handcart.toml", cls.root / "recipes" / name)
+        shutil.copytree(ROOT / "style", cls.root / "style")
+        (cls.root / "models").mkdir()
+        shutil.copy(ROOT / "models/handcart.glb", cls.root / "models")
+        cls.recipe, cls.clean = cls.root / "recipes/meshes/handcart.toml", cls.root / "models/clean/handcart.glb"
+        cls.result = run(cls.root)
+        assert cls.result.returncode == 0, cls.result.stdout
+        cls.before = cls.colours(cls.root / "models/handcart.glb")
+        cls.after = cls.colours(cls.clean, cls.clean.with_suffix(".png"))
+        cls.parts = {thing.name: thing for thing in bpy.context.scene.objects if thing.type == "MESH"}
+
+    @staticmethod
+    def colours(path, original=None):
+        """Opens a file, and lists the colour in the middle of each face, in the order of its place in the texture."""
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        bpy.ops.import_scene.gltf(filepath=str(path))
+        things = [thing for thing in bpy.context.scene.objects if thing.type == "MESH"]
+        points = np.array([np.mean([t.data.uv_layers.active.data[i].uv[:] for i in f.loop_indices], axis=0) for t in things for f in t.data.polygons])
+        points = points[np.lexsort(np.round(points, 4).T)]
+        if original:
+            return script.sample(read_png(original), points)
+        image = next(n.image for n in things[0].data.materials[0].node_tree.nodes if n.type == "TEX_IMAGE")
+        return script.sample(script.to_lab(np.array(image.pixels).reshape(*image.size[::-1], -1)[..., :3]), points)
+
+    def test_the_colours_of_the_texture_stay(self):
+        self.assertEqual(self.after.shape, self.before.shape)
+        self.assertLess(np.percentile(np.linalg.norm(self.after - self.before, axis=-1), 95), 1)
+
+    def test_only_the_wheels_are_apart_from_the_frame(self):
+        self.assertEqual(sorted(self.parts), ["frame", "wheel_left", "wheel_right"])
+
+    def test_a_wheel_turns_around_its_axle(self):
+        for name, side in (("wheel_left", -1), ("wheel_right", 1)):
+            points = np.array([vert.co for vert in self.parts[name].data.vertices])
+            radius = np.hypot(points[:, 0], points[:, 2])
+            self.assertAlmostEqual(radius.max(), 0.33, delta=0.01)
+            np.testing.assert_allclose((points.max(axis=0) + points.min(axis=0))[[0, 2]] / 2, 0, atol=0.01)
+            place = self.parts[name].matrix_world.translation
+            self.assertGreater(side * place.y, 0)
+            self.assertAlmostEqual(place.z - radius.max(), 0, delta=0.01)
+
+    def test_refuses_to_keep_the_colours_and_add_a_block(self):
+        text = self.recipe.read_text()
+        files = {path: path.read_bytes() for path in (self.clean, self.clean.with_suffix(".png"))}
+        try:
+            block = '[[blocks]]\nbox = [0, 0, 1, 0.1, 0.1, 1.1]\ncolour = "charcoal"\npart = "frame"\n\n[provider]'
+            self.recipe.write_text(text.replace("[provider]", block))
+            result = run(self.root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("cannot add faces", result.stdout)
+        finally:
+            self.recipe.write_text(text)
+            for path, content in files.items():
+                path.write_bytes(content)
+
+    def test_the_same_input_gives_the_same_bytes(self):
+        first = [self.clean.read_bytes(), self.clean.with_suffix(".png").read_bytes()]
+        run(self.root, seed="7")
+        self.assertEqual([self.clean.read_bytes(), self.clean.with_suffix(".png").read_bytes()], first)
+
+
 class Colours(unittest.TestCase):
     def test_lab_matches_the_published_value_of_srgb_red(self):
         np.testing.assert_allclose(script.to_lab(np.array([1.0, 0, 0])), [53.24, 80.09, 67.20], atol=0.05)

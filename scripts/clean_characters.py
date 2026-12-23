@@ -19,11 +19,11 @@ from clean_meshes import (
     ORIGINAL_SIZE,
     TEXTURE_LIMIT,
     Rejected,
+    covered_texels,
     save_original,
     set_texture,
     shrink,
     spread,
-    texels,
     texture_span,
     to_lab,
     to_srgb,
@@ -117,10 +117,7 @@ def clean_texture(body, width, coats):
     mesh.from_mesh(body.data)
     bmesh.ops.triangulate(mesh, faces=mesh.faces)
     uv = mesh.loops.layers.uv.active
-    known = np.zeros(labs[0].shape[:2], bool)
-    for face in mesh.faces:
-        x, y, _ = texels(face, uv, uv, ORIGINAL_SIZE)
-        known[y, x] = True
+    known = covered_texels(mesh, uv)
     span = texture_span(mesh, uv)
     mesh.free()
     small = to_srgb(spread(*shrink(labs[0], known, width)))

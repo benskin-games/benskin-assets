@@ -264,6 +264,15 @@ def paint(parts, before, after, lab, colours, flat, plain=()):
     return total, covered
 
 
+def covered_texels(mesh, uv):
+    """Says which texels of the original a triangle covers."""
+    known = np.zeros((ORIGINAL_SIZE, ORIGINAL_SIZE), bool)
+    for face in mesh.faces:
+        x, y, _ = texels(face, uv, uv, ORIGINAL_SIZE)
+        known[y, x] = True
+    return known
+
+
 def shrink(image, known, width):
     """Averages the known texels of each square, down to a texture of this width."""
     step = len(image) // width
@@ -566,6 +575,38 @@ def clean(source, target, recipe, expected, palette):
         changes.apply()
     triangles = check_shape(mesh, recipe["triangles"])
 
+    if recipe.get("keep_colours", False):
+        count, (original, embedded) = len(find_parts(mesh)), keep_colours(mesh, uv, lab, width)
+    else:
+        count, (original, embedded) = use_palette(mesh, lab, changes, swatches, expected, width)
+
+    uv = mesh.loops.layers.uv[0]
+    span = texture_span(mesh, uv)
+    mesh.to_mesh(thing.data)
+    set_texture(thing, embedded)
+    whole = split(thing, changes) if changes else thing
+    # The game reads it to choose the size that it streams.
+    whole["texture_span_m"] = span
+    target.parent.mkdir(parents=True, exist_ok=True)
+    bpy.ops.export_scene.gltf(filepath=str(target), export_format="GLB", export_animations=False, export_extras=True)
+    save_original(target.with_suffix(".png"), original)
+    sides = " x ".join(f"{side:.2f}" for side in size)
+    return f"{triangles} triangles, {count} parts, {sides} m, {target.stat().st_size} bytes, texture over {span} m"
+
+
+def keep_colours(mesh, uv, lab, width):
+    """Keeps the texture and its layout: the original, and the texture of the GLB."""
+    if lab.shape[:2] != (ORIGINAL_SIZE, ORIGINAL_SIZE):
+        raise Rejected(f"expected one texture of {ORIGINAL_SIZE} pixels")
+    flat = mesh.faces.layers.int.get("flat")
+    if any(is_flat(face, flat) for face in mesh.faces):
+        raise Rejected("a recipe that keeps the colours cannot add faces: the texture has nothing for them")
+    known = covered_texels(mesh, uv)
+    return to_srgb(spread(lab, known)), to_srgb(spread(*shrink(lab, known, width)))
+
+
+def use_palette(mesh, lab, changes, swatches, expected, width):
+    """Gives each part one palette colour: how many parts, the original, and the texture of the GLB."""
     before = mesh.loops.layers.uv.new("before")
     before.copy_from(mesh.loops.layers.uv[0])
     mesh.normal_update()
@@ -598,19 +639,8 @@ def clean(source, target, recipe, expected, palette):
         distance, _, name = wrong[0]
         raise Rejected(f"a side is {distance:.1f} away from {name}, over the limit of {COLOUR_LIMIT}")
 
-    span = texture_span(mesh, uv)
     mesh.loops.layers.uv.remove(before)
-    mesh.to_mesh(thing.data)
-    original, embedded = final
-    set_texture(thing, embedded)
-    whole = split(thing, changes) if changes else thing
-    # The game reads it to choose the size that it streams.
-    whole["texture_span_m"] = span
-    target.parent.mkdir(parents=True, exist_ok=True)
-    bpy.ops.export_scene.gltf(filepath=str(target), export_format="GLB", export_animations=False, export_extras=True)
-    save_original(target.with_suffix(".png"), original)
-    sides = " x ".join(f"{side:.2f}" for side in size)
-    return f"{triangles} triangles, {len(parts)} parts, {sides} m, {target.stat().st_size} bytes, texture over {span} m"
+    return len(parts), final
 
 
 def main():

@@ -1,0 +1,16 @@
+series = "prop"
+status = "approved"
+version = 1
+
+subject = "Two separate subjects side by side with a wide empty gap between them: on the left a handcart, on the right the man who pushes it for a living, as seen in the streets of Douala, Cameroon. LEFT, the handcart: long, low and flat, welded by a street welder from thin rusty steel bars and angle iron, uneven and slightly bent, old brown paint and rust; a floor of a few rough grey worn planks of different lengths that stick out at the front; low open side rails made of thin bent bars, no box and no wooden walls; two worn motorcycle wheels with thin spokes and dusty bald tyres in the middle of its length, one on each side; at the back two bare steel bars joined by a push bar; an old tyre hangs from the push bar. It is overloaded with big dirty bales and woven plastic sacks, grey-white, faded green and faded yellow, piled high and uneven, tied with old rope. The cart stands level. RIGHT, the man, about 25, lean and tired, alone, with empty hands: a faded old wine-red football shirt, stretched, torn at the collar, with holes and dark sweat and dirt stains; worn-out checked shorts with frayed hems and a string as a belt; dusty legs, cheap worn black flip-flops; short hair, a serious exhausted face shiny with sweat, skin dark brown. He stands in a relaxed walking pose, arms away from his body. Poor and dirty from work, never clean, never elegant, with dignity. Serious, realistic proportions, angular shapes with hard planes. Not cute, not toys, not caricatures. Both whole and fully visible, three-quarter view from slightly above, plain light background, no ground, no writing. Main colours: laterite #A8532B, dark brown #6B3219, cream #EADFC8, asphalt grey #4A4A4F, metal grey #9FA8AB, green #3F7D3A, yellow #E8B62C, charcoal #1E1B1A."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["laterite", "laterite_dust", "laterite_wet", "wall_cream", "asphalt", "sheet_metal", "foliage", "ripe_plantain", "charcoal"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
