@@ -249,3 +249,14 @@ degrees more, for the brakes. The game can mix the two.
 
 He looks towards `+z`. When he looks the same way as the bike, his origin is 0.17 m behind the origin
 of the bike, on the ground.
+
+## The passengers on the bike
+
+In the clip `ride` of the six `passenger-*` models, the passenger sits behind the driver. The first
+pose is upright. In the last one, a third of a second later, the brakes throw the passenger forward by
+18 degrees. The game picks the time of the clip that fits the brakes. The men sit astride. The market
+trader and the businesswoman wear a skirt, so they sit sideways with both legs on the left.
+
+The origin of a passenger is on the ground, 0.60 m behind the origin of the bike.
+
+In the clip `wave`, the passenger stands at the side of the road and calls a moto with the right hand.

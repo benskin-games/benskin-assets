@@ -252,6 +252,63 @@ class CleanZebu(unittest.TestCase):
         self.assert_refused('skeleton = "four-legs"', 'skeleton = "bird"', "the skeleton has no bone ")
 
 
+class CleanPassengers(unittest.TestCase):
+    """The six passengers: how they sit behind the driver, and how they call him."""
+
+    @classmethod
+    def setUpClass(cls):
+        folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        root = Path(folder.name)
+        (root / "recipes/meshes").mkdir(parents=True)
+        (root / "models").mkdir()
+        names = [path.stem for path in sorted((ROOT / "recipes/meshes").glob("passenger-*.toml"))]
+        for name in names:
+            shutil.copy(ROOT / f"recipes/meshes/{name}.toml", root / "recipes/meshes")
+            shutil.copy(ROOT / f"models/{name}.glb", root / "models")
+        result = run(root)
+        assert result.returncode == 0, result.stdout + result.stderr
+        cls.joints = {}
+        for name in names:
+            skeleton, _, actions = script.load_character(root / f"models/clean/{name}.glb")
+            bones = [bone.removeprefix("mixamorig:") for bone in skeleton.pose.bones.keys()]
+            for clip in ("ride", "wave"):
+                poses = script.read_poses(skeleton, actions[clip], 0, round(actions[clip].frame_range[1]))
+                places = np.array([script.joints(skeleton, pose) for pose in poses])
+                cls.joints[name, clip] = {bone: places[:, i] for i, bone in enumerate(bones)}
+
+    def each(self, clip):
+        found = [(name, joints) for (name, which), joints in self.joints.items() if which == clip]
+        self.assertEqual(len(found), 6)
+        return found
+
+    def test_the_brakes_throw_a_passenger_forward_but_the_seat_and_the_feet_stay(self):
+        for name, joints in self.each("ride"):
+            with self.subTest(name):
+                for bone in ("Hips", "LeftFoot", "RightFoot"):
+                    self.assertLess(np.abs(joints[bone] - joints[bone][0]).max(), 0.005, bone)
+                self.assertAlmostEqual(joints["Hips"][0][2], 0.92, delta=0.01)
+                # Forward is `-y` in Blender.
+                self.assertGreater(joints["Head"][0][1] - joints["Head"][-1][1], 0.05)
+
+    def test_the_hands_of_a_passenger_lie_on_the_thighs(self):
+        for name, joints in self.each("ride"):
+            with self.subTest(name):
+                for side in ("Left", "Right"):
+                    hip, knee, wrist = (joints[side + bone] for bone in ("UpLeg", "Leg", "Hand"))
+                    share = np.clip(((wrist - hip) * (knee - hip)).sum(1) / ((knee - hip) ** 2).sum(1), 0, 1)
+                    away = np.linalg.norm(wrist - hip - share[:, None] * (knee - hip), axis=1)
+                    self.assertLess(away.max(), 0.2, side)
+
+    def test_who_calls_stands_still_with_one_hand_above_the_head(self):
+        for name, joints in self.each("wave"):
+            with self.subTest(name):
+                for side in ("Left", "Right"):
+                    self.assertLess(np.abs(joints[side + "Foot"] - joints[side + "Foot"][0]).max(), 0.005)
+                self.assertGreater((joints["RightHand"] - joints["Head"])[:, 2].min(), 0)
+                self.assertGreater(np.ptp(joints["RightHand"][:, 0]), 0.1)
+
+
 class CleanPusher(unittest.TestCase):
     """The man who pushes the handcart: his hands stay on its bar while he walks."""
 
