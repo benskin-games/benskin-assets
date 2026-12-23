@@ -1,0 +1,172 @@
+"""Tests of scripts/clean_characters.py. They run inside Blender: `just mesh-tests`."""
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import tomllib
+import unittest
+from pathlib import Path
+
+import bpy
+import numpy as np
+
+ROOT = Path(__file__).parent.parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import clean_characters as script
+
+
+def run(root, name="clean_characters", seed="0"):
+    command = [bpy.app.binary_path, "--background", "--factory-startup", "--python-exit-code", "1"]
+    command += ["--python", ROOT / f"scripts/{name}.py", "--", "--root", root]
+    return subprocess.run(command, capture_output=True, text=True, env=os.environ | {"PYTHONHASHSEED": seed})
+
+
+def corners(body):
+    """Lists the place, the texture point and the weights of each corner, in an order of their own."""
+    names = [group.name for group in body.vertex_groups]
+    uv = body.data.uv_layers.active.data
+    found = []
+    for loop in body.data.loops:
+        vert = body.data.vertices[loop.vertex_index]
+        weights = {names[group.group]: group.weight for group in vert.groups}
+        found.append([*vert.co, *uv[loop.index].uv, *(weights.get(name, 0) for name in sorted(script.BONES))])
+    found = np.array(found)
+    return found[np.lexsort(np.round(found[:, :5], 4).T)]
+
+
+class CleanDriver(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        cls.root = Path(folder.name)
+        for name in ("concepts", "meshes"):
+            (cls.root / "recipes" / name).mkdir(parents=True)
+            shutil.copy(ROOT / f"recipes/{name}/driver.toml", cls.root / "recipes" / name)
+        shutil.copytree(ROOT / "style", cls.root / "style")
+        (cls.root / "models").mkdir()
+        shutil.copy(ROOT / "models/driver.glb", cls.root / "models")
+        cls.recipe = cls.root / "recipes/meshes/driver.toml"
+        cls.result = run(cls.root)
+        assert cls.result.returncode == 0, cls.result.stdout + cls.result.stderr
+        cls.target = cls.root / "models/clean/driver.glb"
+        _, body, _ = script.load_character(cls.root / "models/driver.glb")
+        cls.corners_before = corners(body)
+        cls.skeleton, cls.body, cls.actions = script.load_character(cls.target)
+        cls.poses = {
+            name: script.read_poses(cls.skeleton, action, 0, round(action.frame_range[1])) for name, action in cls.actions.items()
+        }
+
+    def joints(self, clip):
+        return np.array([script.joints(self.skeleton, pose) for pose in self.poses[clip]])
+
+    def test_the_clips_of_the_recipe_are_in_the_file(self):
+        self.assertEqual(sorted(self.actions), ["catch_breath", "run", "run_tired", "walk"])
+        self.assertEqual({name: len(poses) for name, poses in self.poses.items()}, {"catch_breath": 80, "run": 20, "run_tired": 25, "walk": 32})
+
+    def test_the_shape_the_texture_layout_and_the_weights_stay(self):
+        after = corners(self.body)
+        self.assertEqual(after.shape, self.corners_before.shape)
+        self.assertLess(np.abs(after - self.corners_before).max(), 0.005)
+
+    def test_each_loop_ends_where_it_starts(self):
+        for name in ("walk", "run", "run_tired"):
+            joints = self.joints(name)
+            self.assertLess(np.linalg.norm(joints[0] - joints[-1], axis=-1).max(), script.JUMP, name)
+
+    def test_no_bone_jumps_inside_a_clip(self):
+        for name in self.poses:
+            steps = np.linalg.norm(np.diff(self.joints(name), axis=0), axis=-1)
+            self.assertLess(steps.max(), 0.35, name)  # a foot in a run: 10 m/s
+
+    def test_the_character_stays_in_place(self):
+        hips = list(self.skeleton.pose.bones.keys()).index(script.ROOT_BONE)
+        for name in self.poses:
+            self.assertLess(np.abs(self.joints(name)[:, hips, :2]).max(), 0.25, name)
+
+    def test_the_small_texture_shows_the_colours_of_the_original(self):
+        small = next(n.image for n in self.body.data.materials[0].node_tree.nodes if n.type == "TEX_IMAGE")
+        large = bpy.data.images.load(str(self.target.with_suffix(".png")))
+        self.assertEqual((small.size[0], large.size[0]), (512, 2048))
+        found = [script.to_lab(np.array(image.pixels).reshape(image.size[1], image.size[0], -1)[..., :3]) for image in (small, large)]
+        middle = [np.mean([self.body.data.uv_layers.active.data[i].uv[:] for i in face.loop_indices], axis=0) for face in self.body.data.polygons]
+        middle = np.array(middle)
+        shown = []
+        for lab in found:
+            column, row = (middle * len(lab)).astype(int).T
+            shown.append(lab[row, column])
+        self.assertLess(np.median(np.linalg.norm(shown[0] - shown[1], axis=-1)), 2)
+
+    def test_the_other_script_leaves_the_character_alone(self):
+        before = self.target.read_bytes()
+        result = run(self.root, "clean_meshes")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("clean-meshes: 0 mesh(es)", result.stdout)
+        self.assertEqual(self.target.read_bytes(), before)
+
+    def test_the_same_input_gives_the_same_bytes(self):
+        first = [self.target.read_bytes(), self.target.with_suffix(".png").read_bytes()]
+        run(self.root, seed="7")
+        self.assertEqual([self.target.read_bytes(), self.target.with_suffix(".png").read_bytes()], first)
+
+    def assert_refused(self, old, new, reason):
+        files = [self.target, self.target.with_suffix(".png")]
+        text, before = self.recipe.read_text(), [path.read_bytes() for path in files]
+        self.assertEqual(text.count(old), 1)
+        try:
+            self.recipe.write_text(text.replace(old, new))
+            result = run(self.root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(reason, result.stdout)
+            self.assertFalse(any(path.exists() for path in files))
+        finally:
+            self.recipe.write_text(text)
+            for path, content in zip(files, before):
+                path.write_bytes(content)
+
+    def test_refuses_too_many_triangles(self):
+        self.assert_refused("\ntriangles = 3000", "\ntriangles = 2900", "over the limit of 2900")
+
+    def test_refuses_another_height(self):
+        self.assert_refused("height_m = 1.75", "height_m = 1.60", "the recipe says 1.60 m")
+
+    def test_refuses_a_missing_clip(self):
+        self.assert_refused("walk = {}", "sit = {}", "the file has no clip sit")
+
+    def test_refuses_poses_outside_the_clip(self):
+        self.assert_refused("[79, 103]", "[79, 400]", "has no poses 79 to 400")
+
+    def test_refuses_a_loop_without_poses_before_it(self):
+        self.assert_refused("[79, 103]", "[2, 26]", "needs 6 poses before its start")
+
+    def test_refuses_a_loop_that_jumps(self):
+        self.assert_refused("catch_breath = { poses = [131, 210], loop = false }", "catch_breath = {}", "where it starts again")
+
+
+class Refusals(unittest.TestCase):
+    """What the recipe cannot cause: a file with another skeleton or a point without a bone."""
+
+    def setUp(self):
+        self.parts = script.load_character(ROOT / "models/driver.glb")
+        self.recipe = tomllib.loads((ROOT / "recipes/meshes/driver.toml").read_text())
+
+    def test_refuses_a_point_without_a_bone(self):
+        skeleton, body, _ = self.parts
+        for group in body.vertex_groups:
+            group.remove([0])
+        with self.assertRaisesRegex(script.Rejected, "follows 0 bones"):
+            script.check_body(skeleton, body, self.recipe)
+
+    def test_refuses_another_skeleton(self):
+        self.parts[0].data.bones["mixamorig:Head"].name = "Head"
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "driver.glb"
+            bpy.ops.export_scene.gltf(filepath=str(path))
+            with self.assertRaisesRegex(script.Rejected, "no bone mixamorig:Head"):
+                script.load_character(path)
+
+
+if __name__ == "__main__":
+    unittest.main(argv=["character-tests"])

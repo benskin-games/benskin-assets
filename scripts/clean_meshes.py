@@ -1,4 +1,7 @@
-"""Cleans every mesh of models/ into models/clean/. Runs inside Blender: `just meshes`."""
+"""Cleans every mesh of models/ into models/clean/. Runs inside Blender: `just meshes`.
+
+`clean_characters.py` cleans the models with a skeleton.
+"""
 
 import argparse
 import sys
@@ -622,7 +625,8 @@ def main():
             raise FileNotFoundError(f"{path} not found") from None
 
     palette = read("style/palette.toml")["colours"]
-    sources = sorted((options.root / "models").glob("*.glb"))
+    characters = {path.stem for path in (options.root / "recipes/meshes").glob("*.toml") if "height_m" in tomllib.loads(path.read_text())}
+    sources = [path for path in sorted((options.root / "models").glob("*.glb")) if path.stem not in characters]
     failures = 0
     for source in sources:
         target = options.root / "models/clean" / source.name
