@@ -96,7 +96,8 @@ The run fails when:
 
 Every person has the same skeleton, that of Mixamo. So a movement made for one plays on another.
 
-Each coat becomes `models/clean/<model>-<coat>.png`. The game draws the clean GLB with that texture.
+Each coat becomes `models/clean/<model>-<coat>.png`, and `<model>-<coat>-small.png` with the size of
+the texture in the GLB. The game draws the clean GLB with one of them.
 
 ## A mesh with named parts
 

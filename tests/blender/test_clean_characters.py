@@ -194,6 +194,13 @@ class CleanZebu(unittest.TestCase):
         self.assertGreater(light[0], light[2] + 20)
         self.assertGreater(light[2], light[1] + 5)
 
+    def test_the_small_texture_of_a_coat_shows_its_colours(self):
+        for name in ("zebu-black", "zebu-brown"):
+            large, small = (bpy.data.images.load(str(self.clean / f"{name}{end}.png")) for end in ("", "-small"))
+            self.assertEqual(tuple(small.size), (512, 512))
+            light = [np.median(np.array(image.pixels).reshape(-1, 4)[:, :3], axis=0) for image in (large, small)]
+            np.testing.assert_allclose(*light, atol=0.03)
+
     def assert_refused(self, old, new, reason):
         text = self.recipe.read_text()
         self.assertEqual(text.count(old), 1)
