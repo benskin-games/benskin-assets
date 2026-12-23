@@ -1,6 +1,6 @@
 series = "bike"
-status = "draft"
-version = 0
+status = "approved"
+version = 1
 
 subject = "The first image shows a motorbike. The second image shows its driver in a T-pose. Show this driver riding this motorbike: both hands on the handlebar, feet on the front footrests, the long seat behind him empty. Keep the bike exactly as it is, with the yellow tank, red side covers and luggage rack, stand folded up. Keep the driver exactly as he is: same face, beard, wool hat, thick charcoal jacket, blue trousers and sandals. No helmet. Exact front view, symmetrical. Whole bike and driver visible, plain light background, no ground, no writing. Main colours: yellow #E8B62C, red #C8362B, charcoal #1E1B1A, sheet metal #9FA8AB, laterite #A8532B, blue #2F62A8, dark brown #6B3219."
 style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
