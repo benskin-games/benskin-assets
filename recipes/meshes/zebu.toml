@@ -1,0 +1,18 @@
+# From the concept `crossing-cattle`. Meshy copied the pose of the image, in the middle of a step. A Blender script put the four legs
+# straight, and painted the black and the brown coat over the white one.
+skeleton = "four-legs"
+height_m = 1.65  # with the horns
+triangles = 4000
+texture = 512
+coats = ["black", "brown"]
+
+[clips]
+walk = {}
+idle = {}
+run = {}
+
+[provider]
+name = "meshy"
+api = "image-to-3d, rigging and animations"
+model = "meshy-t2.5"
+settings = { texture_model = "meshy-n1", skeleton = "quadruped", height_meters = 1.65 }
