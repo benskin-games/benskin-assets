@@ -315,6 +315,7 @@ of the bike, on the ground.
 
 | Clip of `driver` | What he does |
 |---|---|
+| `wait` | He stands with loose arms and breathes. A loop of 3 seconds |
 | `anger` | He kicks the air, then throws his arms open twice. 4.3 seconds, once |
 | `repair_kneel` | He goes down on one knee. 1.7 seconds, once. Backwards, he stands up again |
 | `repair` | On his knee, he works on a wheel with both hands. A loop of 2 seconds |
