@@ -1,10 +1,10 @@
 series = "prop"
 status = "approved"
-version = 1
+version = 2
 
-subject = "The dusty minibus with a roof rack, cut out of the approved image zone-main-road, without a brand badge."
+subject = "A shared minibus of the 1990s from Cameroon, about 4.7 metres long: a short sloping nose, a large windscreen, two rectangular headlamps with orange indicators, a black grille with three bars, a black bumper, a driver's door, three side windows on each side and a black steel roof rack. Cream body with one green band along the side, a little orange road dust along the bottom edge. All windows are one flat dark tone. No brand, no number plate, no writing, no driver, no luggage. Single object, whole object visible, three-quarter front view from slightly above, plain light background, no ground, no people. Main colours: cream #EADFC8, green #2F7A4B, charcoal #1E1B1A, sheet metal #9FA8AB."
 style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
-colours = ["laterite_dust", "wall_cream", "charcoal"]
+colours = ["wall_cream", "foliage", "charcoal", "sheet_metal"]
 
 [provider]
 name = "fal"
@@ -13,4 +13,4 @@ model = "google/nano-banana-3"
 
 [licence]
 output = "CC-BY-4.0"
-references = ["concepts/zone-main-road.png, CC-BY-4.0"]
+references = []
