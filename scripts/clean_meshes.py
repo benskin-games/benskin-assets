@@ -14,6 +14,9 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
+sys.path.insert(0, str(Path(__file__).parent))
+from small_files import choose_colours, write_png  # noqa: E402
+
 # The side of the texture in the GLB in pixels, when the recipe asks for no other. More than the
 # limit is too heavy for a phone.
 TEXTURE_SIZE, TEXTURE_LIMIT = 256, 1024
@@ -325,6 +328,12 @@ def save_original(path, srgb):
     image.file_format = "PNG"
     image.save(filepath=str(path))
     bpy.data.images.remove(image)
+
+
+def save_small(path, srgb):
+    """Writes a small PNG with a palette, for a game that does not stream."""
+    colours, which = choose_colours(to_lab(srgb))
+    write_png(path, to_srgb(colours), which)
 
 
 def set_texture(thing, srgb):
@@ -662,8 +671,9 @@ def clean(source, target, recipe, expected, palette):
     target.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=str(target), export_format="GLB", export_animations=False, export_extras=True)
     save_original(target.with_suffix(".png"), original)
-    for name, coat in coats.items():
+    for name, (coat, small) in coats.items():
         save_original(coat_file(target, name), coat)
+        save_small(coat_file(target, f"{name}-small"), small)
     if light:
         triangles = f"{triangles} and {save_light(light, target, recipe['light'], recipe.get('light_scraps', 0))}"
     sides = " x ".join(f"{side:.2f}" for side in size)
@@ -714,8 +724,11 @@ def keep_colours(mesh, uv, lab, width, coats):
     if any(is_flat(face, flat) for face in mesh.faces):
         raise Rejected("a recipe that keeps the colours cannot add faces: the texture has nothing for them")
     known = covered_texels(mesh, uv)
-    painted = {name: to_srgb(spread(coat, known)) for name, coat in coats.items()}
-    return to_srgb(spread(lab, known)), to_srgb(spread(*shrink(lab, known, width))), painted
+
+    def both(lab):
+        return to_srgb(spread(lab, known)), to_srgb(spread(*shrink(lab, known, width)))
+
+    return *both(lab), {name: both(coat) for name, coat in coats.items()}
 
 
 def use_palette(mesh, lab, changes, swatches, expected, width, coats):
@@ -758,7 +771,7 @@ def use_palette(mesh, lab, changes, swatches, expected, width, coats):
         return final
 
     original, embedded = finished(chosen)
-    painted_coats = {coat: finished(look)[0] for coat, look in looks.items()}
+    painted_coats = {coat: finished(look) for coat, look in looks.items()}
     mesh.loops.layers.uv.remove(before)
     return len(parts), (original, embedded, painted_coats)
 

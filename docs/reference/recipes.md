@@ -78,7 +78,9 @@ width of the texture covers. The game needs it to choose a size.
 ## The coats of a mesh
 
 A coat is another texture for the same mesh, with the same layout. Each coat becomes
-`models/clean/<model>-<coat>.png`, with 2048 pixels. The GLB and its light copy stay as they are.
+`models/clean/<model>-<coat>.png`, with 2048 pixels, and `<model>-<coat>-small.png` with the size of the
+texture in the GLB. The small one has a palette of 256 colours, so it takes few bytes. The GLB and
+its light copy stay as they are.
 
 | Recipe | How it gives its coats |
 |---|---|
