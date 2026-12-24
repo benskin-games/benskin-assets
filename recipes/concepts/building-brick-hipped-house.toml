@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "An old one-floor house of the Poto-Poto quarter in Brazzaville, Congo, made of fired red bricks with cream corners. A high roof of metal sheets with four slopes covers a deep veranda with short, thick pillars and a low wall. Green double doors and green shutters. One building alone, seen from the front corner and a little above, the whole building in the picture, on a plain light grey background, soft daylight. No people, no vehicle, no readable writing, no brand, no flag."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["laterite", "wall_cream", "sheet_metal", "foliage", "laterite_wet"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
