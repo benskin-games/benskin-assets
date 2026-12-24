@@ -1,33 +1,33 @@
 # It looks towards -x, as the bike does. A Blender script closed its small holes.
-# Meshy gave it a second front. A script painted a real back.
+# Meshy never saw its left side and its back. The script painted a driver's window, a rear window and lamps.
 length_m = 10.8
 triangles = 2400
-light = 1200  # its roof rack takes 350 of them
+light = 650
 texture = 512
-keep_colours = true  # glass, lamps and rust
+keep_colours = true  # glass, lamps and dust
 
 [[parts]]
 name = "wheel_front_left"
-at = [[-3.20, -1.5, 0.4, -2.90, -0.9, 0.65]]
-turns_at = [-3.051, -1.24, 0.525]
+at = [[-3.09, -1.50, 0.54, -2.99, -1.30, 0.64]]
+turns_at = [-3.040, -1.406, 0.594]
 
 [[parts]]
 name = "wheel_front_right"
-at = [[-3.20, 0.9, 0.4, -2.90, 1.5, 0.65]]
-turns_at = [-3.051, 1.24, 0.525]
+at = [[-3.09, 1.30, 0.54, -2.99, 1.50, 0.64]]
+turns_at = [-3.040, 1.406, 0.594]
 
 [[parts]]
 name = "wheel_rear_left"
-at = [[2.06, -1.5, 0.4, 2.36, -0.9, 0.65]]
-turns_at = [2.206, -1.12, 0.547]
+at = [[2.23, -1.50, 0.55, 2.33, -1.00, 0.65]]
+turns_at = [2.283, -1.250, 0.597]
 
 [[parts]]
 name = "wheel_rear_right"
-at = [[2.06, 0.9, 0.4, 2.36, 1.5, 0.65]]
-turns_at = [2.206, 1.12, 0.547]
+at = [[2.23, 1.00, 0.55, 2.33, 1.50, 0.65]]
+turns_at = [2.283, 1.250, 0.597]
 
 [provider]
 name = "meshy"
 api = "image-to-3d"
 model = "meshy-t2.5"
-settings = { target_polycount = 2200, texture_model = "meshy-n1" }
+settings = { target_polycount = 1900, texture_model = "meshy-n1" }

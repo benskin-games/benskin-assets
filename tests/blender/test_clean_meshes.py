@@ -511,7 +511,7 @@ class CleanVehicles(unittest.TestCase):
     """The game turns the wheels of each vehicle, and steers those in front."""
 
     # The radius of the front and of the rear wheels, in metres.
-    RADII = {"taxi": (0.31, 0.30), "car": (0.31, 0.31), "suv": (0.40, 0.39), "minibus": (0.34, 0.35), "truck": (0.54, 0.47)}
+    RADII = {"taxi": (0.31, 0.30), "car": (0.31, 0.31), "suv": (0.40, 0.39), "minibus": (0.34, 0.34), "bus": (0.59, 0.59), "truck": (0.54, 0.47)}
 
     def test_each_wheel_turns_around_its_axle_and_stands_on_the_ground(self):
         with tempfile.TemporaryDirectory() as folder:
