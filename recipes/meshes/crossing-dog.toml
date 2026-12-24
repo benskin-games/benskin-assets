@@ -10,6 +10,7 @@ texture = 512
 walk = {}
 idle = {}
 run = {}
+drink = { keep_place = true }  # made in Blender, from `idle`
 
 [provider]
 name = "meshy"

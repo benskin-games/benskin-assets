@@ -247,8 +247,9 @@ class CleanZebu(unittest.TestCase):
         return low
 
     def test_each_loop_closes_and_keeps_the_hooves_on_the_ground(self):
-        self.assertEqual(sorted(self.actions), ["idle", "run", "walk"])
-        for name, action in self.actions.items():
+        self.assertEqual(sorted(self.actions), ["drink", "idle", "run", "walk"])
+        for name in ("idle", "run", "walk"):  # `drink` has its own tests
+            action = self.actions[name]
             poses = script.read_poses(self.skeleton, action, 0, round(action.frame_range[1]))
             joints = np.array([script.joints(self.skeleton, pose) for pose in poses])
             self.assertLess(np.linalg.norm(joints[0] - joints[-1], axis=-1).max(), script.JUMP, name)

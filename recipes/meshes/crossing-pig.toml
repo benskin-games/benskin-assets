@@ -3,12 +3,15 @@
 skeleton = "four-legs"
 height_m = 0.654
 triangles = 2000
+light = 700
 texture = 512
 
 [clips]
 walk = {}
 idle = {}
 run = {}
+drink = { keep_place = true }  # made in Blender, from `idle`
+wallow = { keep_place = true }  # rolls in the mud, starts and ends on its feet
 
 [provider]
 name = "meshy"

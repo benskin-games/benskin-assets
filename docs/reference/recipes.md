@@ -263,6 +263,15 @@ place and the turn of the GLB file. A turn is a quaternion `x, y, z, w`.
 The goat plays its clip `carried`: its legs hang and it looks around. The walking stick touches the
 ground together with the left foot.
 
+## Animals at the water
+
+| Model | Clip | What it shows |
+|---|---|---|
+| `zebu`, `goat`, `crossing-dog`, `crossing-pig` | `drink` | A loop. The hooves stay, and the muzzle laps 1 to 6 cm under the ground |
+| `crossing-pig` | `wallow` | 7 seconds. The pig lies down, rolls on its back in the mud, stands up and shakes itself. It starts and ends on its feet |
+
+The head goes down far in `drink`. Blend from `idle` in 0.8 seconds or more.
+
 ## The parts of the bike's variants
 
 `bike-umbrella`, `bike-luxury` and `bike-broken` hold only what changes on the bike. Add the place in
