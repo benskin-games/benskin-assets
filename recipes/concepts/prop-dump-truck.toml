@@ -1,0 +1,16 @@
+series = "prop"
+status = "approved"
+version = 1
+
+subject = "An old two-axle dump truck that carries sand in Douala, about 7 metres long: flat square cab over the engine, a large windscreen in one piece, two round headlamps in a heavy steel bumper, a tall ribbed steel tipping body full of a heap of orange sand, twin rear wheels, wide mudguards. Orange-yellow cab, grey steel body with rust along the edges. All windows are one flat dark tone. No brand, no number plate, no writing, no driver. Single object, whole object visible, three-quarter front view from slightly above, plain light background, no ground, no people. Main colours: yellow #E8B62C, sheet metal #9FA8AB, laterite #A8532B, laterite dust #C98B5E, charcoal #1E1B1A."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["ripe_plantain", "sheet_metal", "laterite", "laterite_dust", "charcoal"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

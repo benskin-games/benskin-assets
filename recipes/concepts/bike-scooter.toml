@@ -1,0 +1,16 @@
+series = "bike"
+status = "approved"
+version = 1
+
+subject = "A small automatic city scooter of a young rider in Yaounde, about 1.8 metres long: smooth step-through body, flat floor for the feet, small round headlamp in the handlebar cover, wide black seat for two, two round mirrors, small ten-spoke wheels, short exhaust, small steel rack behind the seat. Green body with cream side panels, some scratches, clean. The scooter stands upright on its centre stand. No cables, no brand, no number plate, no writing, no rider. Single object, whole object visible, three-quarter front view from slightly above, plain light background, no ground, no people. Main colours: green #3F7D3A, cream #EADFC8, charcoal #1E1B1A, sheet metal #9FA8AB."
+style = "Low-poly 3D game concept art, flat colours, simple shapes, thick parts, clean silhouette, no text, no logo."
+colours = ["foliage", "wall_cream", "charcoal", "sheet_metal"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

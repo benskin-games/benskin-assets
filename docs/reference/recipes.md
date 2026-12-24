@@ -28,8 +28,10 @@ One TOML file in `recipes/meshes/` describes one mesh. It has the name of its co
 | `texture` | number | The side of the texture inside the clean mesh: a power of two from 64 to 1024 pixels. 256 when it is absent |
 | `texture_px` | number | Optional. The largest texture that the game streams: a power of two from 64 to 2048 pixels |
 | `light` | number | Optional. The most triangles of a second file, `<model>-light.glb`, for the slowest phones. It is one object without a texture: that of `<model>.glb` fits it |
+| `light_scraps` | number | Optional. The light copy loses each piece that is shorter than this, in metres. The triangles go to the pieces that you see from far, not to rods and bolts |
 | `keep_colours` | true or false | Optional. `true` keeps the colours of the texture that a person approved, such as rust and dirt |
 | `round` | true or false | Optional. `true` lets the light flow over each part whose faces all turn less than 80 degrees, such as a fruit. The other parts keep flat faces |
+| `coats` | list or table | Optional. Other colours for the same mesh: see [The coats of a mesh](#the-coats-of-a-mesh) |
 | `provider` | table | `name`, `api`, `model` and `settings` that made the mesh |
 
 A character has `height_m` in place of `length_m`: see [A character](#a-character).
@@ -72,6 +74,19 @@ colour leaks in at 64 pixels. Pieces of the same colour lie closer, to keep the 
 
 The whole object in the GLB has the extra value `texture_span_m`: the metres of surface that the
 width of the texture covers. The game needs it to choose a size.
+
+## The coats of a mesh
+
+A coat is another texture for the same mesh, with the same layout. Each coat becomes
+`models/clean/<model>-<coat>.png`, with 2048 pixels. The GLB and its light copy stay as they are.
+
+| Recipe | How it gives its coats |
+|---|---|
+| With `keep_colours = true` | A list. `coats = ["blue"]` reads `models/<model>-blue.png`, with 2048 pixels and the layout of the GLB |
+| With `[[parts]]` and palette colours | A table for each coat. `tank = "cloth_blue"` under `[coats.blue]` gives that part this palette colour |
+
+The run fails when a file is missing, or when a part or a colour does not exist. It also fails when
+another model already has the name `<model>-<coat>`.
 
 ## What `just meshes` does to a mesh
 
@@ -228,6 +243,40 @@ bike that hold them. The open umbrella and the luxury parts together add 486 tri
 
 The basic bike needs no model: hide `rack`, `guard_left`, `guard_right` and `mirror_left`.
 
+## The other bikes
+
+`bike-giant` is the 3.2 m bike that welders build for six passengers. `bike-trail` is for bad roads,
+and `bike-scooter` is a small town scooter. Their parts have the names of those of `bike`. The front of
+the scooter is one piece, so its handlebar does not turn. None of them has broken parts yet.
+
+## The loads
+
+A load has one part. Add the place in the table to the origin of the vehicle. `z` is up here. The
+loads for a roof also fit the racks of the other buses: change `x` and `z`.
+
+| Model | On | Its place | Triangles |
+|---|---|---|---|
+| `load-roof-market` | `prop-minibus` | `[0.618, -0.005, 2.100]` | 2508 |
+| `load-roof-mattress` | `prop-minibus` | `[0.600, 0.000, 2.089]` | 288 |
+| `load-roof-luggage` | `prop-station-wagon` | `[0.710, -0.005, 1.653]` | 776 |
+| `load-roof-tarp` | `prop-midibus` | `[-0.030, 0.000, 2.740]` | 758 |
+| `load-back-plantains` | `prop-pickup` | `[1.324, 0.000, 0.873]` | 3474 |
+| `load-back-cement` | `prop-tricycle` | `[0.789, 0.000, 0.726]` | 1472 |
+| `load-back-cans` | `prop-tricycle` | `[0.752, -0.001, 0.720]` | 1512 |
+| `load-back-drums` | `prop-pickup` | `[1.290, 0.000, 0.820]` | 876 |
+| `load-bike-sacks` | `bike` | `[0.800, 0.000, 0.850]` | 296 |
+| `load-bike-plantains` | `bike` | `[0.838, 0.010, 0.444]` | 2052 |
+| `load-bike-baskets` | `bike` | `[0.820, 0.000, 0.445]` | 988 |
+| `load-bike-cans` | `bike` | `[0.805, 0.000, 0.465]` | 516 |
+| `load-bike-hens` | `bike` | `[0.800, 0.006, 0.398]` | 804 |
+| `load-bike-gas` | `bike` | `[0.780, 0.000, 0.845]` | 288 |
+| `load-bike-mattress` | `bike` | `[0.800, 0.000, 0.844]` | 416 |
+| `load-bike-music` | `bike` | `[0.833, 0.000, 0.845]` | 336 |
+| `load-bike-party` | `bike` | `[0.411, 0.001, 0.814]` | 736 |
+
+Each load for the bike sits on its rack, so it hides nothing. `load-bike-party` has flowers on the
+handlebar, which do not turn with it.
+
 ## The things that people carry
 
 | Model | Who holds it |
@@ -262,7 +311,8 @@ towards `-y`. A vehicle looks towards `-x`, as the bike does.
 
 | Group | Models |
 |---|---|
-| Vehicles | `prop-taxi`, `prop-car`, `prop-police-car`, `prop-suv`, `prop-minibus`, `prop-bus`, `prop-truck` |
+| Vehicles | `prop-taxi`, `prop-car`, `prop-police-car`, `prop-suv`, `prop-minibus`, `prop-bus`, `prop-truck`, `prop-pickup`, `prop-station-wagon`, `prop-midibus`, `prop-hatchback`, `prop-tricycle`, `prop-dump-truck`, `prop-market-truck`, `prop-tanker`, `prop-timber-truck`, `prop-container-truck` |
+| Loads | See [The loads](#the-loads) |
 | Market | `prop-parasol-*` in four colours, `prop-food-stall`, `prop-cloth-stall`, `prop-fruit-crate`, `prop-basket`, `prop-shoe-mat` |
 | Bar | `prop-chair-*` in three colours, `prop-chair-stack-*` in two colours, `prop-plastic-table`, `prop-bottle-crates`, `prop-grill`, `prop-string-lights` |
 | Roadside | `prop-street-lamp`, `prop-street-lamp-broken`, `prop-power-pole`, `prop-billboard`, `prop-tyre-pile`, `prop-jerrycan`, `prop-barrier`, `prop-drum`, `prop-traffic-cone`, `prop-road-divider`, `prop-road-sign`, `prop-gutter-planks`, `prop-branch`, `prop-mattress` |
@@ -277,6 +327,12 @@ towards `-y`. A vehicle looks towards `-x`, as the bike does.
 Each vehicle has the parts `frame`, `wheel_front_left`, `wheel_front_right`, `wheel_rear_left` and
 `wheel_rear_right`. Left is the left of its driver. A wheel turns around its own `z` in the GLB file.
 The front wheels steer around their own `y`. A rear wheel of the truck is two tyres on one axle.
+
+`prop-timber-truck` and `prop-container-truck` have four axles: `wheel_middle_1_*` and
+`wheel_middle_2_*` stand between the front and the rear. `prop-tricycle` has one `wheel_front`.
+
+Most vehicles have [coats](#the-coats-of-a-mesh). Three colours of the taxi are those of real towns:
+green for Brazzaville, blue for Pointe-Noire and red for Dolisie, each with a white roof.
 
 Except for the vehicles, each shade fills one plain square of the texture. So 64 pixels look the same
 as 2048, and `texture_px = 64` saves memory.
