@@ -116,7 +116,7 @@ skeleton, its shape and the colours of its texture.
 | `height_m` | The real height, in metres |
 | `texture` | The side of the texture inside the clean mesh. 512 when it is absent |
 | `skeleton` | `person`, `four-legs` or `bird`. `person` when it is absent |
-| `light` | The most triangles of a second file, `<model>-light.glb`, for the slowest phones. It has the same bones, clips and texture layout, so the coats fit it too |
+| `light` | The most triangles of a second file, `<model>-light.glb`, for the slowest phones. It has the same bones, clips and texture layout, so the coats fit it too. A finger that is a piece of its own keeps all its triangles |
 | `coats` | More textures for the same mesh. `black` is `models/<model>-black.png`, with 2048 pixels and the layout of the GLB |
 | `[clips]` | The movements to keep, by their name in the source file |
 
@@ -544,8 +544,9 @@ the right in the first pose to 0.5 to the left in the last, 1 second later. His 
 the game picks the time of the clip that fits the angle. `steer_bent` is the same with his back bent 20
 degrees more, for the brakes. The game can mix the two.
 
-His fingers close around the grips. Only he has bones for that: `mixamorig:LeftFingers1` to `3` and
-`mixamorig:LeftThumb`, and the same on the right. In his other clips, they stay straight.
+His fingers close around the grips. He and the four other riders have bones for that:
+`mixamorig:LeftFingers1` to `3` and `mixamorig:LeftThumb`, and the same on the right. In their other
+clips, they stay straight.
 
 He looks towards `+z`. When he looks the same way as the bike, his origin is 0.17 m behind the origin
 of the bike, on the ground.

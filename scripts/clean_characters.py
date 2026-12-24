@@ -5,6 +5,7 @@ the colours that a person approved. An animal is a character too, on a skeleton 
 """
 
 import argparse
+import re
 import sys
 import tomllib
 from pathlib import Path
@@ -54,6 +55,9 @@ TOLERANCE = 0.01
 BLEND = 6
 # How far a bone may jump where a loop starts again, in metres.
 JUMP = 0.02
+# The bones of a hand that can close, and the most points of a finger that is a piece of its own.
+FINGER_BONE = re.compile(r"(Fingers\d|Thumb)$")
+MOST_OF_A_FINGER = 60
 
 
 def load_character(source, kind="person"):
@@ -230,8 +234,59 @@ def write_clips(skeleton, clips):
         bone.matrix_basis.identity()
 
 
+def split_fingers(body):
+    """Moves the fingers that are pieces of their own to another object: with fewer triangles, nobody could
+    count them any more. Returns this object, or None."""
+    digits = {group.index for group in body.vertex_groups if FINGER_BONE.search(group.name)}
+    if not digits:
+        return None
+    mesh = bmesh.new()
+    mesh.from_mesh(body.data)
+    # A flat face has points of its own in the file.
+    bmesh.ops.remove_doubles(mesh, verts=mesh.verts, dist=1e-5)
+    mesh.to_mesh(body.data)
+    mesh.verts.ensure_lookup_table()
+    mesh.verts.index_update()
+    weights = mesh.verts.layers.deform.active
+    fingers, seen = set(), set()
+    for start in mesh.verts:
+        if start in seen:
+            continue
+        piece, left = {start}, [start]
+        while left:
+            for edge in left.pop().link_edges:
+                for vert in edge.verts:
+                    if vert not in piece:
+                        piece.add(vert)
+                        left.append(vert)
+        seen |= piece
+        if len(piece) <= MOST_OF_A_FINGER and any(digits & set(vert[weights].keys()) for vert in piece):
+            fingers |= {vert.index for vert in piece}
+    if not fingers:
+        mesh.free()
+        return None
+    hand = body.copy()
+    hand.data = body.data.copy()
+    bpy.context.collection.objects.link(hand)
+    for thing, keeps in ((body, False), (hand, True)):
+        part = bmesh.new()
+        part.from_mesh(thing.data)
+        part.verts.ensure_lookup_table()
+        gone = [vert for vert in part.verts if (vert.index in fingers) != keeps]
+        bmesh.ops.delete(part, geom=gone, context="VERTS")
+        if keeps:
+            bmesh.ops.triangulate(part, faces=part.faces)
+        part.to_mesh(thing.data)
+        part.free()
+    mesh.free()
+    return hand
+
+
 def lighten(body, most):
     """Leaves at most this many triangles, and keeps the texture layout and the bones of what is left."""
+    fingers = split_fingers(body)
+    if fingers:
+        most -= len(fingers.data.polygons)
     mesh = bmesh.new()
     mesh.from_mesh(body.data)
     # The file has a point for each side of a seam. Apart, they would open when their triangles go.
@@ -255,6 +310,13 @@ def lighten(body, most):
     left = len(body.data.polygons)
     if left > most:
         raise Rejected(f"the light copy still has {left} triangles, over {most}")
+    if fingers:
+        left += len(fingers.data.polygons)
+        bpy.ops.object.select_all(action="DESELECT")
+        fingers.select_set(True)
+        body.select_set(True)
+        bpy.context.view_layer.objects.active = body
+        bpy.ops.object.join()
     return left
 
 

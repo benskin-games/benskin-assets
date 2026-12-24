@@ -221,6 +221,26 @@ class CleanDriver(unittest.TestCase):
         self.assert_refused("catch_breath = { poses = [131, 210], loop = false }", "catch_breath = {}", "where it starts again")
 
 
+class CleanRider(unittest.TestCase):
+    """Someone whose fingers are pieces of their own."""
+
+    def test_the_light_copy_keeps_every_finger(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "recipes/meshes").mkdir(parents=True)
+            (root / "models").mkdir()
+            copy_person("rider-woman", root)
+            result = run(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            triangles = []
+            for name in ("rider-woman", "rider-woman-light"):
+                _, body, _ = script.load_character(root / f"models/clean/{name}.glb")
+                fingers = script.split_fingers(body)
+                self.assertIsNotNone(fingers, name)
+                triangles.append(len(fingers.data.polygons))
+        self.assertEqual(*triangles)
+
+
 class CleanZebu(unittest.TestCase):
     """An animal: another skeleton, and more than one coat on the same mesh."""
 
