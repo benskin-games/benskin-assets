@@ -1,0 +1,13 @@
+prompt = "Small 125cc single-cylinder motorcycle engine running at constant medium speed, 5000 rpm, steady tone, onboard microphone, dry recording"
+loop = true
+rpm = 8018
+
+[provider]
+name = "fal"
+api = "text-to-audio"
+model = "fal-ai/stable-audio-3/small/sfx/text-to-audio"
+settings = { seed = 2, duration = 14 }
+
+[licence]
+output = "CC-BY-4.0"
+terms = "https://stability.ai/community-license-agreement"

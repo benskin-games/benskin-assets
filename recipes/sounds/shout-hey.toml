@@ -1,0 +1,12 @@
+prompt = "A man calls out hey once from across the street"
+loop = false
+
+[provider]
+name = "fal"
+api = "text-to-audio"
+model = "mirelo-ai/sfx2.1/text-to-audio/mono"
+settings = { seed = 11, duration = 3, negative_prompt = "crowd, music, traffic" }
+
+[licence]
+output = "CC-BY-4.0"
+terms = "https://mirelo.ai/terms"
