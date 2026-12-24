@@ -1,0 +1,17 @@
+height_m = 1.75
+triangles = 4000
+light = 1800
+texture = 512
+
+# Poses count from 0, with 30 in a second.
+[clips]
+walk = {}
+run = {}
+stand = {}  # waits, and breathes
+sit = {}  # on a chair, 0.43 m high
+
+[provider]
+name = "meshy"
+api = "image-to-3d and rigging"
+model = "meshy-t2.5"
+settings = { target_polycount = 3700, texture_model = "meshy-n1", pose_mode = "t-pose", skeleton_template = "mixamo", height_meters = 1.75 }

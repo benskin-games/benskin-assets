@@ -1,0 +1,16 @@
+series = "prop"
+status = "approved"
+version = 1
+
+subject = "A private night guard in front of a rich house in Yaounde in Cameroon, about 60 years old, thin, sleepy but watchful. Serious, realistic adult proportions, seven and a half heads tall, small head, angular face with hard planes, grey stubble, skin dark brown. Not cute, not a toy, not a caricature. Clothes worn and creased. He wears an old oversized sand-brown wool coat down to the knees over a dark green shirt, charcoal trousers, black boots and a thick charcoal wool hat pulled over the ears. No police uniform, no badge, no weapon, empty hands. T-pose: both arms stretched out level to the sides, palms down, fingers together, legs slightly apart, looking straight ahead. Exact front view, symmetrical. Whole body visible, plain light background, no ground, no other people, no writing. Main colours: sand #C98B5E, green #3F7D3A, charcoal #1E1B1A, dark brown #6B3219."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["laterite_dust", "foliage", "charcoal", "laterite_wet"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "fal-ai/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
