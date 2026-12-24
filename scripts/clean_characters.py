@@ -16,10 +16,11 @@ import numpy as np
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
-from clean_meshes import (
+from clean_meshes import TEXTURE_LIMIT
+from mesh_tools.colours import to_lab, to_srgb
+from mesh_tools.shape import Rejected
+from mesh_tools.texture import (
     ORIGINAL_SIZE,
-    TEXTURE_LIMIT,
-    Rejected,
     covered_texels,
     save_original,
     save_small,
@@ -27,8 +28,6 @@ from clean_meshes import (
     shrink,
     spread,
     texture_span,
-    to_lab,
-    to_srgb,
 )
 from small_files import shrink_glb
 

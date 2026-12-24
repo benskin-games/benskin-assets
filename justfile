@@ -32,6 +32,9 @@ meshes:
 # The tests of the mesh scripts, inside Blender
 mesh-tests:
     {{ blender }} tests/blender/test_clean_meshes.py
+    {{ blender }} tests/blender/test_clean_bike.py
+    {{ blender }} tests/blender/test_clean_vehicles.py
+    {{ blender }} tests/blender/test_mesh_tools.py
     {{ blender }} tests/blender/test_clean_characters.py
     {{ blender }} tests/blender/test_animals_at_water.py
     {{ blender }} tests/blender/test_break_meshes.py
