@@ -17,6 +17,7 @@ from unittest import mock
 import bmesh
 import bpy
 import numpy as np
+from mathutils import Matrix
 
 ROOT = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -692,6 +693,52 @@ class RoundOff(unittest.TestCase):
         of_box = {face for vert in box for face in vert.link_faces}
         self.assertEqual([face.smooth for face in mesh.faces], [face not in of_box for face in mesh.faces])
         self.assertFalse(any(edge.smooth for vert in box for edge in vert.link_edges))
+        mesh.free()
+
+
+class PlainLight(unittest.TestCase):
+    """The light copy of a thing that shows one plain square of the texture for each shade."""
+
+    def boxes(self, sizes):
+        """Boxes in a row. The uv of each lies in the left half of the texture, that of the last one in the right half."""
+        mesh = bmesh.new()
+        uv = mesh.loops.layers.uv.new()
+        for index, size in enumerate(sizes):
+            verts = bmesh.ops.create_cube(mesh, size=size, matrix=Matrix.Translation((2 * index, 0, 0)))["verts"]
+            for loop in {loop for vert in verts for loop in vert.link_loops}:
+                loop[uv].uv = (0.75 if index == len(sizes) - 1 else 0.25, 0.5)
+        bmesh.ops.triangulate(mesh, faces=mesh.faces)
+        return mesh, uv
+
+    def test_the_smallest_parts_go_first_and_no_more_than_needed(self):
+        mesh, _ = self.boxes((1, 0.2, 0.5))
+        script.drop_smallest(mesh, 24)
+        self.assertEqual({round(vert.co.x / 2) for vert in mesh.verts}, {0, 2})
+        script.drop_smallest(mesh, 24)
+        self.assertEqual(len(mesh.faces), 24)
+        mesh.free()
+
+    def test_a_face_between_two_colours_takes_one_of_them(self):
+        mesh, uv = self.boxes((1, 1))
+        lab = np.zeros((4, 4, 3))
+        lab[:, 2:] = 50
+        plain = script.plain_faces(mesh, uv, lab)
+        data = bpy.data.meshes.new("light")
+        mesh.to_mesh(data)
+        mesh.free()
+        for index, loop in enumerate(data.uv_layers[0].data):
+            loop.uv = (index % 3 / 3, 0.5)
+        script.show_one_colour(data, plain)
+        for face in data.polygons:
+            shown = {round(data.uv_layers[0].data[loop].uv.x, 2) for loop in face.loop_indices}
+            self.assertEqual(shown, {0.25 if face.center.x < 1 else 0.75})
+
+    def test_a_texture_with_grain_is_not_plain(self):
+        mesh, uv = self.boxes((1,))
+        for face in mesh.faces:
+            for loop, spot in zip(face.loops, ((0, 0), (0.9, 0), (0, 0.9))):
+                loop[uv].uv = spot
+        self.assertIsNone(script.plain_faces(mesh, uv, np.random.default_rng(1).uniform(0, 90, (16, 16, 3))))
         mesh.free()
 
 

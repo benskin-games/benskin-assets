@@ -1,0 +1,16 @@
+series = "prop"
+status = "draft"
+version = 0
+
+subject = "A heap of rubbish with bags, peels, a tyre and boxes. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no logo."
+colours = ["laterite_wet", "charcoal", "cloth_blue", "wall_cream", "laterite_dust", "sky_day", "bike_red", "foliage", "ripe_plantain", "sheet_metal"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
