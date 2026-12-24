@@ -261,13 +261,14 @@ towards `-y`. A vehicle looks towards `-x`, as the bike does.
 
 | Group | Models |
 |---|---|
-| Vehicles | `prop-taxi`, `prop-car`, `prop-suv`, `prop-minibus`, `prop-truck` |
-| Market | `prop-parasol-*` in four colours, `prop-food-stall`, `prop-cloth-stall`, `prop-fruit-crate`, `prop-basket` |
-| Bar | `prop-chair-*` in three colours, `prop-plastic-table`, `prop-bottle-crates`, `prop-grill` |
-| Roadside | `prop-street-lamp`, `prop-street-lamp-broken`, `prop-power-pole`, `prop-billboard`, `prop-tyre-pile`, `prop-jerrycan`, `prop-barrier`, `prop-drum` |
-| Plants | `prop-tree-large`, `prop-tree-small`, `prop-bush`, `prop-palm`, `prop-banana-plant` |
-| Buildings | `building-*`: `tin-house`, `shop`, `bar`, `two-storey`, `flats`, `unfinished`, `villa`, `kitchen`, `kiosk`, `wall`, `gate`, `repair-shop`, `veranda` |
+| Vehicles | `prop-taxi`, `prop-car`, `prop-police-car`, `prop-suv`, `prop-minibus`, `prop-bus`, `prop-truck` |
+| Market | `prop-parasol-*` in four colours, `prop-food-stall`, `prop-cloth-stall`, `prop-fruit-crate`, `prop-basket`, `prop-shoe-mat` |
+| Bar | `prop-chair-*` in three colours, `prop-chair-stack-*` in two colours, `prop-plastic-table`, `prop-bottle-crates`, `prop-grill`, `prop-string-lights` |
+| Roadside | `prop-street-lamp`, `prop-street-lamp-broken`, `prop-power-pole`, `prop-billboard`, `prop-tyre-pile`, `prop-jerrycan`, `prop-barrier`, `prop-drum`, `prop-traffic-cone`, `prop-road-divider`, `prop-road-sign`, `prop-gutter-planks`, `prop-branch`, `prop-mattress` |
+| Plants | `prop-tree-large`, `prop-tree-small`, `prop-bush`, `prop-palm`, `prop-banana-plant`, `prop-flower-hedge` |
+| Buildings | `building-*`: `tin-house`, `shop`, `bar`, `two-storey`, `flats`, `unfinished`, `villa`, `kitchen`, `kiosk`, `wall`, `barbed-wall`, `gate`, `repair-shop`, `veranda`, `bank`, `glass-office`, `police-hut`, `guard-booth`, `scrapyard` |
 | Houses | See [The houses](#the-houses) |
+| In a hand | `prop-student-papers`, `prop-driver-papers`, `prop-torch` |
 | Back yard | `prop-washing-line`, `prop-cooking-pot`, `prop-cooking-fire` |
 | Bike | `prop-tool-box`, `prop-spanner`, `prop-padlock` |
 | Landmarks | See [The landmarks](#the-landmarks) |
@@ -311,6 +312,10 @@ and `building-unfinished` has nobody.
   ramp at each end. The floor is 0.16 m high.
 - `prop-cooking-pot` stands on `prop-cooking-fire`, 0.17 m above the ground. The two are separate, so the pot
   can fall.
+- `prop-string-lights` hangs between two points 6 m apart. The file has no posts.
+- `prop-branch` lies on two stones and closes 5.3 m of road.
+- `building-scrapyard`: its entrance looks towards `-y`, and the yard is open to the sky.
+- The things for a hand have no table of places yet: no clip holds them.
 - `prop-padlock`: its chain goes around the tyre and the rim of a wheel. The wheel passes through along `y`.
 
 ### What replaces a thing after a hit
@@ -352,6 +357,26 @@ the same place and turn. `crossing-schoolgirl` leads the line of pupils: in `sta
 | `stop_order` | The three officers | Holds a hand up for 3 seconds, then lowers it. 4 seconds, once |
 | `sit`, `sit_order` | `uniform-corrupt` | Sits on a chair 0.43 m high. In `sit_order`, he holds a hand up without getting up |
 | `wave`, `ride` | The bandits | The same as [the passengers](#the-passengers-on-the-bike), since they pose as clients |
+
+## The people of the street
+
+| Model | Who | Clips besides `walk`, `run` and `stand` |
+|---|---|---|
+| `rider-football`, `rider-rival`, `rider-woman`, `rider-elder` | Other moto-taxi riders | `steer`, `steer_bent` |
+| `mechanic` | Repairs bikes beside the road | `repair_kneel`, `repair`: the same as [the driver](#the-driver-off-the-bike) |
+| `stall-owner` | Her stall breaks when the player hits it | `anger` |
+| `night-guard` | Watches a rich house | `sit`, on a chair 0.43 m high |
+| `bike-owner`, `grill-cook` | Collects the daily fee, grills fish at night | None |
+
+The clips `steer` and `steer_bent` of a rider follow the handlebar as those of
+[the driver](#the-driver-on-the-bike). They fit the model `bike`. The origin of a rider is the origin of
+the bike, not 0.17 m behind it.
+
+## The old bike
+
+`bike-old` is a slow moped, 1.9 m long. It has the parts `frame`, `handlebar`, `wheel_front` and
+`wheel_rear`, which turn as those of [the bike](#the-parts-of-the-bike). No clip fits it yet: its
+handlebar and seat are in other places.
 
 ## The parts of the bike
 

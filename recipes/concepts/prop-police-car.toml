@@ -1,0 +1,16 @@
+series = "prop"
+status = "approved"
+version = 1
+
+subject = "The grey car of prop-car, painted cream and blue for the police, with red and blue lamps on its roof, without a brand badge or writing. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["wall_cream", "cloth_blue", "charcoal", "bike_red"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = ["concepts/zone-paved-quarter.png, CC-BY-4.0"]

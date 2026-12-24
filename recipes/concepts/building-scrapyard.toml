@@ -1,0 +1,16 @@
+series = "building"
+status = "approved"
+version = 1
+
+subject = "A scrapyard behind a fence of old coloured sheets, with a hut, heaps of metal and old bikes. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["laterite_wet", "sheet_metal", "laterite", "cloth_blue", "bike_red", "foliage", "ripe_plantain", "wall_cream", "charcoal", "laterite_dust"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

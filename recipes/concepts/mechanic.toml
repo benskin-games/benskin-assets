@@ -1,0 +1,16 @@
+series = "prop"
+status = "approved"
+version = 1
+
+subject = "A motorbike mechanic with a small roadside workshop in Douala in Cameroon, about 42 years old, lean, strong arms, tired, thinks before he speaks. Serious, realistic adult proportions, seven and a half heads tall, small head, angular face with hard planes, thin mustache, skin dark brown. Not cute, not a toy, not a caricature. He wears faded blue work overalls stained with black oil, sleeves rolled up above the elbows, a cream undershirt at the collar, a dirty red rag hanging from the hip pocket, worn brown sandals. Bare head, very short hair. Empty hands, no tools, no gloves. T-pose: both arms stretched out level to the sides, palms down, fingers together, legs slightly apart, looking straight ahead. Exact front view, symmetrical. Whole body visible, plain light background, no ground, no other people, no writing. Main colours: blue #2F62A8, charcoal #1E1B1A, cream #EADFC8, red #C8362B, dark brown #6B3219."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["cloth_blue", "charcoal", "wall_cream", "bike_red", "laterite_wet"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "fal-ai/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

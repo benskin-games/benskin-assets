@@ -1,0 +1,18 @@
+height_m = 1.76
+triangles = 4000
+light = 1800
+texture = 512
+
+# Poses count from 0, with 30 in a second.
+[clips]
+walk = {}
+run = {}
+stand = {}  # waits, and breathes
+repair_kneel = { loop = false, keep_place = true }  # goes down on one knee; backwards, stands up again
+repair = { keep_place = true }  # both hands work on a wheel
+
+[provider]
+name = "meshy"
+api = "image-to-3d and rigging"
+model = "meshy-t2.5"
+settings = { target_polycount = 3700, texture_model = "meshy-n1", pose_mode = "t-pose", skeleton_template = "mixamo", height_meters = 1.76 }
