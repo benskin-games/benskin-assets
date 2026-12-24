@@ -10,7 +10,10 @@ import numpy as np
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
-from test_clean_characters import ROOT, copy_person, run, script
+from character_helpers import ROOT, copy_person, run
+from mesh_tools.clips import joints as joints_of
+from mesh_tools.clips import read_poses
+from mesh_tools.skeleton import load_character
 
 ANIMALS = ("zebu", "goat", "crossing-dog", "crossing-pig")
 HOOVES = [f"{leg}Horselink.{side}" for leg in ("front", "rear") for side in "LR"]
@@ -34,12 +37,12 @@ class AnimalsAtWater(unittest.TestCase):
 
     def play(self, model, clip, step=5):
         """Yields the skeleton, the places of the points and the points of the head, for some poses."""
-        skeleton, body, actions = script.load_character(self.clean / f"{model}.glb", "four-legs")
+        skeleton, body, actions = load_character(self.clean / f"{model}.glb", "four-legs")
         head = body.vertex_groups["head"].index
         of_head = [any(g.group == head and g.weight > 0.5 for g in vert.groups) for vert in body.data.vertices]
         last = round(actions[clip].frame_range[1])
-        for pose in script.read_poses(skeleton, actions[clip], 0, last)[::step]:
-            script.joints(skeleton, pose)
+        for pose in read_poses(skeleton, actions[clip], 0, last)[::step]:
+            joints_of(skeleton, pose)
             shown = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
             places = np.array([body.matrix_world @ vert.co for vert in shown.to_mesh().vertices])
             shown.to_mesh_clear()
