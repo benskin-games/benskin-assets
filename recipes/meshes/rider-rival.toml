@@ -1,6 +1,6 @@
 height_m = 1.80
 triangles = 4400
-light = 1800
+light = 2000
 texture = 512
 coats = ["black", "blue", "plantain", "green"]  # other clothes and skin tones on the same mesh
 

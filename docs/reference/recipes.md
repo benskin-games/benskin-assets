@@ -116,7 +116,7 @@ skeleton, its shape and the colours of its texture.
 | `height_m` | The real height, in metres |
 | `texture` | The side of the texture inside the clean mesh. 512 when it is absent |
 | `skeleton` | `person`, `four-legs` or `bird`. `person` when it is absent |
-| `light` | The most triangles of a second file, `<model>-light.glb`, for the slowest phones. It has the same bones, clips and texture layout, so the coats fit it too |
+| `light` | The most triangles of a second file, `<model>-light.glb`, for the slowest phones. It has the same bones, clips and texture layout, so the coats fit it too. A finger that is a piece of its own keeps all its triangles |
 | `coats` | More textures for the same mesh. `black` is `models/<model>-black.png`, with 2048 pixels and the layout of the GLB |
 | `[clips]` | The movements to keep, by their name in the source file |
 
