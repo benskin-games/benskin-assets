@@ -21,7 +21,7 @@ import clean_characters as script
 
 # The clips of the driver, and how many poses each has.
 DRIVER_CLIPS = {"anger": 131, "catch_breath": 80, "pay": 156, "repair": 61, "repair_kneel": 53, "run": 20, "run_tired": 25}
-DRIVER_CLIPS |= {"steer": 31, "steer_bent": 31, "walk": 32}
+DRIVER_CLIPS |= {"steer": 31, "steer_bent": 31, "wait": 91, "walk": 32}
 
 
 def run(root, name="clean_characters", seed="0"):
