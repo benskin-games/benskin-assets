@@ -1,10 +1,10 @@
 series = "building"
-status = "approved"
-version = 1
+status = "draft"
+version = 0
 
-subject = "A red bar with a roller shutter, an awning and two loudspeakers, as in the approved image zone-bar-street-day. This is a picture of the model."
+subject = "A red bar open to the road: a counter, a fridge, two stacks of loudspeakers, yellow posts and small flags. This is a picture of the model."
 style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
-colours = ["wall_cream", "bike_red", "sheet_metal", "cloth_blue", "laterite_wet", "charcoal", "asphalt"]
+colours = ["wall_cream", "bike_red", "laterite_wet", "asphalt", "foliage", "ripe_plantain", "cloth_blue", "sky_day", "charcoal", "sheet_metal", "laterite", "street_lamp"]
 
 [provider]
 name = "blender"
@@ -13,4 +13,4 @@ model = "5.2.6"
 
 [licence]
 output = "CC-BY-4.0"
-references = ["concepts/zone-bar-street-day.png, CC-BY-4.0"]
+references = []

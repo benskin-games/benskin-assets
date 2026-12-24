@@ -1,5 +1,5 @@
-length_m = 6.881
-triangles = 700
+length_m = 6.499
+triangles = 1450
 texture = 64
 texture_px = 64
 keep_colours = true  # one plain square for each shade

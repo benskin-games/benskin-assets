@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "A yellow metal booth on legs with its flap up, where people buy phone credit. Its blue board says CALL BOX. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["ripe_plantain", "cloth_blue", "charcoal", "wall_cream", "sky_day", "bike_red", "laterite_wet", "foliage", "laterite", "sheet_metal", "street_lamp"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

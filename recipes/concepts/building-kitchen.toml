@@ -1,10 +1,10 @@
 series = "building"
-status = "approved"
-version = 1
+status = "draft"
+version = 0
 
-subject = "An open street kitchen with a counter, pots and a bench, as in the approved image zone-lit-crossroads. This is a picture of the model."
+subject = "A small eatery of planks, open to the road: pots and fritters on a blue and white counter, a bench for the clients and a board that says REPAS. This is a picture of the model."
 style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
-colours = ["laterite_wet", "sheet_metal", "laterite", "laterite_dust", "charcoal", "wall_cream", "street_lamp"]
+colours = ["laterite_dust", "laterite_wet", "cloth_blue", "wall_cream", "sheet_metal", "charcoal", "laterite", "ripe_plantain", "bike_red", "sky_day", "street_lamp"]
 
 [provider]
 name = "blender"
@@ -13,4 +13,4 @@ model = "5.2.6"
 
 [licence]
 output = "CC-BY-4.0"
-references = ["concepts/zone-lit-crossroads.png, CC-BY-4.0"]
+references = []
