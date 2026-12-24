@@ -578,6 +578,10 @@ class CleanHandcart(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout)
             found = script.to_srgb(read_png(root / "models/clean/handcart-blue.png"))
             np.testing.assert_allclose(found, blue, atol=0.01)
+            small = script.to_srgb(read_png(root / "models/clean/handcart-blue-small.png"))
+            width = tomllib.loads((root / "recipes/meshes/handcart.toml").read_text())["texture"]
+            self.assertEqual(small.shape[:2], (width, width))
+            np.testing.assert_allclose(small, np.broadcast_to(blue[0, 0], small.shape), atol=0.01)
             self.assertEqual((root / "models/clean/handcart.glb").read_bytes(), self.clean.read_bytes())
 
     def test_refuses_a_coat_without_a_file(self):

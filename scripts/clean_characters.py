@@ -21,6 +21,7 @@ from clean_meshes import (
     Rejected,
     covered_texels,
     save_original,
+    save_small,
     set_texture,
     shrink,
     spread,
@@ -28,7 +29,7 @@ from clean_meshes import (
     to_lab,
     to_srgb,
 )
-from small_files import choose_colours, shrink_glb, write_png
+from small_files import shrink_glb
 
 # The clips of Meshy have 30 poses a second. Another rate would move their first and last pose.
 RATE = 30
@@ -270,11 +271,6 @@ def small_coat(target, coat):
 def small_texture(target):
     """The texture that the clean mesh and its light copy show."""
     return target.with_name(f"{target.stem}-small.png")
-
-
-def save_small(path, srgb):
-    colours, which = choose_colours(to_lab(srgb))
-    write_png(path, to_srgb(colours), which)
 
 
 def export(target, texture):
