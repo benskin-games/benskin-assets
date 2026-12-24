@@ -5,6 +5,7 @@ texture_px = 1024  # he is always on the screen
 
 # Poses count from 0, with 30 in a second.
 [clips]
+wait = {}  # he stands with loose arms and breathes
 walk = {}
 run = {}
 run_tired = { poses = [79, 103] }
