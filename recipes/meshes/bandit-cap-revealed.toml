@@ -9,6 +9,9 @@ walk = {}
 run = {}
 run_tired = { poses = [79, 103] }
 catch_breath = { poses = [131, 210], loop = false }  # from the moment he stands still
+stand = {}  # waits, and looks around
+wave = {}  # calls a moto-taxi, as a passenger does
+ride = { loop = false }
 
 [provider]
 name = "meshy"

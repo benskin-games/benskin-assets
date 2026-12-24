@@ -10,6 +10,8 @@ walk = {}
 run = {}
 walk_carry = {}  # the same walk, with the hand that holds the thing
 run_carry = {}
+stand = {}  # waits, and looks around
+stand_carry = {}  # the same, with the hand that holds the thing
 
 [provider]
 name = "meshy"

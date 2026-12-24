@@ -11,6 +11,9 @@ run = {}
 stop_order = { loop = false }
 run_tired = { poses = [79, 103] }
 catch_breath = { poses = [131, 210], loop = false }  # from the moment he stands still
+stand = {}  # waits, and looks around
+sit = {}  # on a chair, 0.43 m high
+sit_order = {}  # the same, with a hand up to stop a driver
 
 [provider]
 name = "meshy"
