@@ -140,6 +140,40 @@ The three officers wear the uniform of the police. Their coats are three other f
 Each coat becomes `models/clean/<model>-<coat>.png`, and `<model>-<coat>-small.png` with the size of
 the texture in the GLB. The game draws the clean GLB with one of them.
 
+### Other clothes
+
+Twenty-six people have more coats: other clothes, often another skin tone, on the same mesh. They add no
+triangles. The game picks one coat for each person that it shows.
+
+| Model | Coats |
+|---|---|
+| `bike-owner` | `pagne`, `green` |
+| `crossing-dress-girl` | `school`, `red`, `pagne` |
+| `crossing-football-boy` | `plantain`, `stripes`, `grey` |
+| `crossing-herder` | `white`, `earth`, `green` |
+| `crossing-mother` | `plantain`, `red`, `sky` |
+| `crossing-old-woman` | `night`, `rust`, `white` |
+| `crossing-primary-pupil` | `khaki`, `checks`, `green` |
+| `crossing-schoolboy` | `white-navy`, `sky-grey`, `wine` |
+| `crossing-schoolgirl` | `navy`, `wine`, `green` |
+| `crossing-street-seller` | `red`, `stripes`, `green`, `print` |
+| `crossing-tyre-boy` | `orange`, `sky`, `hoops` |
+| `grill-cook` | `white`, `green` |
+| `handcart-pusher` | `green`, `yellow`, `sky` |
+| `mechanic` | `orange`, `green`, `grey` |
+| `night-guard` | `navy`, `olive` |
+| `passenger-businesswoman` | `red`, `grey`, `pagne` |
+| `passenger-goat-owner` | `checks`, `sky` |
+| `passenger-grandfather` | `blue`, `white`, `brown` |
+| `passenger-groom` | `charcoal`, `sand`, `wine` |
+| `passenger-late-student` | `red-bag`, `khaki`, `stripes` |
+| `passenger-market-trader` | `sun`, `indigo`, `fern`, `ember` |
+| `rider-elder` | `green`, `yellow`, `black` |
+| `rider-football` | `red`, `yellow`, `sky` |
+| `rider-rival` | `black`, `blue`, `plantain`, `green` |
+| `rider-woman` | `red`, `blue`, `green` |
+| `stall-owner` | `indigo`, `sunday`, `clay` |
+
 ## A mesh with named parts
 
 A recipe with `[[parts]]` gives a file with one object for each part, so the game can find it by
