@@ -1,0 +1,12 @@
+prompt = "Daytime street ambience in an African city, distant motorcycles, faint chatter, wide and steady"
+loop = true
+
+[provider]
+name = "fal"
+api = "text-to-audio"
+model = "fal-ai/stable-audio-3/small/sfx/text-to-audio"
+settings = { seed = 4, duration = 24 }
+
+[licence]
+output = "CC-BY-4.0"
+terms = "https://stability.ai/community-license-agreement"

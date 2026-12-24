@@ -1,12 +1,14 @@
 # From the concept `crossing-children-playing`, without what the hands hold.
 height_m = 1.38
 triangles = 4000
+light = 1500
 texture = 512
 
 # The clips of the driver.
 [clips]
 walk = {}
 run = {}
+stand = {}  # waits, and looks around
 
 [provider]
 name = "meshy"

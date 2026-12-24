@@ -2,6 +2,7 @@
 # The baby is part of the mesh, and follows her back.
 height_m = 1.65
 triangles = 4000
+light = 1800
 texture = 512
 
 # The clips of the driver.
@@ -9,6 +10,8 @@ texture = 512
 walk = {}
 run = {}
 walk_carry = {}  # the same walk, with the hand that holds the thing
+stand = {}  # waits, and looks around
+stand_carry = {}  # the same, with the hand that holds the thing
 
 [provider]
 name = "meshy"

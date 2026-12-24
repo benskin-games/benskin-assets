@@ -1,0 +1,12 @@
+prompt = "Instrumental mellow West African highlife, two interlocking clean guitars, soft bass, light percussion, evening mood, 100 BPM"
+loop = false
+
+[provider]
+name = "fal"
+api = "text-to-audio"
+model = "fal-ai/stable-audio-3/medium/text-to-audio"
+settings = { seed = 4, duration = 60 }
+
+[licence]
+output = "CC-BY-4.0"
+terms = "https://stability.ai/community-license-agreement"

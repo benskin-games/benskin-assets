@@ -1,5 +1,6 @@
 height_m = 1.68
 triangles = 4000
+light = 1900
 texture = 512
 coats = ["gendarme", "intervention", "municipal"]  # other forces, in the same clothes
 
@@ -10,6 +11,7 @@ run = {}
 stop_order = { loop = false }
 run_tired = { poses = [79, 103] }
 catch_breath = { poses = [131, 210], loop = false }  # from the moment she stands still
+stand = {}  # waits, and looks around
 
 [provider]
 name = "meshy"

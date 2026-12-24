@@ -34,6 +34,7 @@ mesh-tests:
     {{ blender }} tests/blender/test_clean_meshes.py
     {{ blender }} tests/blender/test_clean_characters.py
     {{ blender }} tests/blender/test_break_meshes.py
+    {{ blender }} tests/blender/test_small_files.py
 
 # No build output in git
 guard:

@@ -31,6 +31,8 @@ COLOUR_LIMIT = 3
 GRAIN_DARKER, GRAIN_LIGHTER = -20, 8
 # How deep the tip of a lid lies under the hole that it closes, in metres.
 LID_DEPTH = 0.004
+# A part of a light copy with this many triangles or fewer keeps all of them.
+SIMPLE = 24
 WHITE = np.array([0.95047, 1.0, 1.08883])
 TO_XYZ = np.array([[0.4124564, 0.3575761, 0.1804375], [0.2126729, 0.7151522, 0.0721750], [0.0193339, 0.1191920, 0.9503041]])
 
@@ -552,6 +554,45 @@ def split(thing, changes):
     return root
 
 
+def light_copy(target):
+    """The same mesh with fewer triangles, for the slowest phones."""
+    return target.with_name(f"{target.stem}-light.glb")
+
+
+def save_light(data, target, most):
+    """Writes one object of at most this many triangles. It has no texture: that of the whole mesh fits it."""
+    mesh = bmesh.new()
+    mesh.from_mesh(data)
+    # The file has a point for each side of a seam. Apart, they would open when their triangles go.
+    bmesh.ops.remove_doubles(mesh, verts=mesh.verts, dist=1e-5)
+    bmesh.ops.triangulate(mesh, faces=mesh.faces)
+    before = len(mesh.faces)
+    mesh.verts.index_update()
+    rich = {vert.index for part in find_parts(mesh) if len(part) > SIMPLE for face in part for vert in face.verts}
+    mesh.to_mesh(data)
+    mesh.free()
+    thing = bpy.data.objects.new(light_copy(target).stem, data)
+    for other in list(bpy.context.scene.objects):
+        bpy.data.objects.remove(other)
+    bpy.context.collection.objects.link(thing)
+    bpy.context.view_layer.objects.active = thing
+    thing.select_set(True)
+    # A board that loses a triangle is gone, and what it carries floats.
+    thing.vertex_groups.new(name="rich").add(sorted(rich), 1, "REPLACE")
+    fewer = thing.modifiers.new("Fewer", "DECIMATE")
+    fewer.vertex_group = "rich"
+    fewer.ratio = min(most / before, 1)
+    fewer.use_collapse_triangulate = True
+    bpy.ops.object.modifier_apply(modifier=fewer.name)
+    # Welding can leave two triangles on the same points.
+    data.validate()
+    left = len(data.polygons)
+    if left > most:
+        raise Rejected(f"the light copy still has {left} triangles, over {most}")
+    bpy.ops.export_scene.gltf(filepath=str(light_copy(target)), export_format="GLB", export_animations=False, export_image_format="NONE")
+    return left
+
+
 def clean(source, target, recipe, expected, palette):
     width = recipe.get("texture", TEXTURE_SIZE)
     if width not in (64, 128, 256, 512, TEXTURE_LIMIT):
@@ -583,6 +624,7 @@ def clean(source, target, recipe, expected, palette):
     uv = mesh.loops.layers.uv[0]
     span = texture_span(mesh, uv)
     mesh.to_mesh(thing.data)
+    light = thing.data.copy() if "light" in recipe else None
     set_texture(thing, embedded)
     whole = split(thing, changes) if changes else thing
     # The game reads it to choose the size that it streams.
@@ -590,6 +632,8 @@ def clean(source, target, recipe, expected, palette):
     target.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=str(target), export_format="GLB", export_animations=False, export_extras=True)
     save_original(target.with_suffix(".png"), original)
+    if light:
+        triangles = f"{triangles} and {save_light(light, target, recipe['light'])}"
     sides = " x ".join(f"{side:.2f}" for side in size)
     return f"{triangles} triangles, {count} parts, {sides} m, {target.stat().st_size} bytes, texture over {span} m"
 
@@ -660,7 +704,7 @@ def main():
     failures = 0
     for source in sources:
         target = options.root / "models/clean" / source.name
-        for old in (target, target.with_suffix(".png")):
+        for old in (target, light_copy(target), target.with_suffix(".png")):
             old.unlink(missing_ok=True)
         try:
             recipe = read(f"recipes/meshes/{source.stem}.toml")

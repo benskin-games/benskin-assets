@@ -27,6 +27,7 @@ One TOML file in `recipes/meshes/` describes one mesh. It has the name of its co
 | `triangles` | number | The limit. A mesh above it fails |
 | `texture` | number | The side of the texture inside the clean mesh: a power of two from 64 to 1024 pixels. 256 when it is absent |
 | `texture_px` | number | Optional. The largest texture that the game streams: a power of two from 64 to 2048 pixels |
+| `light` | number | Optional. The most triangles of a second file, `<model>-light.glb`, for the slowest phones. It is one object without a texture: that of `<model>.glb` fits it |
 | `keep_colours` | true or false | Optional. `true` keeps the colours of the texture that a person approved, such as rust and dirt |
 | `provider` | table | `name`, `api`, `model` and `settings` that made the mesh |
 
@@ -36,6 +37,27 @@ A character has `height_m` in place of `length_m`: see [A character](#a-characte
 `texture_px`. The game reads `texture_px`. Without it, a model whose name starts with `bike` or
 `sign` goes up to 1024 pixels, and any other up to 512. `just recipes` checks its value.
 
+## A sound
+
+One TOML file in `recipes/sounds/` describes one sound. The file `sounds/<recipe name>.ogg` holds it,
+in Ogg Vorbis. A person chose each one by listening.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `prompt` | text | What the service was asked to make |
+| `loop` | true or false | `true` for a sound that repeats: its end joins its start |
+| `rpm` | number | Only for the engine: the speed that you hear when the file plays at its own pitch |
+| `provider` | table | `name`, `api`, `model` and `settings` that made the sound |
+| `licence` | table | `output` licence, and the `terms` of the service that allow it |
+
+`just recipes` checks this format. It also fails when a sound has no recipe, or a recipe no sound.
+
+The engine is `engine-low` and `engine-mid` together. To play it at a speed, change the pitch of each
+loop by that speed divided by its `rpm`. Then blend the two: only `engine-low` below 2074 rpm, only
+`engine-mid` above 8018 rpm, and a mix between them.
+
+The radio pieces play once and are stereo. All other sounds have one channel.
+
 ## The files of a clean mesh
 
 | File | Holds |
@@ -43,7 +65,7 @@ A character has `height_m` in place of `length_m`: see [A character](#a-characte
 | `models/clean/<model>.glb` | The mesh, with its small texture |
 | `models/clean/<model>.png` | The same texture at 2048 pixels, from which the game bakes the sizes that it streams. It is sRGB, with 8 bits a channel and no transparency |
 
-Both textures have the same layout, so the game can replace one by the other. In the layout, the
+A character has its small texture apart: see [A character](#a-character). Both textures have the same layout, so the game can replace one by the other. In the layout, the
 pieces of one colour lie together. At 2048 pixels, 50 free pixels surround them, so no other
 colour leaks in at 64 pixels. Pieces of the same colour lie closer, to keep the texture sharp.
 
@@ -85,6 +107,10 @@ skeleton, its shape and the colours of its texture.
 | `poses` | The first and the last pose to keep, counted from 0, with 30 in a second. The whole clip when it is absent |
 | `loop` | `false` for a movement that plays once. A loop when it is absent |
 | `keep_place` | `true` keeps the body where the source file has it, so that two clips join. The clean file centres it when absent |
+
+Players pay for each megabyte, so the files are small. The small texture is `models/clean/<model>-small.png`,
+with 256 colours. The clean GLB and its light copy read it from the same folder: copy it with them.
+The numbers in a GLB keep only the digits that a player can see.
 
 Without `keep_place`, the clean file never moves the character forward, because the game does. When `poses` cuts a loop out
 of a longer clip, its last 6 poses melt into the 6 before its start.
@@ -286,6 +312,19 @@ is a separate model. The baby of `crossing-mother` is part of her mesh.
 
 In the run, a foot passes through the skirt of `crossing-mother` and `crossing-old-woman`. Let them
 walk.
+
+Each of them waits in the clip `stand`. In `stand_carry`, the hand holds the thing as in `walk_carry`, with
+the same place and turn. `crossing-schoolgirl` leads the line of pupils: in `stand_arm_up` and
+`walk_arm_up`, she raises her right arm.
+
+## The officers and the bandits
+
+| Clip | Who | What they do |
+|---|---|---|
+| `stand` | All | Waits and looks around. A loop of 4 seconds |
+| `stop_order` | The three officers | Holds a hand up for 3 seconds, then lowers it. 4 seconds, once |
+| `sit`, `sit_order` | `uniform-corrupt` | Sits on a chair 0.43 m high. In `sit_order`, he holds a hand up without getting up |
+| `wave`, `ride` | The bandits | The same as [the passengers](#the-passengers-on-the-bike), since they pose as clients |
 
 ## The parts of the bike
 

@@ -1,0 +1,12 @@
+prompt = "Glass headlamp smashing, short crunch and falling shards"
+loop = false
+
+[provider]
+name = "fal"
+api = "text-to-audio"
+model = "fal-ai/stable-audio-3/small/sfx/text-to-audio"
+settings = { seed = 3, duration = 3 }
+
+[licence]
+output = "CC-BY-4.0"
+terms = "https://stability.ai/community-license-agreement"

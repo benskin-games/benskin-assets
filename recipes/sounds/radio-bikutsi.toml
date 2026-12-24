@@ -1,0 +1,12 @@
+prompt = "Instrumental bikutsi from Cameroon, very fast 6/8 rhythm, muted electric guitar imitating a balafon, shakers, driving drums, 150 BPM"
+loop = false
+
+[provider]
+name = "fal"
+api = "text-to-audio"
+model = "fal-ai/stable-audio-3/medium/text-to-audio"
+settings = { seed = 1, duration = 60 }
+
+[licence]
+output = "CC-BY-4.0"
+terms = "https://stability.ai/community-license-agreement"

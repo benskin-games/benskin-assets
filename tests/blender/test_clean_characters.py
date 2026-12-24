@@ -8,6 +8,7 @@ import sys
 import tempfile
 import tomllib
 import unittest
+import zlib
 from pathlib import Path
 
 import bpy
@@ -30,7 +31,7 @@ def run(root, name="clean_characters", seed="0"):
 
 
 def corners(body):
-    """Lists the place, the texture point and the weights of each corner, in an order of their own."""
+    """Lists the place, the texture point and the weights of each corner."""
     names = [group.name for group in body.vertex_groups]
     uv = body.data.uv_layers.active.data
     found = []
@@ -38,8 +39,16 @@ def corners(body):
         vert = body.data.vertices[loop.vertex_index]
         weights = {names[group.group]: group.weight for group in vert.groups}
         found.append([*vert.co, *uv[loop.index].uv, *(weights.get(name, 0) for name in sorted(script.BONES))])
-    found = np.array(found)
-    return found[np.lexsort(np.round(found[:, :5], 4).T)]
+    return np.array(found)
+
+
+def farthest(corners, others):
+    """How far any corner is from the nearest of the others, in its place, its texture point or a weight."""
+    most = 0
+    for some in np.array_split(corners, 40):
+        nearest = ((some[:, None, :5] - others[None, :, :5]) ** 2).sum(axis=-1).argmin(axis=1)
+        most = max(most, np.abs(some - others[nearest]).max())
+    return most
 
 
 class CleanDriver(unittest.TestCase):
@@ -76,7 +85,9 @@ class CleanDriver(unittest.TestCase):
     def test_the_shape_the_texture_layout_and_the_weights_stay(self):
         after = corners(self.body)
         self.assertEqual(after.shape, self.corners_before.shape)
-        self.assertLess(np.abs(after - self.corners_before).max(), 0.005)
+        # The clean file rounds each number, so its corners can come in another order.
+        self.assertLess(farthest(after, self.corners_before), 0.005)
+        self.assertLess(farthest(self.corners_before, after), 0.005)
 
     def test_each_loop_ends_where_it_starts(self):
         for name in ("walk", "run", "run_tired", "repair"):
@@ -143,6 +154,19 @@ class CleanDriver(unittest.TestCase):
             shown.append(lab[row, column])
         self.assertLess(np.median(np.linalg.norm(shown[0] - shown[1], axis=-1)), 2)
 
+    def test_the_texture_is_a_small_file_beside_the_mesh(self):
+        """Players pay for each megabyte: the GLB holds no texture, and its light copy shares it."""
+        texture = script.small_texture(self.target)
+        self.assertNotIn(b"PNG", self.target.read_bytes())
+        self.assertIn(texture.name.encode(), self.target.read_bytes())
+        self.assertLess(texture.stat().st_size, 110_000)
+        self.assertLess(len(zlib.compress(self.target.read_bytes(), 9)), 200_000)
+
+    def test_the_weights_of_each_point_add_up_to_one(self):
+        """Otherwise the point moves towards the feet."""
+        for vert in self.body.data.vertices:
+            self.assertAlmostEqual(sum(group.weight for group in vert.groups), 1, places=5)
+
     def test_the_other_script_leaves_the_character_alone(self):
         before = self.target.read_bytes()
         result = run(self.root, "clean_meshes")
@@ -151,12 +175,13 @@ class CleanDriver(unittest.TestCase):
         self.assertEqual(self.target.read_bytes(), before)
 
     def test_the_same_input_gives_the_same_bytes(self):
-        first = [self.target.read_bytes(), self.target.with_suffix(".png").read_bytes()]
+        files = [self.target, self.target.with_suffix(".png"), script.small_texture(self.target)]
+        first = [path.read_bytes() for path in files]
         run(self.root, seed="7")
-        self.assertEqual([self.target.read_bytes(), self.target.with_suffix(".png").read_bytes()], first)
+        self.assertEqual([path.read_bytes() for path in files], first)
 
     def assert_refused(self, old, new, reason):
-        files = [self.target, self.target.with_suffix(".png")]
+        files = [self.target, self.target.with_suffix(".png"), script.small_texture(self.target)]
         text, before = self.recipe.read_text(), [path.read_bytes() for path in files]
         self.assertEqual(text.count(old), 1)
         try:
@@ -415,13 +440,52 @@ class CleanCarriers(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 skeleton, _, actions = script.load_character(root / f"models/clean/{model}.glb")
                 clips = [clip for clip in actions if clip.endswith("_carry")]
-                self.assertEqual(sorted(clips), ["run_carry", "walk_carry"] if name == "tyre-boy" else ["walk_carry"])
+                self.assertEqual(sorted(clips), ["run_carry"] * (name == "tyre-boy") + ["stand_carry", "walk_carry"])
                 for clip in clips:
                     turns = []
                     for pose in script.read_poses(skeleton, actions[clip], 0, round(actions[clip].frame_range[1])):
                         script.joints(skeleton, pose)
                         turns.append(skeleton.pose.bones[f"mixamorig:{side}Hand"].matrix.to_quaternion())
                     self.assertLess(max(turns[0].rotation_difference(turn).angle for turn in turns), 0.03, clip)
+
+
+class CleanWaiting(unittest.TestCase):
+    """Those who wait: at the side of the road, at a police check, or on a chair."""
+
+    def test_the_feet_of_who_waits_stay_on_the_ground(self):
+        models = {"crossing-schoolgirl": ["stand", "stand_arm_up"], "crossing-mother": ["stand", "stand_carry"]}
+        models |= {"uniform-honest": ["stand"], "uniform-corrupt": ["stand", "sit", "sit_order"], "bandit-cap-revealed": ["stand"]}
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "recipes/meshes").mkdir(parents=True)
+            (root / "models").mkdir()
+            for name in models:
+                shutil.copy(ROOT / f"recipes/meshes/{name}.toml", root / "recipes/meshes")
+                for path in (ROOT / "models").glob(f"{name}*"):
+                    shutil.copy(path, root / "models")
+            result = run(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            for name, clips in models.items():
+                skeleton, body, actions = script.load_character(root / f"models/clean/{name}.glb")
+                bones = [bone.removeprefix("mixamorig:") for bone in skeleton.pose.bones.keys()]
+                for clip in clips:
+                    with self.subTest(name, clip=clip):
+                        self.check(skeleton, body, bones, script.read_poses(skeleton, actions[clip], 0, round(actions[clip].frame_range[1])), clip)
+
+    def check(self, skeleton, body, bones, poses, clip):
+        joints = np.array([script.joints(skeleton, pose) for pose in poses])
+        feet = joints[:, [bones.index(f"{side}Foot") for side in ("Left", "Right")]]
+        self.assertLess(np.abs(feet - feet[0]).max(), 0.005)
+        shown = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        low = min((body.matrix_world @ vert.co).z for vert in shown.to_mesh().vertices)
+        shown.to_mesh_clear()
+        self.assertAlmostEqual(low, 0, delta=0.03)
+        hand, head = (joints[:, bones.index(name), 2] for name in ("RightHand", "Head"))
+        if clip == "stand_arm_up":
+            self.assertGreater((hand - head).min(), 0.1)
+        if clip.startswith("sit"):
+            # The chairs of the game are 0.43 m high, and the middle of the hips is above the seat.
+            self.assertAlmostEqual(joints[0, bones.index("Hips"), 2], 0.56, delta=0.01)
 
 
 class Refusals(unittest.TestCase):

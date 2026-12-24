@@ -28,6 +28,7 @@ from clean_meshes import (
     to_lab,
     to_srgb,
 )
+from small_files import choose_colours, shrink_glb, write_png
 
 # The clips of Meshy have 30 poses a second. Another rate would move their first and last pose.
 RATE = 30
@@ -108,7 +109,7 @@ def clean_texture(body, width, coats):
     """Fills the empty texels with the nearest colour, so that no small size mixes them in.
 
     Returns the texture of the file and that of each coat, which has the same layout, then the small
-    texture of each coat.
+    copies of them.
     """
     images = [node.image for node in body.data.materials[0].node_tree.nodes if node.type == "TEX_IMAGE" and node.image]
     if len(images) != 1:
@@ -121,9 +122,9 @@ def clean_texture(body, width, coats):
     known = covered_texels(mesh, uv)
     span = texture_span(mesh, uv)
     mesh.free()
-    small, *small_coats = (to_srgb(spread(*shrink(lab, known, width))) for lab in labs)
-    set_texture(body, small)
-    return [to_srgb(spread(lab, known)) for lab in labs], small_coats, span
+    small = [to_srgb(spread(*shrink(lab, known, width))) for lab in labs]
+    set_texture(body, small[0])
+    return [to_srgb(spread(lab, known)) for lab in labs], small, span
 
 
 def read_poses(skeleton, action, first, last):
@@ -262,11 +263,21 @@ def light_copy(target):
 
 
 def small_coat(target, coat):
-    """The texture of a coat at the size of the one in the clean mesh, for a game that does not stream."""
+    """The texture of a coat at the size of the one that the clean mesh shows, for a game that does not stream."""
     return target.with_name(f"{target.stem}-{coat}-small.png")
 
 
-def export(target):
+def small_texture(target):
+    """The texture that the clean mesh and its light copy show."""
+    return target.with_name(f"{target.stem}-small.png")
+
+
+def save_small(path, srgb):
+    colours, which = choose_colours(to_lab(srgb))
+    write_png(path, to_srgb(colours), which)
+
+
+def export(target, texture):
     bpy.ops.export_scene.gltf(
         filepath=str(target),
         export_format="GLB",
@@ -274,6 +285,7 @@ def export(target):
         export_animation_mode="NLA_TRACKS",
         export_optimize_animation_size=True,
     )
+    shrink_glb(target, texture.name)
 
 
 def clean(source, target, recipe):
@@ -289,7 +301,7 @@ def clean(source, target, recipe):
         if not path.is_file():
             raise Rejected(f"the coat {name} has no file {path.name}")
     triangles = check_body(skeleton, body, recipe)
-    originals, small_coats, span = clean_texture(body, width, coats.values())
+    originals, small, span = clean_texture(body, width, coats.values())
     clips = {}
     for name, wanted in sorted(recipe["clips"].items()):
         if name not in actions:
@@ -302,14 +314,14 @@ def clean(source, target, recipe):
     # The game reads it to choose the size that it streams.
     body["texture_span_m"] = span
     target.parent.mkdir(parents=True, exist_ok=True)
-    export(target)
+    export(target, small_texture(target))
     for path, original in zip([target.with_suffix(".png"), *(target.with_name(coat.name) for coat in coats.values())], originals):
         save_original(path, original)
-    for name, small in zip(coats, small_coats):
-        save_original(small_coat(target, name), small)
+    for path, texture in zip([small_texture(target), *(small_coat(target, name) for name in coats)], small):
+        save_small(path, texture)
     if "light" in recipe:
         triangles = f"{triangles} and {lighten(body, recipe['light'])}"
-        export(light_copy(target))
+        export(light_copy(target), small_texture(target))
     return f"{triangles} triangles, {len(clips)} clips, {len(coats)} more coat(s), {target.stat().st_size} bytes, texture over {span} m"
 
 
@@ -326,7 +338,7 @@ def main():
         source, target = (options.root / folder / f"{path.stem}.glb" for folder in ("models", "models/clean"))
         coats = [target.with_name(f"{path.stem}-{coat}.png") for coat in recipe.get("coats", [])]
         coats += [small_coat(target, coat) for coat in recipe.get("coats", [])]
-        for old in (target, light_copy(target), target.with_suffix(".png"), *coats):
+        for old in (target, light_copy(target), target.with_suffix(".png"), small_texture(target), *coats):
             old.unlink(missing_ok=True)
         try:
             print(f"{source.name}: {clean(source, target, recipe)}")

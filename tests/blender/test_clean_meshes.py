@@ -529,6 +529,23 @@ class CleanVehicles(unittest.TestCase):
             for name, radii in self.RADII.items():
                 with self.subTest(name):
                     self.check_wheels(root / f"models/clean/prop-{name}.glb", radii)
+                    recipe = tomllib.loads((ROOT / f"recipes/meshes/prop-{name}.toml").read_text())
+                    self.check_light_copy(root / f"models/clean/prop-{name}.glb", recipe["light"])
+
+    def check_light_copy(self, path, most):
+        shapes = []
+        for file in (path, script.light_copy(path)):
+            bpy.ops.wm.read_factory_settings(use_empty=True)
+            bpy.ops.import_scene.gltf(filepath=str(file))
+            bpy.context.view_layer.update()
+            things = [thing for thing in bpy.context.scene.objects if thing.type == "MESH"]
+            points = np.array([thing.matrix_world @ vert.co for thing in things for vert in thing.data.vertices])
+            shapes.append((points.min(axis=0), points.max(axis=0)))
+        [light] = things
+        self.assertLessEqual(len(light.data.polygons), most)
+        self.assertTrue(light.data.uv_layers, "the texture of the whole mesh does not fit it")
+        self.assertFalse([image for image in bpy.data.images if image.size[0]], "it has a texture of its own")
+        np.testing.assert_allclose(shapes[1], shapes[0], atol=0.06)
 
     def check_wheels(self, path, radii):
         bpy.ops.wm.read_factory_settings(use_empty=True)
