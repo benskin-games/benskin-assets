@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -259,6 +260,12 @@ class CleanMeshes(unittest.TestCase):
         with mock.patch.object(script, "paint", return_value=black), self.assertRaisesRegex(script.Rejected, "away from"):
             script.clean(self.source, self.clean, {"length_m": 1.5, "triangles": 200}, list(palette), palette)
 
+    def test_refuses_a_light_copy_that_loses_every_piece(self):
+        self.recipe()
+        recipe = self.root / "recipes/meshes/prop-bench.toml"
+        recipe.write_text(recipe.read_text() + "light = 100\nlight_scraps = 9\n")
+        self.assert_refused("the light copy has no piece of 9 m or more")
+
     def test_refuses_a_mesh_without_a_recipe(self):
         (self.root / "recipes/meshes/prop-bench.toml").unlink()
         self.assert_refused("recipes/meshes/prop-bench.toml")
@@ -270,7 +277,10 @@ def copy_bike(root):
         shutil.copytree(ROOT / name, root / name)
     (root / "models").mkdir()
     shutil.copy(ROOT / "models/bike.glb", root / "models/bike.glb")
-    return root / "recipes/meshes/bike.toml", root / "models/clean/bike.glb"
+    recipe = root / "recipes/meshes/bike.toml"
+    # Each coat takes seconds. `CoatsOfTheBike` tests them with one of its own.
+    recipe.write_text(re.sub(r"(?ms)^\[coats\..*?(?=^\[(?!coats))", "", recipe.read_text()))
+    return recipe, root / "models/clean/bike.glb"
 
 
 class CleanBike(unittest.TestCase):
@@ -436,6 +446,56 @@ class RefusedParts(unittest.TestCase):
     def test_refuses_a_part_with_no_piece(self):
         self.assert_refused("at = [[0.4, -0.02, 0.7, 0.5, 0.02, 0.78]]", "at = [[3, 3, 3, 4, 4, 4]]", "no piece belongs to seat")
 
+    def test_refuses_a_coat_for_a_part_that_does_not_exist(self):
+        self.assert_refused("[provider]", '[coats.night]\nwing = "charcoal"\n\n[provider]', "paints wing, which is not a part")
+
+    def test_refuses_a_coat_with_a_colour_outside_the_palette(self):
+        self.assert_refused("[provider]", '[coats.night]\ntank = "pink"\n\n[provider]', "the colour pink, which is not in the palette")
+
+    def test_refuses_a_coat_in_a_file_when_the_palette_gives_the_colours(self):
+        self.assert_refused("texture = 1024", 'texture = 1024\ncoats = ["night"]', "only a recipe that keeps the colours")
+
+
+class CoatsOfTheBike(unittest.TestCase):
+    """A coat gives some parts another palette colour, in the layout of the first texture."""
+
+    @classmethod
+    def setUpClass(cls):
+        folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        recipe, cls.clean = copy_bike(Path(folder.name))
+        coats = '[coats.test]\ntank = "cloth_blue"\nside_cover_left = "wall_cream"\n\n[provider]'
+        recipe.write_text(recipe.read_text().replace("[provider]", coats))
+        result = run(Path(folder.name))
+        assert result.returncode == 0, result.stdout
+        cls.first, cls.coat = read_png(cls.clean.with_suffix(".png")), read_png(cls.clean.with_name("bike-test.png"))
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        bpy.ops.import_scene.gltf(filepath=str(cls.clean))
+        cls.parts = {thing.name: thing for thing in bpy.context.scene.objects if thing.type == "MESH"}
+
+    def difference(self, name):
+        """Returns how far the coat is from the first texture, in the middle of each face of a part."""
+        data = self.parts[name].data
+        points = np.array([np.mean([data.uv_layers.active.data[i].uv[:] for i in f.loop_indices], axis=0) for f in data.polygons])
+        return np.linalg.norm(script.sample(self.coat, points) - script.sample(self.first, points), axis=1)
+
+    def test_the_parts_of_the_coat_have_another_colour(self):
+        for name in ("tank", "side_cover_left"):
+            self.assertGreater(self.difference(name).min(), 30, name)
+
+    def test_the_other_parts_keep_their_colour(self):
+        for name in self.parts.keys() - {"tank", "side_cover_left"}:
+            self.assertLess(self.difference(name).max(), 1, name)
+
+    def test_no_other_colour_leaks_in_at_64_pixels(self):
+        colours = chroma_of("ripe_plantain", "bike_red", "charcoal", "sheet_metal", "wall_cream", "cloth_blue")
+        for thing in self.parts.values():
+            mesh = bmesh.new()
+            self.addCleanup(mesh.free)
+            mesh.from_mesh(thing.data)
+            bmesh.ops.remove_doubles(mesh, verts=mesh.verts, dist=1e-5)
+            self.assertLess(furthest_leak(mesh, self.coat, colours), 12, thing.name)
+
 
 class CleanHandcart(unittest.TestCase):
     """The handcart keeps the rust and the dirt of its texture, and its wheels turn."""
@@ -502,6 +562,31 @@ class CleanHandcart(unittest.TestCase):
             for path, content in files.items():
                 path.write_bytes(content)
 
+    def clean_with_a_coat(self, folder):
+        """Cleans a copy of the handcart whose recipe asks for a coat in a file."""
+        root = Path(folder) / "copy"
+        shutil.copytree(self.root, root)
+        recipe = root / "recipes/meshes/handcart.toml"
+        recipe.write_text('coats = ["blue"]\n' + recipe.read_text())
+        return root
+
+    def test_a_coat_keeps_the_colours_of_its_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.clean_with_a_coat(folder)
+            blue = np.full((script.ORIGINAL_SIZE, script.ORIGINAL_SIZE, 3), (0.2, 0.4, 0.8))
+            script.save_original(root / "models/handcart-blue.png", blue)
+            result = run(root)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            found = script.to_srgb(read_png(root / "models/clean/handcart-blue.png"))
+            np.testing.assert_allclose(found, blue, atol=0.01)
+            self.assertEqual((root / "models/clean/handcart.glb").read_bytes(), self.clean.read_bytes())
+
+    def test_refuses_a_coat_without_a_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            result = run(self.clean_with_a_coat(folder))
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("the coat blue has no file handcart-blue.png", result.stdout)
+
     def test_the_same_input_gives_the_same_bytes(self):
         first = [self.clean.read_bytes(), self.clean.with_suffix(".png").read_bytes()]
         run(self.root, seed="7")
@@ -513,27 +598,48 @@ class CleanVehicles(unittest.TestCase):
 
     # The radius of the front and of the rear wheels, in metres.
     RADII = {"taxi": (0.31, 0.30), "car": (0.31, 0.31), "suv": (0.40, 0.39), "minibus": (0.34, 0.34), "bus": (0.59, 0.59), "truck": (0.54, 0.47)}
+    CARS = {"pickup": (0.41, 0.41), "station-wagon": (0.35, 0.33), "midibus": (0.39, 0.39), "hatchback": (0.28, 0.28)}
+    TRUCKS = {"dump-truck": (0.60, 0.62), "tanker": (0.53, 0.54), "market-truck": (0.57, 0.56), "timber-truck": (0.66, 0.67), "container-truck": (0.60, 0.60)}
+    TRICYCLE = {"tricycle": (0.33, 0.29)}
+    SIDES = ("left", "right")
+    # The wheels of a vehicle that has more or fewer than two axles with two wheels each.
+    AXLES = {f"wheel_{end}_{side}" for side in ("left", "right") for end in ("front", "middle_1", "middle_2", "rear")}
+    OTHER_WHEELS = {"timber-truck": AXLES, "container-truck": AXLES, "tricycle": {"wheel_front", "wheel_rear_left", "wheel_rear_right"}}
 
     def test_each_wheel_turns_around_its_axle_and_stands_on_the_ground(self):
+        self.check(self.RADII)
+
+    def test_the_newer_cars_do_too(self):
+        self.check(self.CARS)
+
+    def test_the_newer_trucks_do_too(self):
+        self.check(self.TRUCKS)
+
+    def test_the_tricycle_has_one_wheel_in_front(self):
+        self.check(self.TRICYCLE)
+
+    def check(self, vehicles):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             for name in ("concepts", "meshes"):
                 (root / "recipes" / name).mkdir(parents=True)
             shutil.copytree(ROOT / "style", root / "style")
             (root / "models").mkdir()
-            for name in self.RADII:
+            for name in vehicles:
                 for kind in ("concepts", "meshes"):
-                    shutil.copy(ROOT / f"recipes/{kind}/prop-{name}.toml", root / "recipes" / kind)
+                    # The coats change neither the wheels nor the light copy.
+                    text = (ROOT / f"recipes/{kind}/prop-{name}.toml").read_text()
+                    (root / f"recipes/{kind}/prop-{name}.toml").write_text(re.sub(r"(?m)^coats = .*\n", "", text))
                 shutil.copy(ROOT / f"models/prop-{name}.glb", root / "models")
             result = run(root)
             self.assertEqual(result.returncode, 0, result.stdout)
-            for name, radii in self.RADII.items():
+            for name, radii in vehicles.items():
                 with self.subTest(name):
-                    self.check_wheels(root / f"models/clean/prop-{name}.glb", radii)
+                    self.check_wheels(root / f"models/clean/prop-{name}.glb", radii, self.OTHER_WHEELS.get(name))
                     recipe = tomllib.loads((ROOT / f"recipes/meshes/prop-{name}.toml").read_text())
-                    self.check_light_copy(root / f"models/clean/prop-{name}.glb", recipe["light"])
+                    self.check_light_copy(root / f"models/clean/prop-{name}.glb", recipe["light"], recipe.get("light_scraps", 0))
 
-    def check_light_copy(self, path, most):
+    def check_light_copy(self, path, most, scraps):
         shapes = []
         for file in (path, script.light_copy(path)):
             bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -546,23 +652,27 @@ class CleanVehicles(unittest.TestCase):
         self.assertLessEqual(len(light.data.polygons), most)
         self.assertTrue(light.data.uv_layers, "the texture of the whole mesh does not fit it")
         self.assertFalse([image for image in bpy.data.images if image.size[0]], "it has a texture of its own")
-        np.testing.assert_allclose(shapes[1], shapes[0], atol=0.06)
+        # Without its small pieces, such as mirrors, it may be a little smaller.
+        np.testing.assert_allclose(shapes[1], shapes[0], atol=max(0.06, scraps / 2))
 
-    def check_wheels(self, path, radii):
+    def check_wheels(self, path, radii, wheels=None):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.ops.import_scene.gltf(filepath=str(path))
         bpy.context.view_layer.update()
         parts = {thing.name: thing for thing in bpy.context.scene.objects if thing.type == "MESH"}
-        wheels = {f"wheel_{end}_{side}" for end in ("front", "rear") for side in ("left", "right")}
+        wheels = wheels or {f"wheel_{end}_{side}" for end in ("front", "rear") for side in self.SIDES}
         self.assertEqual(set(parts), wheels | {"frame"})
         for name in wheels:
-            end, side = name.split("_")[1:]
+            end, side = name.split("_")[1], name.split("_")[-1]
             place, points = parts[name].matrix_world.translation, np.array([vert.co for vert in parts[name].data.vertices])
             radius = np.hypot(points[:, 0], points[:, 2]).max()
-            self.assertAlmostEqual(radius, radii[end == "rear"], delta=0.03, msg=name)
+            self.assertAlmostEqual(radius, radii[end != "front"], delta=0.03, msg=name)
             # A wheel that is not round enough would jump up and down.
             self.assertAlmostEqual(place.z + points[:, 2].min(), 0, delta=0.03, msg=name)
-            self.assertEqual((place.x < 0, place.y < 0), (end == "front", side == "left"), name)
+            if end != "middle":
+                self.assertEqual(place.x < 0, end == "front", name)
+            if side in self.SIDES:
+                self.assertEqual(place.y < 0, side == "left", name)
 
 
 class RoundOff(unittest.TestCase):

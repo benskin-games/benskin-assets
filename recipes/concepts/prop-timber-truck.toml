@@ -1,0 +1,16 @@
+series = "prop"
+status = "approved"
+version = 1
+
+subject = "A timber truck from the forest roads of Cameroon and Gabon, about 13 metres long: a strong tractor with a flat square cab, a high steel bumper, and a long simple steel trailer with two axles at its end. On the trailer lie three enormous raw tree trunks, two below and one on top, with rough brown bark and light cut ends, held by steel posts and two thick chains. Faded green cab with a cream roof, orange road dust up to the doors. All windows are one flat dark tone. No brand, no number plate, no writing, no driver. Single object, whole object visible, three-quarter front view from slightly above, plain light background, no ground, no people. Main colours: green #3F7D3A, cream #EADFC8, laterite #A8532B, dust #C98B5E, charcoal #1E1B1A."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["foliage", "wall_cream", "laterite", "laterite_dust", "charcoal"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

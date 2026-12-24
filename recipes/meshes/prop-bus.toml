@@ -5,6 +5,7 @@ triangles = 2400
 light = 650
 texture = 512
 keep_colours = true  # glass, lamps and dust
+coats = ["green", "red", "worn"]
 
 [[parts]]
 name = "wheel_front_left"

@@ -1,0 +1,16 @@
+series = "bike"
+status = "approved"
+version = 1
+
+subject = "A tall simple trail motorbike used as a taxi on the bad laterite roads of the Central African Republic and Chad, about 2.1 metres long: high front mudguard far above the front wheel, a round headlamp in a small square plastic mask, slim fuel tank, long flat black seat for the driver and one client, high exhaust, long suspension, steel luggage rack, steel engine guard, two round mirrors, knobbly tyres, wheels with thick metal spokes. Cream white tank and mudguards with a red side panel, orange laterite dust on the lower parts. The bike stands upright on a steel stand. No cables, no brand, no number plate, no writing, no rider. Single object, whole object visible, three-quarter front view from slightly above, plain light background, no ground, no people. Main colours: cream #EADFC8, red #C8362B, charcoal #1E1B1A, sheet metal #9FA8AB, laterite dust #C98B5E."
+style = "Low-poly 3D game concept art, flat colours, simple shapes, thick parts, clean silhouette, no text, no logo."
+colours = ["wall_cream", "bike_red", "charcoal", "sheet_metal", "laterite_dust"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

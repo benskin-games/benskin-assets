@@ -1,0 +1,16 @@
+series = "bike"
+status = "approved"
+version = 1
+
+subject = "A giant custom moto-taxi made by welders in Bafoussam, West Cameroon, about 3.2 metres long: a motorbike with a very long welded steel frame between the wheels, a normal front with a round headlamp, a wide handlebar and a rounded blue fuel tank, then one very long flat black seat for six clients, four pairs of footrests along the frame, a wide steel luggage rack over the rear wheel, two strong rear shock absorbers on each side, a long low exhaust. Two wheels of the same size with thick metal spokes and knobbly black tyres. The bike stands upright on a steel stand. No cables, no brand, no number plate, no writing, no rider, no load. Single object, whole object visible, exact side view with the front to the left, plain light background, no ground, no people. Main colours: blue #2F62A8, charcoal #1E1B1A, sheet metal #9FA8AB, red #C8362B."
+style = "Low-poly 3D game concept art, flat colours, simple shapes, thick parts, clean silhouette, no text, no logo."
+colours = ["cloth_blue", "charcoal", "sheet_metal", "bike_red"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

@@ -1,0 +1,16 @@
+series = "prop"
+status = "approved"
+version = 1
+
+subject = "A midi bus for 25 passengers as used between towns in Cameroon, about 7 metres long: rounded box shape, short sloping front, a large one-piece windscreen, two rectangular headlamps with orange indicators, a black bumper, one folding passenger door on the right side, a row of five side windows, a full-length black steel roof rack. Cream body with one wide red band and one thin yellow line along the side, a little orange road dust along the bottom edge. The roof rack is empty. All windows are one flat dark tone. No brand, no number plate, no writing, no driver, no luggage. Single object, whole object visible, three-quarter front view from slightly above, plain light background, no ground, no people. Main colours: cream #EADFC8, red #C8362B, yellow #E8B62C, charcoal #1E1B1A."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["wall_cream", "bike_red", "ripe_plantain", "charcoal"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
