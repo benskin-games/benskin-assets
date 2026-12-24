@@ -3,6 +3,7 @@
 skeleton = "four-legs"
 height_m = 0.76  # with the horns
 triangles = 4000
+light = 700
 texture = 512
 
 [clips]
