@@ -458,10 +458,31 @@ the same place and turn. `crossing-schoolgirl` leads the line of pupils: in `sta
 | `stall-owner` | Her stall breaks when the player hits it | `anger` |
 | `night-guard` | Watches a rich house | `sit`, on a chair 0.43 m high |
 | `bike-owner`, `grill-cook` | Collects the daily fee, grills fish at night | None |
+| `street-porter`, `street-refuse-collector` | Carries loads at the market, collects the rubbish | None |
 
 The clips `steer` and `steer_bent` of a rider follow the handlebar as those of
 [the driver](#the-driver-on-the-bike). They fit the model `bike`. The origin of a rider is the origin of
 the bike, not 0.17 m behind it.
+
+## More passengers
+
+Twelve more passengers have the clips of [the passengers](#the-passengers-on-the-bike) `ride`, `wave`,
+`run_tired` and `catch_breath`, and also `stand`. Their hands are empty.
+
+| Model | Who | On the bike |
+|---|---|---|
+| `passenger-nurse` | A nurse after the night shift | Astride |
+| `passenger-teacher` | A strict teacher | Sideways |
+| `passenger-pastor` | A pastor in a black suit | Astride |
+| `passenger-kaba-woman` | A large woman in a wide dress | Sideways |
+| `passenger-supporter` | A football supporter on match day | Astride |
+| `passenger-notable` | A notable of a chiefdom in the west | Astride |
+| `passenger-wholesaler` | A rich wholesaler in a long robe | Sideways, since the robe is too narrow |
+| `passenger-pregnant-woman` | A pregnant woman | Sideways |
+| `passenger-hairdresser` | A young hairdresser | Astride |
+| `passenger-mason` | A mason covered with cement dust | Astride |
+| `passenger-milk-seller` | A woman who sells milk | Sideways |
+| `passenger-pensioner` | A retired civil servant | Astride |
 
 ## The old bike
 

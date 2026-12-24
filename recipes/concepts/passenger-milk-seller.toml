@@ -1,0 +1,16 @@
+series = "passenger"
+status = "approved"
+version = 1
+
+subject = "A Mbororo woman from the Adamawa plateau in Cameroon who sells milk in town, about 40 years old, tall and very slim, reserved, sharp look. Realistic adult proportions, eight heads tall, small head, angular narrow face with hard planes, skin brown. Not cute, not a toy, not a caricature, modest clothes. She wears a long-sleeved loose blouse in sky blue, a wrapped skirt down to the ankles in dark red with wide plain cream stripes, a thin yellow veil laid over the hair and close around the neck and shoulders, and flat leather sandals. No jewels, no bowl, no tattoo. Empty hands. T-pose: both arms stretched out level to the sides, palms down, fingers together, looking straight ahead. Exact front view, symmetrical. Whole body visible with both feet, plain light grey background, no ground, no other people, no writing. Main colours: sky blue #9EC7E0, dark red #6B3219, cream #EADFC8, yellow #E8B62C."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["sky_day", "laterite_wet", "wall_cream", "ripe_plantain"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

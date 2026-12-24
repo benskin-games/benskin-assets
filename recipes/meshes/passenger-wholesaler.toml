@@ -1,0 +1,20 @@
+height_m = 1.74
+triangles = 4000
+light = 1900
+texture = 512
+
+# Poses count from 0, with 30 in a second. `run_tired` and `catch_breath` are the clips of the driver.
+[clips]
+walk = {}
+run = {}
+stand = {}  # waits, and breathes
+run_tired = { poses = [79, 103] }
+catch_breath = { poses = [131, 210], loop = false }  # from the moment he stands still
+ride = { loop = false }  # he sits behind the driver, sideways: from upright to thrown forward by the brakes
+wave = {}  # he calls a moto from the side of the road
+
+[provider]
+name = "meshy"
+api = "image-to-3d and rigging"
+model = "meshy-t2.5"
+settings = { target_polycount = 3700, texture_model = "meshy-n1", pose_mode = "t-pose", skeleton_template = "mixamo", height_meters = 1.74 }

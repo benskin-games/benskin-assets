@@ -1,0 +1,16 @@
+series = "passenger"
+status = "approved"
+version = 1
+
+subject = "A large, heavy woman from Douala in Cameroon on her way to a family meeting, about 55 years old, big build, broad shoulders, proud and impatient. Realistic adult proportions, seven heads tall, small head, angular face with hard planes, skin dark brown. Not cute, not a toy, not a caricature, modest clothes. She wears a kaba ngondo: a very wide loose ankle-length dress gathered at a square yoke on the chest, with wide elbow-length sleeves, in yellow wax print with large simple green curls, a blue cloth sash tied around the hips, a matching blue head scarf tied flat, and brown leather sandals. No bag, no jewels. Empty hands. T-pose: both arms stretched out level to the sides, palms down, fingers together, looking straight ahead. Exact front view, symmetrical. Whole body visible with both feet, plain light grey background, no ground, no other people, no writing. Main colours: yellow #E8B62C, green #3F7D3A, blue #2F62A8."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["ripe_plantain", "foliage", "cloth_blue"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
