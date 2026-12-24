@@ -1,0 +1,12 @@
+length_m = 4.082
+triangles = 700
+light = 480
+texture = 64
+texture_px = 64
+keep_colours = true  # one plain square for each shade
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+settings = { shades = 64 }
