@@ -340,6 +340,12 @@ def is_flat(face, flat):
     return flat is not None and face[flat] == 1
 
 
+def longest_side(piece):
+    """The longest side of the box around a piece, in metres."""
+    points = np.array([vert.co for face in piece for vert in face.verts])
+    return np.ptp(points, axis=0).max()
+
+
 def middle_of(piece):
     points = np.array([vert.co for face in piece for vert in face.verts])
     return (points.min(axis=0) + points.max(axis=0)) / 2
@@ -571,14 +577,21 @@ def light_copy(target):
     return target.with_name(f"{target.stem}-light.glb")
 
 
-def save_light(data, target, most):
-    """Writes one object of at most this many triangles. It has no texture: that of the whole mesh fits it."""
+def save_light(data, target, most, scraps):
+    """Writes one object of at most this many triangles. It has no texture: that of the whole mesh fits it.
+
+    It loses the pieces that are shorter than `scraps` metres, whichever way they lie.
+    """
     mesh = bmesh.new()
     mesh.from_mesh(data)
     # The file has a point for each side of a seam. Apart, they would open when their triangles go.
     bmesh.ops.remove_doubles(mesh, verts=mesh.verts, dist=1e-5)
     bmesh.ops.triangulate(mesh, faces=mesh.faces)
+    small = [part for part in find_parts(mesh) if longest_side(part) < scraps]
+    bmesh.ops.delete(mesh, geom=[face for part in small for face in part], context="FACES")
     before = len(mesh.faces)
+    if not before:
+        raise Rejected(f"the light copy has no piece of {scraps} m or more")
     mesh.verts.index_update()
     rich = {vert.index for part in find_parts(mesh) if len(part) > SIMPLE for face in part for vert in face.verts}
     mesh.to_mesh(data)
@@ -629,9 +642,12 @@ def clean(source, target, recipe, expected, palette):
     triangles = check_shape(mesh, recipe["triangles"])
 
     if recipe.get("keep_colours", False):
-        count, (original, embedded) = len(find_parts(mesh)), keep_colours(mesh, uv, lab, width)
+        coats = read_coats(source, recipe.get("coats", []))
+        count, (original, embedded, coats) = len(find_parts(mesh)), keep_colours(mesh, uv, lab, width, coats)
     else:
-        count, (original, embedded) = use_palette(mesh, lab, changes, swatches, expected, width)
+        coats = recipe.get("coats", {})
+        check_coats(coats, changes, swatches)
+        count, (original, embedded, coats) = use_palette(mesh, lab, changes, swatches, expected, width, coats)
 
     if recipe.get("round", False):
         round_off(mesh)
@@ -646,25 +662,64 @@ def clean(source, target, recipe, expected, palette):
     target.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=str(target), export_format="GLB", export_animations=False, export_extras=True)
     save_original(target.with_suffix(".png"), original)
+    for name, coat in coats.items():
+        save_original(coat_file(target, name), coat)
     if light:
-        triangles = f"{triangles} and {save_light(light, target, recipe['light'])}"
+        triangles = f"{triangles} and {save_light(light, target, recipe['light'], recipe.get('light_scraps', 0))}"
     sides = " x ".join(f"{side:.2f}" for side in size)
     return f"{triangles} triangles, {count} parts, {sides} m, {target.stat().st_size} bytes, texture over {span} m"
 
 
-def keep_colours(mesh, uv, lab, width):
-    """Keeps the texture and its layout: the original, and the texture of the GLB."""
+def coat_file(model, coat):
+    """The other texture of a model: beside its source, or beside its clean mesh."""
+    return model.with_name(f"{model.stem}-{coat}.png")
+
+
+def read_coats(source, names):
+    """Reads the coats of a mesh that keeps its colours. Each is a texture with the layout of the GLB."""
+    if not isinstance(names, list):
+        raise Rejected("a recipe that keeps the colours has a list of coats, one file for each")
+    coats = {}
+    for name in names:
+        path = coat_file(source, name)
+        if not path.exists():
+            raise Rejected(f"the coat {name} has no file {path.name}")
+        image = bpy.data.images.load(str(path))
+        if tuple(image.size) != (ORIGINAL_SIZE, ORIGINAL_SIZE):
+            raise Rejected(f"the coat {name} must have {ORIGINAL_SIZE} pixels")
+        pixels = np.empty(len(image.pixels), np.float32)
+        image.pixels.foreach_get(pixels)
+        coats[name] = to_lab(pixels.reshape(ORIGINAL_SIZE, ORIGINAL_SIZE, -1)[..., :3].astype(float))
+        bpy.data.images.remove(image)
+    return coats
+
+
+def check_coats(coats, changes, swatches):
+    """Fails when a coat of palette colours names a part or a colour that does not exist."""
+    if not isinstance(coats, dict):
+        raise Rejected("only a recipe that keeps the colours can have coats in files")
+    for coat, colours in coats.items():
+        for part, colour in colours.items():
+            if not changes or part not in changes.names:
+                raise Rejected(f"the coat {coat} paints {part}, which is not a part")
+            if colour not in swatches:
+                raise Rejected(f"the coat {coat} has the colour {colour}, which is not in the palette")
+
+
+def keep_colours(mesh, uv, lab, width, coats):
+    """Keeps the texture and its layout: the original, the texture of the GLB, and the coats."""
     if lab.shape[:2] != (ORIGINAL_SIZE, ORIGINAL_SIZE):
         raise Rejected(f"expected one texture of {ORIGINAL_SIZE} pixels")
     flat = mesh.faces.layers.int.get("flat")
     if any(is_flat(face, flat) for face in mesh.faces):
         raise Rejected("a recipe that keeps the colours cannot add faces: the texture has nothing for them")
     known = covered_texels(mesh, uv)
-    return to_srgb(spread(lab, known)), to_srgb(spread(*shrink(lab, known, width)))
+    painted = {name: to_srgb(spread(coat, known)) for name, coat in coats.items()}
+    return to_srgb(spread(lab, known)), to_srgb(spread(*shrink(lab, known, width))), painted
 
 
-def use_palette(mesh, lab, changes, swatches, expected, width):
-    """Gives each part one palette colour: how many parts, the original, and the texture of the GLB."""
+def use_palette(mesh, lab, changes, swatches, expected, width, coats):
+    """Gives each part one palette colour: how many parts, the original, the texture of the GLB, and the coats."""
     before = mesh.loops.layers.uv.new("before")
     before.copy_from(mesh.loops.layers.uv[0])
     mesh.normal_update()
@@ -675,11 +730,14 @@ def use_palette(mesh, lab, changes, swatches, expected, width):
         chosen = [changes.vote(part) for part in parts]
     else:
         chosen = [choose_colour(part, before, lab, {name: swatches[name] for name in expected}) for part in parts]
-    colours = [swatches[name] for name in chosen]
-    before, uv = pack(mesh, parts, chosen, width)
+    layer = mesh.faces.layers.int.get("part")
+    looks = {coat: [new.get(changes.names[part[0][layer]], name) for part, name in zip(parts, chosen)] for coat, new in coats.items()}
+    # Pieces that share a colour in one coat only need the wide gutter too.
+    before, uv = pack(mesh, parts, list(zip(chosen, *looks.values())) if looks else chosen, width)
 
-    def painted(plain=()):
+    def painted(chosen, plain=()):
         """Returns the original, the texture of the GLB, and the parts whose colour is wrong in one of them."""
+        colours = [swatches[name] for name in chosen]
         whole = paint(parts, before, uv, lab, colours, flat, plain)
         final = [to_srgb(spread(*whole)), to_srgb(spread(*shrink(*whole, width)))]
         wrong = []
@@ -689,16 +747,25 @@ def use_palette(mesh, lab, changes, swatches, expected, width):
             wrong += [off for off in distances if off[0] > COLOUR_LIMIT]
         return final, wrong
 
-    final, wrong = painted()
-    if wrong and changes:
-        # These parts are too small to show their grain: a few texels would change their colour.
-        final, wrong = painted({face for _, part, _ in wrong for face in part})
-    if wrong:
-        distance, _, name = wrong[0]
-        raise Rejected(f"a side is {distance:.1f} away from {name}, over the limit of {COLOUR_LIMIT}")
+    def finished(chosen):
+        final, wrong = painted(chosen)
+        if wrong and changes:
+            # These parts are too small to show their grain: a few texels would change their colour.
+            final, wrong = painted(chosen, {face for _, part, _ in wrong for face in part})
+        if wrong:
+            distance, _, name = wrong[0]
+            raise Rejected(f"a side is {distance:.1f} away from {name}, over the limit of {COLOUR_LIMIT}")
+        return final
 
+    original, embedded = finished(chosen)
+    painted_coats = {coat: finished(look)[0] for coat, look in looks.items()}
     mesh.loops.layers.uv.remove(before)
-    return len(parts), final
+    return len(parts), (original, embedded, painted_coats)
+
+
+def remove(files):
+    for file in files:
+        file.unlink(missing_ok=True)
 
 
 def main():
@@ -718,14 +785,21 @@ def main():
     failures = 0
     for source in sources:
         target = options.root / "models/clean" / source.name
-        for old in (target, light_copy(target), target.with_suffix(".png")):
-            old.unlink(missing_ok=True)
+        files = [target, light_copy(target), target.with_suffix(".png")]
+        remove(files)
         try:
             recipe = read(f"recipes/meshes/{source.stem}.toml")
+            for coat in recipe.get("coats", []):
+                if coat_file(source, coat).with_suffix(".glb").exists():
+                    raise Rejected(f"the coat {coat} has the name of the model {source.stem}-{coat}")
+                files.append(coat_file(target, coat))
+            remove(files)
             expected = read(f"recipes/concepts/{source.stem}.toml")["colours"]
             print(f"{source.name}: {clean(source, target, recipe, expected, palette)}")
         except (Rejected, FileNotFoundError, KeyError, RuntimeError) as error:
             failures += 1
+            # The light copy can fail after the others are written.
+            remove(files)
             reason = f"the recipe has no {error}" if isinstance(error, KeyError) else error
             print(f"{source.name}: FAILED: {reason}")
     print(f"clean-meshes: {len(sources)} mesh(es), {failures} problem(s)")

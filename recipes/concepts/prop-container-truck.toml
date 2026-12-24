@@ -1,0 +1,16 @@
+series = "prop"
+status = "approved"
+version = 1
+
+subject = "A long-haul container truck from the port of Douala, about 14 metres long: a tractor with a flat high cab over the engine, two round air horns, and a long flat trailer with two axles that carries one ribbed steel shipping container. Red cab, blue container with rust patches, black frame, a little orange road dust along the bottom edge. All windows are one flat dark tone. No brand, no number plate, no writing, no driver. Single object, whole object visible, three-quarter front view from slightly above, plain light background, no ground, no people. Main colours: red #C8362B, blue #2F62A8, charcoal #1E1B1A, sheet metal #9FA8AB, laterite #A8532B."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["bike_red", "cloth_blue", "charcoal", "sheet_metal", "laterite"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

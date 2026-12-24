@@ -1,0 +1,16 @@
+series = "prop"
+status = "approved"
+version = 1
+
+subject = "A small old three-door hatchback of the 1990s used as an unlicensed taxi in a suburb of Yaounde, about 3.7 metres long: short bonnet, upright rear with a hatch, two round-cornered rectangular headlamps, a black plastic bumper, small wheels. Faded red body with one dark grey unpainted front wing, small dents, a little rust, orange dust along the bottom edge. All windows are one flat dark tone. No brand, no number plate, no writing, no driver. Single object, whole object visible, three-quarter front view from slightly above, plain light background, no ground, no people. Main colours: red #C8362B, charcoal #1E1B1A, sheet metal #9FA8AB, laterite dust #C98B5E."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["bike_red", "charcoal", "sheet_metal", "laterite_dust"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

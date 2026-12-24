@@ -1,0 +1,16 @@
+series = "prop"
+status = "approved"
+version = 1
+
+subject = "Sacks, two baskets, two bunches of plantains and two jerrycans: a load for the roof rack of a bus or a station wagon. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["wall_cream", "laterite", "laterite_dust", "ripe_plantain", "foliage", "charcoal", "cloth_blue"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

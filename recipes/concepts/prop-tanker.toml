@@ -1,0 +1,16 @@
+series = "prop"
+status = "approved"
+version = 1
+
+subject = "A two-axle fuel tanker truck of a Central African road, about 8 metres long: flat square cab over the engine, a long rounded oval tank with three filler caps and a narrow walkway on top, a steel ladder at the back, side guards, twin rear wheels. White cream cab, cream tank with one wide red band along its middle, black frame, a little orange road dust along the bottom edge. All windows are one flat dark tone. No brand, no number plate, no writing, no signs, no driver. Single object, whole object visible, three-quarter front view from slightly above, plain light background, no ground, no people. Main colours: cream #EADFC8, red #C8362B, charcoal #1E1B1A, sheet metal #9FA8AB."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["wall_cream", "bike_red", "charcoal", "sheet_metal"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

@@ -1,0 +1,16 @@
+series = "bike"
+status = "approved"
+version = 1
+
+subject = "Two long white sacks, tied across the rack: a load for the bike. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["wall_cream", "charcoal"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

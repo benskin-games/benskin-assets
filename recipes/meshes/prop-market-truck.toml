@@ -1,0 +1,34 @@
+# It looks towards -x, as the bike does. A Blender script closed its small holes.
+length_m = 7.4
+triangles = 2800
+light = 1400
+light_scraps = 0.75
+texture = 512
+keep_colours = true  # glass, lamps, rust and dust
+coats = ["green", "red", "yellow"]
+
+[[parts]]
+name = "wheel_front_left"
+at = [[-2.74, -1.20, 0.38, -2.34, -0.86, 0.78]]
+turns_at = [-2.543, -1.028, 0.576]
+
+[[parts]]
+name = "wheel_front_right"
+at = [[-2.76, 0.86, 0.38, -2.36, 1.22, 0.78]]
+turns_at = [-2.557, 1.043, 0.576]
+
+[[parts]]
+name = "wheel_rear_left"
+at = [[1.79, -1.40, 0.36, 2.19, -0.74, 0.76]]
+turns_at = [1.993, -1.070, 0.562]
+
+[[parts]]
+name = "wheel_rear_right"
+at = [[1.79, 0.74, 0.36, 2.19, 1.40, 0.76]]
+turns_at = [1.990, 1.070, 0.561]
+
+[provider]
+name = "meshy"
+api = "image-to-3d"
+model = "meshy-t2.5"
+settings = { target_polycount = 3000, texture_model = "meshy-n1" }
