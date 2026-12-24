@@ -1,0 +1,16 @@
+series = "building"
+status = "approved"
+version = 1
+
+subject = "A long, low, one-floor building with six rented rooms in a row, as in the cities of Cameroon. Cream plaster walls with a red-brown band at the foot, six doors in different colours, each beside a small window with bars, one long metal roof with one slope, a narrow cement walkway in front, one shared water tap and a washing line with cloths. One building alone, seen from the front corner and a little above, the whole building in the picture, on a plain light grey background, soft daylight. No people, no vehicle, no readable writing, no brand, no flag."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["wall_cream", "laterite", "cloth_blue", "foliage", "ripe_plantain", "sheet_metal"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

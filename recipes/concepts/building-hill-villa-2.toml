@@ -1,0 +1,16 @@
+series = "building"
+status = "approved"
+version = 1
+
+subject = "A large, showy villa of a rich family on a hill in western Cameroon. Three floors, cream walls, tall white columns, round balconies, blue window glass, and five steep pointed roofs of different heights in red-brown tiles. A little too big and too decorated, and quiet, with closed shutters. One building alone, seen from the front corner and a little above, the whole building in the picture, on a plain light grey background, soft daylight. No people, no vehicle, no readable writing, no brand, no flag."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["wall_cream", "laterite", "sky_day", "charcoal"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

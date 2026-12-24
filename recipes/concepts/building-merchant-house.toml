@@ -1,0 +1,16 @@
+series = "building"
+status = "approved"
+version = 1
+
+subject = "A large old merchant house of Douala, Cameroon, from around 1905. Two floors, thick cream walls with faded paint and some bare brick, a row of five round arches on the ground floor, an open gallery with square pillars above, and a vast roof of dark red tiles with four slopes and wide edges. One building alone, seen from the front corner and a little above, the whole building in the picture, on a plain light grey background, soft daylight. No people, no vehicle, no readable writing, no brand, no flag."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["wall_cream", "laterite", "laterite_wet", "charcoal"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

@@ -1,0 +1,16 @@
+series = "building"
+status = "approved"
+version = 1
+
+subject = "The great hall of a Bamileke chief in western Cameroon. A large square base with walls of vertical bamboo and woven diamond patterns, a ring of carved wooden posts, a carved door frame with a high sill, and above it a huge, thick, tall cone of thatch, twice as high as the walls. One building alone, seen from the front corner and a little above, the whole building in the picture, on a plain light grey background, soft daylight. No people, no vehicle, no readable writing, no brand, no flag."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["laterite_dust", "laterite_wet", "wall_cream", "charcoal"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
