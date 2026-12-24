@@ -1,0 +1,12 @@
+prompt = "Motorcycle crashing hard into a wooden stall, one heavy impact with debris"
+loop = false
+
+[provider]
+name = "fal"
+api = "text-to-audio"
+model = "fal-ai/stable-audio-3/small/sfx/text-to-audio"
+settings = { seed = 1, duration = 4 }
+
+[licence]
+output = "CC-BY-4.0"
+terms = "https://stability.ai/community-license-agreement"

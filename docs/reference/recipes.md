@@ -36,6 +36,27 @@ A character has `height_m` in place of `length_m`: see [A character](#a-characte
 `texture_px`. The game reads `texture_px`. Without it, a model whose name starts with `bike` or
 `sign` goes up to 1024 pixels, and any other up to 512. `just recipes` checks its value.
 
+## A sound
+
+One TOML file in `recipes/sounds/` describes one sound. The file `sounds/<recipe name>.ogg` holds it,
+in Ogg Vorbis. A person chose each one by listening.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `prompt` | text | What the service was asked to make |
+| `loop` | true or false | `true` for a sound that repeats: its end joins its start |
+| `rpm` | number | Only for the engine: the speed that you hear when the file plays at its own pitch |
+| `provider` | table | `name`, `api`, `model` and `settings` that made the sound |
+| `licence` | table | `output` licence, and the `terms` of the service that allow it |
+
+`just recipes` checks this format. It also fails when a sound has no recipe, or a recipe no sound.
+
+The engine is `engine-low` and `engine-mid` together. To play it at a speed, change the pitch of each
+loop by that speed divided by its `rpm`. Then blend the two: only `engine-low` below 2074 rpm, only
+`engine-mid` above 8018 rpm, and a mix between them.
+
+The radio pieces play once and are stereo. All other sounds have one channel.
+
 ## The files of a clean mesh
 
 | File | Holds |

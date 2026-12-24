@@ -1,0 +1,13 @@
+prompt = "Small 125cc single-cylinder motorcycle engine running at one constant low speed, 3000 rpm, unchanging pitch and loudness, close and dry"
+loop = true
+rpm = 2074
+
+[provider]
+name = "fal"
+api = "text-to-audio"
+model = "mirelo-ai/sfx2.1/text-to-audio/mono"
+settings = { seed = 13, duration = 10, negative_prompt = "revving, gear change, acceleration, music, voices, wind" }
+
+[licence]
+output = "CC-BY-4.0"
+terms = "https://mirelo.ai/terms"
