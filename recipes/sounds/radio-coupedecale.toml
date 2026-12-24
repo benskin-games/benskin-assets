@@ -1,0 +1,12 @@
+prompt = "Instrumental coupé-décalé from Abidjan, fast electronic drums, rolling snare breaks, Congolese-style lead guitar loops, synth stabs, club energy, 135 BPM"
+loop = false
+
+[provider]
+name = "fal"
+api = "text-to-audio"
+model = "fal-ai/stable-audio-3/medium/text-to-audio"
+settings = { seed = 1, duration = 60 }
+
+[licence]
+output = "CC-BY-4.0"
+terms = "https://stability.ai/community-license-agreement"

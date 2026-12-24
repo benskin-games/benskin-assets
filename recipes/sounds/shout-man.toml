@@ -1,12 +1,12 @@
-prompt = "Man shouting angrily once, wordless yell, outdoors"
+prompt = "A man shouts angrily once, wordless yell, outdoors"
 loop = false
 
 [provider]
 name = "fal"
 api = "text-to-audio"
-model = "fal-ai/stable-audio-3/small/sfx/text-to-audio"
-settings = { seed = 4, duration = 3 }
+model = "mirelo-ai/sfx2.1/text-to-audio/mono"
+settings = { seed = 12, duration = 3, negative_prompt = "crowd, music, traffic" }
 
 [licence]
 output = "CC-BY-4.0"
-terms = "https://stability.ai/community-license-agreement"
+terms = "https://mirelo.ai/terms"

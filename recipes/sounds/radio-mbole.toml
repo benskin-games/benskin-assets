@@ -1,0 +1,12 @@
+prompt = "Instrumental mbolé from Yaoundé in Cameroon, raw street percussion, djembe, plastic buckets and saucepans beaten in interlocking patterns, shakers, hand claps, simple keyboard riff, party energy, 125 BPM"
+loop = false
+
+[provider]
+name = "fal"
+api = "text-to-audio"
+model = "fal-ai/stable-audio-3/medium/text-to-audio"
+settings = { seed = 2, duration = 60 }
+
+[licence]
+output = "CC-BY-4.0"
+terms = "https://stability.ai/community-license-agreement"

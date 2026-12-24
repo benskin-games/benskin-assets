@@ -1,0 +1,12 @@
+prompt = "Instrumental assiko from Cameroon, fast fingerpicked acoustic guitar, glass bottle percussion, hand claps, light bass drum, village dance, 120 BPM"
+loop = false
+
+[provider]
+name = "fal"
+api = "text-to-audio"
+model = "fal-ai/stable-audio-3/medium/text-to-audio"
+settings = { seed = 4, duration = 60 }
+
+[licence]
+output = "CC-BY-4.0"
+terms = "https://stability.ai/community-license-agreement"
