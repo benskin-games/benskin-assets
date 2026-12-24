@@ -3,6 +3,7 @@
 skeleton = "four-legs"
 height_m = 1.65  # with the horns
 triangles = 4000
+light = 1500  # a herd is four of them
 texture = 512
 coats = ["black", "brown"]
 

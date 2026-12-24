@@ -229,6 +229,24 @@ class CleanZebu(unittest.TestCase):
             if name != "run":  # a run has moments in the air
                 self.assertLess(max(grounds), 0.03, name)
 
+    def test_the_light_copy_has_half_the_triangles_and_the_same_shape_bones_and_clips(self):
+        shapes, bones, clips = [], [], []
+        for name in ("zebu", "zebu-light"):
+            skeleton, body, actions = script.load_character(self.clean / f"{name}.glb", "four-legs")
+            triangles = sum(len(face.vertices) - 2 for face in body.data.polygons)
+            for vert in body.data.vertices:
+                self.assertLessEqual(sum(group.weight > 0 for group in vert.groups), script.MOST_BONES)
+            places = np.array([body.matrix_world @ vert.co for vert in body.data.vertices])
+            shapes.append((triangles, places.min(axis=0), places.max(axis=0)))
+            bones.append(sorted(bone.name for bone in skeleton.data.bones))
+            clips.append({clip: round(action.frame_range[1]) for clip, action in actions.items()})
+        (full, low, high), (light, light_low, light_high) = shapes
+        self.assertLessEqual(light, 1500)
+        self.assertGreater(full, 1.9 * light)
+        np.testing.assert_allclose((light_low, light_high), (low, high), atol=0.02)
+        self.assertEqual(*bones)
+        self.assertEqual(*clips)
+
     def test_each_coat_has_its_own_colours(self):
         light = []
         for name in ("zebu", "zebu-black", "zebu-brown"):
