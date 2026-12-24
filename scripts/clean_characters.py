@@ -228,9 +228,52 @@ def write_clips(skeleton, clips):
         bone.matrix_basis.identity()
 
 
+def lighten(body, most):
+    """Leaves at most this many triangles, and keeps the texture layout and the bones of what is left."""
+    mesh = bmesh.new()
+    mesh.from_mesh(body.data)
+    # The file has a point for each side of a seam. Apart, they would open when their triangles go.
+    bmesh.ops.remove_doubles(mesh, verts=mesh.verts, dist=1e-5)
+    bmesh.ops.triangulate(mesh, faces=mesh.faces)
+    before = len(mesh.faces)
+    mesh.to_mesh(body.data)
+    mesh.free()
+    bpy.context.view_layer.objects.active = body
+    fewer = body.modifiers.new("Fewer", "DECIMATE")
+    fewer.ratio = most / before
+    fewer.use_collapse_triangulate = True
+    # Before the bones move the mesh.
+    bpy.ops.object.modifier_move_to_index(modifier=fewer.name, index=0)
+    bpy.ops.object.modifier_apply(modifier=fewer.name)
+    # A point that replaces two others follows the bones of both.
+    bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=MOST_BONES)
+    bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
+    # Welding can leave two triangles on the same points.
+    body.data.validate()
+    left = len(body.data.polygons)
+    if left > most:
+        raise Rejected(f"the light copy still has {left} triangles, over {most}")
+    return left
+
+
+def light_copy(target):
+    """The same character with fewer triangles, for the slowest phones."""
+    return target.with_name(f"{target.stem}-light.glb")
+
+
 def small_coat(target, coat):
     """The texture of a coat at the size of the one in the clean mesh, for a game that does not stream."""
     return target.with_name(f"{target.stem}-{coat}-small.png")
+
+
+def export(target):
+    bpy.ops.export_scene.gltf(
+        filepath=str(target),
+        export_format="GLB",
+        export_extras=True,
+        export_animation_mode="NLA_TRACKS",
+        export_optimize_animation_size=True,
+    )
 
 
 def clean(source, target, recipe):
@@ -259,17 +302,14 @@ def clean(source, target, recipe):
     # The game reads it to choose the size that it streams.
     body["texture_span_m"] = span
     target.parent.mkdir(parents=True, exist_ok=True)
-    bpy.ops.export_scene.gltf(
-        filepath=str(target),
-        export_format="GLB",
-        export_extras=True,
-        export_animation_mode="NLA_TRACKS",
-        export_optimize_animation_size=True,
-    )
+    export(target)
     for path, original in zip([target.with_suffix(".png"), *(target.with_name(coat.name) for coat in coats.values())], originals):
         save_original(path, original)
     for name, small in zip(coats, small_coats):
         save_original(small_coat(target, name), small)
+    if "light" in recipe:
+        triangles = f"{triangles} and {lighten(body, recipe['light'])}"
+        export(light_copy(target))
     return f"{triangles} triangles, {len(clips)} clips, {len(coats)} more coat(s), {target.stat().st_size} bytes, texture over {span} m"
 
 
@@ -286,7 +326,7 @@ def main():
         source, target = (options.root / folder / f"{path.stem}.glb" for folder in ("models", "models/clean"))
         coats = [target.with_name(f"{path.stem}-{coat}.png") for coat in recipe.get("coats", [])]
         coats += [small_coat(target, coat) for coat in recipe.get("coats", [])]
-        for old in (target, target.with_suffix(".png"), *coats):
+        for old in (target, light_copy(target), target.with_suffix(".png"), *coats):
             old.unlink(missing_ok=True)
         try:
             print(f"{source.name}: {clean(source, target, recipe)}")
