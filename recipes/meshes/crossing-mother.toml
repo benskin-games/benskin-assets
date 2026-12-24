@@ -2,6 +2,7 @@
 # The baby is part of the mesh, and follows her back.
 height_m = 1.65
 triangles = 4000
+light = 1800
 texture = 512
 
 # The clips of the driver.

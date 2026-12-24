@@ -64,7 +64,7 @@ The radio pieces play once and are stereo. All other sounds have one channel.
 | `models/clean/<model>.glb` | The mesh, with its small texture |
 | `models/clean/<model>.png` | The same texture at 2048 pixels, from which the game bakes the sizes that it streams. It is sRGB, with 8 bits a channel and no transparency |
 
-Both textures have the same layout, so the game can replace one by the other. In the layout, the
+A character has its small texture apart: see [A character](#a-character). Both textures have the same layout, so the game can replace one by the other. In the layout, the
 pieces of one colour lie together. At 2048 pixels, 50 free pixels surround them, so no other
 colour leaks in at 64 pixels. Pieces of the same colour lie closer, to keep the texture sharp.
 
@@ -106,6 +106,10 @@ skeleton, its shape and the colours of its texture.
 | `poses` | The first and the last pose to keep, counted from 0, with 30 in a second. The whole clip when it is absent |
 | `loop` | `false` for a movement that plays once. A loop when it is absent |
 | `keep_place` | `true` keeps the body where the source file has it, so that two clips join. The clean file centres it when absent |
+
+Players pay for each megabyte, so the files are small. The small texture is `models/clean/<model>-small.png`,
+with 256 colours. The clean GLB and its light copy read it from the same folder: copy it with them.
+The numbers in a GLB keep only the digits that a player can see.
 
 Without `keep_place`, the clean file never moves the character forward, because the game does. When `poses` cuts a loop out
 of a longer clip, its last 6 poses melt into the 6 before its start.

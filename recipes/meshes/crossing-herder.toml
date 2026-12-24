@@ -1,6 +1,7 @@
 # From the concept `crossing-cattle`, without what the hands hold.
 height_m = 1.76
 triangles = 4000
+light = 1800
 texture = 512
 
 # The clips of the driver.

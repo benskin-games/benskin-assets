@@ -8,6 +8,7 @@ import sys
 import tempfile
 import tomllib
 import unittest
+import zlib
 from pathlib import Path
 
 import bpy
@@ -30,7 +31,7 @@ def run(root, name="clean_characters", seed="0"):
 
 
 def corners(body):
-    """Lists the place, the texture point and the weights of each corner, in an order of their own."""
+    """Lists the place, the texture point and the weights of each corner."""
     names = [group.name for group in body.vertex_groups]
     uv = body.data.uv_layers.active.data
     found = []
@@ -38,8 +39,16 @@ def corners(body):
         vert = body.data.vertices[loop.vertex_index]
         weights = {names[group.group]: group.weight for group in vert.groups}
         found.append([*vert.co, *uv[loop.index].uv, *(weights.get(name, 0) for name in sorted(script.BONES))])
-    found = np.array(found)
-    return found[np.lexsort(np.round(found[:, :5], 4).T)]
+    return np.array(found)
+
+
+def farthest(corners, others):
+    """How far any corner is from the nearest of the others, in its place, its texture point or a weight."""
+    most = 0
+    for some in np.array_split(corners, 40):
+        nearest = ((some[:, None, :5] - others[None, :, :5]) ** 2).sum(axis=-1).argmin(axis=1)
+        most = max(most, np.abs(some - others[nearest]).max())
+    return most
 
 
 class CleanDriver(unittest.TestCase):
@@ -76,7 +85,9 @@ class CleanDriver(unittest.TestCase):
     def test_the_shape_the_texture_layout_and_the_weights_stay(self):
         after = corners(self.body)
         self.assertEqual(after.shape, self.corners_before.shape)
-        self.assertLess(np.abs(after - self.corners_before).max(), 0.005)
+        # The clean file rounds each number, so its corners can come in another order.
+        self.assertLess(farthest(after, self.corners_before), 0.005)
+        self.assertLess(farthest(self.corners_before, after), 0.005)
 
     def test_each_loop_ends_where_it_starts(self):
         for name in ("walk", "run", "run_tired", "repair"):
@@ -143,6 +154,19 @@ class CleanDriver(unittest.TestCase):
             shown.append(lab[row, column])
         self.assertLess(np.median(np.linalg.norm(shown[0] - shown[1], axis=-1)), 2)
 
+    def test_the_texture_is_a_small_file_beside_the_mesh(self):
+        """Players pay for each megabyte: the GLB holds no texture, and its light copy shares it."""
+        texture = script.small_texture(self.target)
+        self.assertNotIn(b"PNG", self.target.read_bytes())
+        self.assertIn(texture.name.encode(), self.target.read_bytes())
+        self.assertLess(texture.stat().st_size, 110_000)
+        self.assertLess(len(zlib.compress(self.target.read_bytes(), 9)), 200_000)
+
+    def test_the_weights_of_each_point_add_up_to_one(self):
+        """Otherwise the point moves towards the feet."""
+        for vert in self.body.data.vertices:
+            self.assertAlmostEqual(sum(group.weight for group in vert.groups), 1, places=5)
+
     def test_the_other_script_leaves_the_character_alone(self):
         before = self.target.read_bytes()
         result = run(self.root, "clean_meshes")
@@ -151,12 +175,13 @@ class CleanDriver(unittest.TestCase):
         self.assertEqual(self.target.read_bytes(), before)
 
     def test_the_same_input_gives_the_same_bytes(self):
-        first = [self.target.read_bytes(), self.target.with_suffix(".png").read_bytes()]
+        files = [self.target, self.target.with_suffix(".png"), script.small_texture(self.target)]
+        first = [path.read_bytes() for path in files]
         run(self.root, seed="7")
-        self.assertEqual([self.target.read_bytes(), self.target.with_suffix(".png").read_bytes()], first)
+        self.assertEqual([path.read_bytes() for path in files], first)
 
     def assert_refused(self, old, new, reason):
-        files = [self.target, self.target.with_suffix(".png")]
+        files = [self.target, self.target.with_suffix(".png"), script.small_texture(self.target)]
         text, before = self.recipe.read_text(), [path.read_bytes() for path in files]
         self.assertEqual(text.count(old), 1)
         try:

@@ -1,5 +1,6 @@
 height_m = 1.75
 triangles = 4000
+light = 1900
 texture = 512
 
 # Poses count from 0, with 30 in a second. The clips are those of the driver.
