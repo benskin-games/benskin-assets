@@ -267,6 +267,7 @@ towards `-y`. A vehicle looks towards `-x`, as the bike does.
 | Roadside | `prop-street-lamp`, `prop-street-lamp-broken`, `prop-power-pole`, `prop-billboard`, `prop-tyre-pile`, `prop-jerrycan`, `prop-barrier`, `prop-drum`, `prop-traffic-cone`, `prop-road-divider`, `prop-road-sign`, `prop-gutter-planks`, `prop-branch`, `prop-mattress` |
 | Plants | `prop-tree-large`, `prop-tree-small`, `prop-bush`, `prop-palm`, `prop-banana-plant`, `prop-flower-hedge` |
 | Buildings | `building-*`: `tin-house`, `shop`, `bar`, `two-storey`, `flats`, `unfinished`, `villa`, `kitchen`, `kiosk`, `wall`, `barbed-wall`, `gate`, `repair-shop`, `veranda`, `bank`, `glass-office`, `police-hut`, `guard-booth`, `scrapyard` |
+| Houses | See [The houses](#the-houses) |
 | In a hand | `prop-student-papers`, `prop-driver-papers`, `prop-torch` |
 | Back yard | `prop-washing-line`, `prop-cooking-pot`, `prop-cooking-fire` |
 | Bike | `prop-tool-box`, `prop-spanner`, `prop-padlock` |
@@ -278,6 +279,32 @@ The front wheels steer around their own `y`. A rear wheel of the truck is two ty
 
 Except for the vehicles, each shade fills one plain square of the texture. So 64 pixels look the same
 as 2048, and `texture_px = 64` saves memory.
+
+### The houses
+
+Fifteen kinds of houses from CEMAC countries. Each kind has two versions: the second has the same name with `-2`.
+Each version has its own concept image. The longest side on the ground is for the first version.
+
+| Kind | Model | Longest side |
+|---|---|---|
+| Plank house | `building-plank-house` | 8.1 m |
+| House on posts | `building-stilt-house` | 7 m |
+| Row of rooms to rent | `building-room-row` | 16.9 m |
+| Earth brick house | `building-earth-brick-house` | 7.3 m |
+| Brick house with a veranda | `building-brick-hipped-house` | 9.7 m |
+| Wooden house with a balcony | `building-balcony-house` | 8.3 m |
+| Old trading house | `building-merchant-house` | 16 m |
+| House with three pointed roofs | `building-three-point-house` | 13.5 m |
+| Hall of a chief | `building-chief-hall` | 13 m |
+| Villa on a hill | `building-hill-villa` | 16 m |
+| Flat earth house | `building-flat-earth-house` | 8.3 m |
+| Compound of round houses | `building-round-compound` | 15.5 m |
+| Shell house | `building-shell-house` | 11.6 m |
+| Unfinished house where people live | `building-half-finished-home` | 10 m |
+| Corner house with a covered walk | `building-corner-arcade` | 14.1 m |
+
+The back of a house is plain, so place it away from the road. `building-half-finished-home` has people in it,
+and `building-unfinished` has nobody.
 
 ### Places and sizes
 
@@ -379,6 +406,7 @@ of the bike, on the ground.
 
 | Clip of `driver` | What he does |
 |---|---|
+| `wait` | He stands with loose arms and breathes. A loop of 3 seconds |
 | `anger` | He kicks the air, then throws his arms open twice. 4.3 seconds, once |
 | `repair_kneel` | He goes down on one knee. 1.7 seconds, once. Backwards, he stands up again |
 | `repair` | On his knee, he works on a wheel with both hands. A loop of 2 seconds |

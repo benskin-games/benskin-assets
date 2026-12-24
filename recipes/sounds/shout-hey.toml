@@ -1,12 +1,12 @@
-prompt = "A man calls out hey once from across the street"
+prompt = "Man calling out hey from across the street to get attention, one call"
 loop = false
 
 [provider]
 name = "fal"
 api = "text-to-audio"
-model = "mirelo-ai/sfx2.1/text-to-audio/mono"
-settings = { seed = 11, duration = 3, negative_prompt = "crowd, music, traffic" }
+model = "fal-ai/stable-audio-3/small/sfx/text-to-audio"
+settings = { seed = 1, duration = 3 }
 
 [licence]
 output = "CC-BY-4.0"
-terms = "https://mirelo.ai/terms"
+terms = "https://stability.ai/community-license-agreement"
