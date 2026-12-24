@@ -144,6 +144,31 @@ at = [[-0.62, -0.36, 0.55, -0.35, 0.36, 1.10], [-0.36, -0.36, 0.98, -0.24, 0.36,
 turns_at = [-0.4, 0, 0.82]
 axis = [0.438, 0, 0.899]
 
+[coats.blue]
+tank = "cloth_blue"
+side_cover_left = "wall_cream"
+side_cover_right = "wall_cream"
+
+[coats.red]
+tank = "bike_red"
+side_cover_left = "charcoal"
+side_cover_right = "charcoal"
+
+[coats.green]
+tank = "foliage"
+side_cover_left = "ripe_plantain"
+side_cover_right = "ripe_plantain"
+
+[coats.cream]
+tank = "wall_cream"
+side_cover_left = "cloth_blue"
+side_cover_right = "cloth_blue"
+
+[coats.charcoal]
+tank = "charcoal"
+side_cover_left = "bike_red"
+side_cover_right = "bike_red"
+
 [provider]
 name = "fal"
 api = "image-to-3d"

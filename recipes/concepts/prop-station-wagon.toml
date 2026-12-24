@@ -1,0 +1,16 @@
+series = "prop"
+status = "approved"
+version = 1
+
+subject = "An old French-style station wagon of the 1980s used as a bush taxi in Central Africa, about 4.9 metres long: long low bonnet, long flat raised roof, three side windows, four doors, two rectangular headlamps with orange indicators, a strong black steel roof rack over the whole roof. Sand beige body with one green front door from another car, rust along the wheel arches, sagging rear. The roof rack is empty. All windows are one flat dark tone. No brand, no number plate, no writing, no driver, no luggage. Single object, whole object visible, three-quarter front view from slightly above, plain light background, no ground, no people. Main colours: cream #EADFC8, green #3F7D3A, laterite #A8532B, charcoal #1E1B1A."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["wall_cream", "foliage", "laterite", "charcoal"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

@@ -1,0 +1,16 @@
+series = "prop"
+status = "approved"
+version = 1
+
+subject = "A motorised cargo tricycle used in the markets of Cameroon and Chad, about 3.3 metres long: the front half is a simple motorbike with one front wheel, a round headlamp, a wide handlebar, a red fuel tank and a black driver's seat; the rear half is an open rectangular steel cargo box with low ribbed sides on two rear wheels. Red box and tank, dark steel frame, some orange road dust. The cargo box is empty. No brand, no number plate, no writing, no rider, no load. Single object, whole object visible, three-quarter front view from slightly above, plain light background, no ground, no people. Main colours: red #C8362B, charcoal #1E1B1A, sheet metal #9FA8AB, laterite dust #C98B5E."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, thick simple parts, no text, no logo."
+colours = ["bike_red", "charcoal", "sheet_metal", "laterite_dust"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

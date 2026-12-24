@@ -1,0 +1,11 @@
+length_m = 1.256
+triangles = 500
+texture = 64
+keep_colours = true  # the light and dark of each face
+texture_px = 64
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+settings = { shades = 64 }

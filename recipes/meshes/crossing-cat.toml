@@ -1,0 +1,17 @@
+# Meshy made the shape, the skeleton and the movements. A Blender script gave the four legs the same pose.
+skeleton = "four-legs"
+height_m = 0.34
+triangles = 1400
+light = 500
+texture = 512
+
+[clips]
+walk = {}
+run = {}
+idle = {}
+
+[provider]
+name = "meshy"
+api = "image-to-3d, rigging and animations"
+model = "meshy-t2.5"
+settings = { target_polycount = 1300, texture_model = "meshy-n1", skeleton = "quadruped" }
