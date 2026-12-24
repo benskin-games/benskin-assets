@@ -13,6 +13,7 @@ import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 # The side of the texture in the GLB in pixels, when the recipe asks for no other. More than the
 # limit is too heavy for a phone.
@@ -33,6 +34,10 @@ GRAIN_DARKER, GRAIN_LIGHTER = -20, 8
 LID_DEPTH = 0.004
 # A part of a light copy with this many triangles or fewer keeps all of them.
 SIMPLE = 24
+# The share of its triangles that a larger part needs in a light copy to keep its shape.
+KEPT = 0.3
+# Two texels closer than this in Lab are one colour.
+SAME_COLOUR = 1.0
 # A round part turns less than this from one face to the next, in radians: 80 degrees.
 ROUND_TURN = 1.4
 WHITE = np.array([0.95047, 1.0, 1.08883])
@@ -571,13 +576,55 @@ def light_copy(target):
     return target.with_name(f"{target.stem}-light.glb")
 
 
-def save_light(data, target, most):
+def plain_faces(mesh, uv, lab):
+    """Where each face lies and the point of the texture it shows, or None if a face shows more than one colour."""
+    height, width = lab.shape[:2]
+    spots = []
+    for face in mesh.faces:
+        corners = [loop[uv].uv for loop in face.loops]
+        middle = sum(corners, Vector((0, 0))) / len(corners)
+        seen = [lab[min(int(v * height), height - 1), min(int(u * width), width - 1)] for u, v in (*(corner.lerp(middle, 0.1) for corner in corners), middle)]
+        if np.ptp(seen, axis=0).max() > SAME_COLOUR:
+            return None
+        spots.append(middle)
+    return BVHTree.FromBMesh(mesh), spots
+
+
+def show_one_colour(data, plain):
+    """Gives each face the colour that the whole mesh shows at most of its points. A face that joins two squares would show all between them."""
+    tree, spots = plain
+    uv = data.uv_layers[0].data
+    for face in data.polygons:
+        near = [face.center, *(face.center.lerp(data.vertices[index].co, 0.7) for index in face.vertices)]
+        spot = Counter(tuple(spots[tree.find_nearest(point)[2]]) for point in near).most_common(1)[0][0]
+        for loop in face.loop_indices:
+            uv[loop].uv = spot
+
+
+def drop_smallest(mesh, most):
+    """Removes the smallest simple parts, such as leaves and letters, until the light copy can fit. Nobody sees them from far."""
+    parts = find_parts(mesh)
+    simple = sorted((part for part in parts if len(part) <= SIMPLE), key=lambda part: sum(face.calc_area() for face in part))
+    room = most - KEPT * sum(len(part) for part in parts if len(part) > SIMPLE)
+    over = sum(map(len, simple)) - room
+    gone = []
+    for part in simple:
+        if over <= 0:
+            break
+        over -= len(part)
+        gone += part
+    bmesh.ops.delete(mesh, geom=gone, context="FACES")
+
+
+def save_light(data, target, most, plain=None):
     """Writes one object of at most this many triangles. It has no texture: that of the whole mesh fits it."""
     mesh = bmesh.new()
     mesh.from_mesh(data)
     # The file has a point for each side of a seam. Apart, they would open when their triangles go.
     bmesh.ops.remove_doubles(mesh, verts=mesh.verts, dist=1e-5)
     bmesh.ops.triangulate(mesh, faces=mesh.faces)
+    if plain:
+        drop_smallest(mesh, most)
     before = len(mesh.faces)
     mesh.verts.index_update()
     rich = {vert.index for part in find_parts(mesh) if len(part) > SIMPLE for face in part for vert in face.verts}
@@ -598,6 +645,8 @@ def save_light(data, target, most):
     bpy.ops.object.modifier_apply(modifier=fewer.name)
     # Welding can leave two triangles on the same points.
     data.validate()
+    if plain:
+        show_one_colour(data, plain)
     left = len(data.polygons)
     if left > most:
         raise Rejected(f"the light copy still has {left} triangles, over {most}")
@@ -639,6 +688,7 @@ def clean(source, target, recipe, expected, palette):
     span = texture_span(mesh, uv)
     mesh.to_mesh(thing.data)
     light = thing.data.copy() if "light" in recipe else None
+    plain = plain_faces(mesh, uv, lab) if light and recipe.get("keep_colours", False) else None
     set_texture(thing, embedded)
     whole = split(thing, changes) if changes else thing
     # The game reads it to choose the size that it streams.
@@ -647,7 +697,7 @@ def clean(source, target, recipe, expected, palette):
     bpy.ops.export_scene.gltf(filepath=str(target), export_format="GLB", export_animations=False, export_extras=True)
     save_original(target.with_suffix(".png"), original)
     if light:
-        triangles = f"{triangles} and {save_light(light, target, recipe['light'])}"
+        triangles = f"{triangles} and {save_light(light, target, recipe['light'], plain)}"
     sides = " x ".join(f"{side:.2f}" for side in size)
     return f"{triangles} triangles, {count} parts, {sides} m, {target.stat().st_size} bytes, texture over {span} m"
 
