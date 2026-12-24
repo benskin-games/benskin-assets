@@ -1,0 +1,16 @@
+series = "passenger"
+status = "approved"
+version = 1
+
+subject = "A retired civil servant from Yaounde in Cameroon who goes to claim his pension, a very old thin man about 74 years old, slightly stooped shoulders, bald head with a ring of white hair, dignified and annoyed. Realistic adult proportions, seven and a half heads tall, small head, angular face with hard planes and deep wrinkles, thick black-framed glasses, skin dark brown. Not cute, not a toy, not a caricature. He wears an old-fashioned short-sleeved beige safari suit: a jacket with four patch pockets and a belt of the same cloth, straight beige trousers a little short, grey socks and old brown leather shoes. No hat, no bag, no pen. Empty hands. T-pose: both arms stretched out level to the sides, palms down, fingers together, legs slightly apart, looking straight ahead. Exact front view, symmetrical. Whole body visible, plain light grey background, no ground, no other people, no writing. Main colours: beige #C98B5E and #EADFC8, grey #4A4A4F, brown #6B3219."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["laterite_dust", "wall_cream", "asphalt", "laterite_wet"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

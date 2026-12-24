@@ -1,0 +1,16 @@
+series = "passenger"
+status = "approved"
+version = 1
+
+subject = "The pastor of a small neighbourhood church in Douala in Cameroon, a tall thin man about 50 years old, solemn, slightly hollow cheeks, short grey beard, receding short hair. Realistic adult proportions, eight heads tall, small head, angular face with hard planes, skin very dark brown. Not cute, not a toy, not a caricature. He wears an old charcoal three-button suit one size too large, a white shirt with a clerical collar, and polished but dusty black shoes. No cross, no book, no hat, no glasses. Empty hands. T-pose: both arms stretched out level to the sides, palms down, fingers together, legs slightly apart, looking straight ahead. Exact front view, symmetrical. Whole body visible, plain light grey background, no ground, no other people, no writing. Main colours: charcoal #1E1B1A, grey #4A4A4F, cream #EADFC8."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["charcoal", "asphalt", "wall_cream"]
+
+[provider]
+name = "fal"
+api = "text-to-image"
+model = "google/nano-banana-3"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
