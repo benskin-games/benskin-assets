@@ -27,6 +27,7 @@ One TOML file in `recipes/meshes/` describes one mesh. It has the name of its co
 | `triangles` | number | The limit. A mesh above it fails |
 | `texture` | number | The side of the texture inside the clean mesh: a power of two from 64 to 1024 pixels. 256 when it is absent |
 | `texture_px` | number | Optional. The largest texture that the game streams: a power of two from 64 to 2048 pixels |
+| `light` | number | Optional. The most triangles of a second file, `<model>-light.glb`, for the slowest phones. It is one object without a texture: that of `<model>.glb` fits it |
 | `keep_colours` | true or false | Optional. `true` keeps the colours of the texture that a person approved, such as rust and dirt |
 | `provider` | table | `name`, `api`, `model` and `settings` that made the mesh |
 

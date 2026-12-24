@@ -2,6 +2,7 @@
 # Meshy invented a bad front. A script painted new headlamps and a new grille.
 length_m = 4.7
 triangles = 2000
+light = 500
 texture = 512
 keep_colours = true  # glass, lamps and rust
 

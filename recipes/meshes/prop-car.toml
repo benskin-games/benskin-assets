@@ -1,6 +1,7 @@
 # It looks towards -x, as the bike does. A Blender script closed its small holes.
 length_m = 4.4
 triangles = 2000
+light = 500
 texture = 512
 keep_colours = true  # glass, lamps and rust
 
