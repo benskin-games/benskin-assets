@@ -2,6 +2,7 @@ height_m = 1.64
 triangles = 4000
 light = 1900
 texture = 512
+coats = ["sun", "indigo", "fern", "ember"]  # other clothes and skin tones on the same mesh
 
 # Poses count from 0, with 30 in a second. `run_tired` and `catch_breath` are the clips of the driver.
 [clips]
