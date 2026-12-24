@@ -203,7 +203,7 @@ class CleanDriver(unittest.TestCase):
                 path.write_bytes(content)
 
     def test_refuses_too_many_triangles(self):
-        self.assert_refused("\ntriangles = 3400", "\ntriangles = 2900", "over the limit of 2900")
+        self.assert_refused("\ntriangles = 3500", "\ntriangles = 2900", "over the limit of 2900")
 
     def test_refuses_another_height(self):
         self.assert_refused("height_m = 1.75", "height_m = 1.60", "the recipe says 1.60 m")
