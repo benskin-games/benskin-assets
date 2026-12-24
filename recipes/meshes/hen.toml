@@ -3,6 +3,7 @@
 skeleton = "bird"
 height_m = 0.42
 triangles = 1000
+light = 300
 texture = 256
 
 [clips]
