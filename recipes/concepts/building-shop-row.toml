@@ -4,7 +4,7 @@ version = 0
 
 subject = "Two small shops under one roof: a hairdresser with a red chair, open, and its neighbour behind a roller shutter. This is a picture of the model."
 style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
-colours = ["wall_cream", "sky_day", "laterite", "asphalt", "cloth_blue", "laterite_wet", "bike_red", "ripe_plantain", "sheet_metal", "charcoal", "foliage", "street_lamp"]
+colours = ["wall_cream", "sky_day", "laterite", "asphalt", "cloth_blue", "laterite_wet", "laterite_dust", "ripe_plantain", "bike_red", "sheet_metal", "charcoal", "foliage", "street_lamp"]
 
 [provider]
 name = "blender"

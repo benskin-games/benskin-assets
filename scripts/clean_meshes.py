@@ -33,6 +33,8 @@ GRAIN_DARKER, GRAIN_LIGHTER = -20, 8
 LID_DEPTH = 0.004
 # A part of a light copy with this many triangles or fewer keeps all of them.
 SIMPLE = 24
+# A round part turns less than this from one face to the next, in radians: 80 degrees.
+ROUND_TURN = 1.4
 WHITE = np.array([0.95047, 1.0, 1.08883])
 TO_XYZ = np.array([[0.4124564, 0.3575761, 0.1804375], [0.2126729, 0.7151522, 0.0721750], [0.0193339, 0.1191920, 0.9503041]])
 
@@ -115,6 +117,16 @@ def find_parts(mesh):
                 part.append(near)
         parts.append(part)
     return parts
+
+
+def round_off(mesh):
+    """Lets the light flow over the parts without a sharp edge, such as a fruit. The others stay flat."""
+    mesh.normal_update()
+    for part in find_parts(mesh):
+        edges = {edge for face in part for edge in face.edges}
+        if all(edge.calc_face_angle(np.pi) < ROUND_TURN for edge in edges):
+            for thing in (*part, *edges):
+                thing.smooth = True
 
 
 def find_sides(part):
@@ -621,6 +633,8 @@ def clean(source, target, recipe, expected, palette):
     else:
         count, (original, embedded) = use_palette(mesh, lab, changes, swatches, expected, width)
 
+    if recipe.get("round", False):
+        round_off(mesh)
     uv = mesh.loops.layers.uv[0]
     span = texture_span(mesh, uv)
     mesh.to_mesh(thing.data)

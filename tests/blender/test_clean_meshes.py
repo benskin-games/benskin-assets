@@ -564,6 +564,23 @@ class CleanVehicles(unittest.TestCase):
             self.assertEqual((place.x < 0, place.y < 0), (end == "front", side == "left"), name)
 
 
+class RoundOff(unittest.TestCase):
+    """The light flows over a fruit, and a box keeps its edges."""
+
+    def test_only_the_part_without_a_sharp_edge_is_smooth(self):
+        mesh = bmesh.new()
+        box = bmesh.ops.create_cube(mesh, size=1)["verts"]
+        bmesh.ops.create_uvsphere(mesh, u_segments=8, v_segments=5, radius=0.1)
+        bmesh.ops.triangulate(mesh, faces=mesh.faces)
+        for thing in (*mesh.faces, *mesh.edges):
+            thing.smooth = False
+        script.round_off(mesh)
+        of_box = {face for vert in box for face in vert.link_faces}
+        self.assertEqual([face.smooth for face in mesh.faces], [face not in of_box for face in mesh.faces])
+        self.assertFalse(any(edge.smooth for vert in box for edge in vert.link_edges))
+        mesh.free()
+
+
 class Colours(unittest.TestCase):
     def test_lab_matches_the_published_value_of_srgb_red(self):
         np.testing.assert_allclose(script.to_lab(np.array([1.0, 0, 0])), [53.24, 80.09, 67.20], atol=0.05)

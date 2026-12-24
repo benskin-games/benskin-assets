@@ -1,8 +1,9 @@
-length_m = 5.499
-triangles = 1600
+length_m = 5.582
+triangles = 1900
 texture = 64
 texture_px = 64
 keep_colours = true  # one plain square for each shade
+round = true  # the fruit, the pots and the bulbs
 
 [provider]
 name = "blender"
