@@ -16,7 +16,7 @@ import numpy as np
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
-from clean_meshes import Rejected, check_shape, load
+from mesh_tools.shape import Rejected, check_shape, load
 
 # How many triangles all the pieces may have together, for each one that the recipe allows.
 MORE_TRIANGLES = 1.5
