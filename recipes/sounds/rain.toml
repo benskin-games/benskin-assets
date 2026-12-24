@@ -5,7 +5,7 @@ loop = true
 name = "fal"
 api = "text-to-audio"
 model = "fal-ai/stable-audio-3/small/sfx/text-to-audio"
-settings = { seed = 2, duration = 24 }
+settings = { seed = 4, duration = 24 }
 
 [licence]
 output = "CC-BY-4.0"
