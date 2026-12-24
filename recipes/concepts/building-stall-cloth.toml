@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "A market stand under a blue and white cloth, with folded pagnes on the table and four that hang. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["laterite_wet", "wall_cream", "cloth_blue", "bike_red", "foliage", "sky_day", "ripe_plantain", "laterite", "sheet_metal", "charcoal", "street_lamp"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

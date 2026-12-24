@@ -29,6 +29,7 @@ One TOML file in `recipes/meshes/` describes one mesh. It has the name of its co
 | `texture_px` | number | Optional. The largest texture that the game streams: a power of two from 64 to 2048 pixels |
 | `light` | number | Optional. The most triangles of a second file, `<model>-light.glb`, for the slowest phones. It is one object without a texture: that of `<model>.glb` fits it |
 | `keep_colours` | true or false | Optional. `true` keeps the colours of the texture that a person approved, such as rust and dirt |
+| `round` | true or false | Optional. `true` lets the light flow over each part whose faces all turn less than 80 degrees, such as a fruit. The other parts keep flat faces |
 | `provider` | table | `name`, `api`, `model` and `settings` that made the mesh |
 
 A character has `height_m` in place of `length_m`: see [A character](#a-character).
