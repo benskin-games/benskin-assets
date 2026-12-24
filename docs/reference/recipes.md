@@ -535,6 +535,9 @@ the right in the first pose to 0.5 to the left in the last, 1 second later. His 
 the game picks the time of the clip that fits the angle. `steer_bent` is the same with his back bent 20
 degrees more, for the brakes. The game can mix the two.
 
+His fingers close around the grips. Only he has bones for that: `mixamorig:LeftFingers1` to `3` and
+`mixamorig:LeftThumb`, and the same on the right. In his other clips, they stay straight.
+
 He looks towards `+z`. When he looks the same way as the bike, his origin is 0.17 m behind the origin
 of the bike, on the ground.
 
