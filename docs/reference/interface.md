@@ -11,6 +11,10 @@ The icons are in `icons/`, one SVG file each. The font and the text sizes are in
 | `map-driver` | In the middle of the map. The point shows where the driver goes |
 | `map-destination` | On the map, where the client goes |
 | `map-repair-shop` | On the map, at the repair shop |
+| `map-shop`, `map-bar`, `map-bank` | On the map, at each of them that has room |
+| `map-counter` | On the map, where the driver deposits money |
+| `map-visited` | On the map, beside each place where the driver stopped |
+| `map-picked` | On the map, at the point that the player picked |
 | `get-off`, `get-on` | On the button of a stopped bike |
 | `money` | Beside an amount |
 | `pause`, `close`, `check` | In the menus. `check` marks what the bike already has |
