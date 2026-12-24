@@ -30,6 +30,13 @@ def run(root, name="clean_characters", seed="0"):
     return subprocess.run(command, capture_output=True, text=True, env=os.environ | {"PYTHONHASHSEED": seed})
 
 
+def copy_person(name, root):
+    """Copies the recipe of a person, the mesh and the other coats."""
+    shutil.copy(ROOT / f"recipes/meshes/{name}.toml", root / "recipes/meshes")
+    for path in (ROOT / f"models/{name}.glb", *(ROOT / "models").glob(f"{name}-*.png")):
+        shutil.copy(path, root / "models")
+
+
 def corners(body):
     """Lists the place, the texture point and the weights of each corner."""
     names = [group.name for group in body.vertex_groups]
@@ -328,8 +335,7 @@ class CleanPassengers(unittest.TestCase):
         (root / "models").mkdir()
         names = [path.stem for path in sorted((ROOT / "recipes/meshes").glob("passenger-*.toml"))]
         for name in names:
-            shutil.copy(ROOT / f"recipes/meshes/{name}.toml", root / "recipes/meshes")
-            shutil.copy(ROOT / f"models/{name}.glb", root / "models")
+            copy_person(name, root)
         result = run(root)
         assert result.returncode == 0, result.stdout + result.stderr
         cls.joints, cls.heads = {}, {}
@@ -409,8 +415,7 @@ class CleanPusher(unittest.TestCase):
             root = Path(folder)
             (root / "recipes/meshes").mkdir(parents=True)
             (root / "models").mkdir()
-            shutil.copy(ROOT / "recipes/meshes/handcart-pusher.toml", root / "recipes/meshes")
-            shutil.copy(ROOT / "models/handcart-pusher.glb", root / "models")
+            copy_person("handcart-pusher", root)
             result = run(root)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             skeleton, _, actions = script.load_character(root / "models/clean/handcart-pusher.glb")
@@ -434,8 +439,7 @@ class CleanCarriers(unittest.TestCase):
                 root, model = Path(folder), f"crossing-{name}"
                 (root / "recipes/meshes").mkdir(parents=True)
                 (root / "models").mkdir()
-                shutil.copy(ROOT / f"recipes/meshes/{model}.toml", root / "recipes/meshes")
-                shutil.copy(ROOT / f"models/{model}.glb", root / "models")
+                copy_person(model, root)
                 result = run(root)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 skeleton, _, actions = script.load_character(root / f"models/clean/{model}.glb")

@@ -4,6 +4,7 @@ height_m = 1.65
 triangles = 4000
 light = 1800
 texture = 512
+coats = ["plantain", "red", "sky"]  # other clothes and skin tones on the same mesh
 
 # The clips of the driver.
 [clips]

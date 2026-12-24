@@ -2,6 +2,7 @@ height_m = 1.70
 triangles = 4000
 light = 1800
 texture = 512
+coats = ["red", "blue", "green"]  # other clothes and skin tones on the same mesh
 
 # Poses count from 0, with 30 in a second.
 [clips]
