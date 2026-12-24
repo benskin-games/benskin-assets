@@ -440,13 +440,52 @@ class CleanCarriers(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 skeleton, _, actions = script.load_character(root / f"models/clean/{model}.glb")
                 clips = [clip for clip in actions if clip.endswith("_carry")]
-                self.assertEqual(sorted(clips), ["run_carry", "walk_carry"] if name == "tyre-boy" else ["walk_carry"])
+                self.assertEqual(sorted(clips), ["run_carry"] * (name == "tyre-boy") + ["stand_carry", "walk_carry"])
                 for clip in clips:
                     turns = []
                     for pose in script.read_poses(skeleton, actions[clip], 0, round(actions[clip].frame_range[1])):
                         script.joints(skeleton, pose)
                         turns.append(skeleton.pose.bones[f"mixamorig:{side}Hand"].matrix.to_quaternion())
                     self.assertLess(max(turns[0].rotation_difference(turn).angle for turn in turns), 0.03, clip)
+
+
+class CleanWaiting(unittest.TestCase):
+    """Those who wait: at the side of the road, at a police check, or on a chair."""
+
+    def test_the_feet_of_who_waits_stay_on_the_ground(self):
+        models = {"crossing-schoolgirl": ["stand", "stand_arm_up"], "crossing-mother": ["stand", "stand_carry"]}
+        models |= {"uniform-honest": ["stand"], "uniform-corrupt": ["stand", "sit", "sit_order"], "bandit-cap-revealed": ["stand"]}
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "recipes/meshes").mkdir(parents=True)
+            (root / "models").mkdir()
+            for name in models:
+                shutil.copy(ROOT / f"recipes/meshes/{name}.toml", root / "recipes/meshes")
+                for path in (ROOT / "models").glob(f"{name}*"):
+                    shutil.copy(path, root / "models")
+            result = run(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            for name, clips in models.items():
+                skeleton, body, actions = script.load_character(root / f"models/clean/{name}.glb")
+                bones = [bone.removeprefix("mixamorig:") for bone in skeleton.pose.bones.keys()]
+                for clip in clips:
+                    with self.subTest(name, clip=clip):
+                        self.check(skeleton, body, bones, script.read_poses(skeleton, actions[clip], 0, round(actions[clip].frame_range[1])), clip)
+
+    def check(self, skeleton, body, bones, poses, clip):
+        joints = np.array([script.joints(skeleton, pose) for pose in poses])
+        feet = joints[:, [bones.index(f"{side}Foot") for side in ("Left", "Right")]]
+        self.assertLess(np.abs(feet - feet[0]).max(), 0.005)
+        shown = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        low = min((body.matrix_world @ vert.co).z for vert in shown.to_mesh().vertices)
+        shown.to_mesh_clear()
+        self.assertAlmostEqual(low, 0, delta=0.03)
+        hand, head = (joints[:, bones.index(name), 2] for name in ("RightHand", "Head"))
+        if clip == "stand_arm_up":
+            self.assertGreater((hand - head).min(), 0.1)
+        if clip.startswith("sit"):
+            # The chairs of the game are 0.43 m high, and the middle of the hips is above the seat.
+            self.assertAlmostEqual(joints[0, bones.index("Hips"), 2], 0.56, delta=0.01)
 
 
 class Refusals(unittest.TestCase):

@@ -313,6 +313,19 @@ is a separate model. The baby of `crossing-mother` is part of her mesh.
 In the run, a foot passes through the skirt of `crossing-mother` and `crossing-old-woman`. Let them
 walk.
 
+Each of them waits in the clip `stand`. In `stand_carry`, the hand holds the thing as in `walk_carry`, with
+the same place and turn. `crossing-schoolgirl` leads the line of pupils: in `stand_arm_up` and
+`walk_arm_up`, she raises her right arm.
+
+## The officers and the bandits
+
+| Clip | Who | What they do |
+|---|---|---|
+| `stand` | All | Waits and looks around. A loop of 4 seconds |
+| `stop_order` | The three officers | Holds a hand up for 3 seconds, then lowers it. 4 seconds, once |
+| `sit`, `sit_order` | `uniform-corrupt` | Sits on a chair 0.43 m high. In `sit_order`, he holds a hand up without getting up |
+| `wave`, `ride` | The bandits | The same as [the passengers](#the-passengers-on-the-bike), since they pose as clients |
+
 ## The parts of the bike
 
 The bike looks towards `-x`. Left and right are those of its driver. The axes below are those that
