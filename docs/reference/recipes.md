@@ -537,6 +537,27 @@ file, and its `y` is the `-z` of the file.
 | `headlamp`, `mirror_left`, `mirror_right` | Their fixing point | `headlamp_glass`, with the headlamp |
 | `frame`, `tank`, `seat`, `side_cover_left`, `side_cover_right`, `rack`, `guard_front`, `guard_left`, `guard_right` | Nothing | Nothing |
 
+## The bike of the player
+
+`player-bike` and `player-bike-light` have no recipe and no service made them: `scripts/build_bike.py` builds
+both from the shapes in `scripts/bike/`. Change a shape there, then run `just meshes`. The light copy
+is for the slowest phones and browsers. Both files have the same parts, in the same places.
+
+The bike has the place, the axes and the parts of [`bike`](#the-parts-of-the-bike), so the driver, the loads and
+the variants of `bike` fit it. It has these parts too:
+
+| Part | Turns around | Moves with it |
+|---|---|---|
+| `fork_lower`, `brake_front`: they slide with the front wheel | Nothing | Nothing |
+| `dials`, `cables`, `indicator_front_left`, `indicator_front_right`: they turn with `handlebar` | Nothing | Nothing |
+| `swingarm` | Its `z`, where the frame holds it | `chain`, `brake_rear` |
+| `shock_left`, `shock_right` | Their top. Their `y` is the line of the spring | Nothing |
+| `kick_starter` | Its `z` | Nothing |
+| `engine`, `exhaust`, `battery`, `mudguard_rear`, `plate`, `tail_lamp`, `indicator_rear_left`, `indicator_rear_right` | Nothing | Nothing |
+
+Its texture is one square for each shade. A second one says how each colour shines. The shade of
+hidden corners is in the first, because these parts are always near each other.
+
 ## The driver on the bike
 
 In the clip `steer` of the model `driver`, he sits on the bike. The handlebar goes from 0.5 radians to
