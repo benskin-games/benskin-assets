@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "A small house of bare blocks with a pale blue front, on a wall of rough stones. Steps in the middle, washing on the veranda, and a roof of old and new sheets. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["sheet_metal", "bike_red", "wall_cream", "cloth_blue", "charcoal", "laterite"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
