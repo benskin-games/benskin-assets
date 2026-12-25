@@ -60,6 +60,41 @@ class Finer(unittest.TestCase):
         self.assertGreater(min(away) / max(away), 0.95)
         self.assertGreater(count(self.mesh), 200)
 
+    def test_no_face_folds_back_where_a_round_side_meets_a_flat_end(self):
+        # The top of this arm is round along its length, and its two ends are flat.
+        profile = [(-0.15, 0), (0.15, 0), (0.17, 0.4), (0.08, 0.55), (-0.08, 0.55), (-0.17, 0.4)]
+        ends = [[self.mesh.verts.new((x, y, z)) for x, z in profile] for y in (0, 0.8)]
+        self.mesh.faces.new(ends[0])
+        self.mesh.faces.new(ends[1][::-1])
+        for index in range(6):
+            after = (index + 1) % 6
+            self.mesh.faces.new((ends[0][after], ends[0][index], ends[1][index], ends[1][after]))
+        self.mesh.loops.layers.uv.new()
+        bmesh.ops.triangulate(self.mesh, faces=self.mesh.faces)
+        bmesh.ops.recalc_face_normals(self.mesh, faces=self.mesh.faces)
+        make_finer(self.mesh, 5000)
+        bmesh.ops.triangulate(self.mesh, faces=self.mesh.faces)
+        self.mesh.normal_update()
+        for face in self.mesh.faces:
+            middle = face.calc_center_median()
+            if abs(middle.y) < 1e-4:
+                self.assertLess(face.normal.y, 0)
+
+    def test_a_tray_with_a_thin_rim_does_not_crease(self):
+        rings = [(0.3, 0.2, 0), (0.45, 0.3, 0.2), (0.44, 0.29, 0.2), (0.29, 0.19, 0.01)]
+        rings = [[self.mesh.verts.new((x * a, y * b, z)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for x, y, z in rings]
+        self.mesh.faces.new(rings[0][::-1])
+        self.mesh.faces.new(rings[3])
+        for lower, upper in zip(rings, rings[1:]):
+            for index in range(4):
+                after = (index + 1) % 4
+                self.mesh.faces.new((lower[index], lower[after], upper[after], upper[index]))
+        self.mesh.loops.layers.uv.new()
+        bmesh.ops.triangulate(self.mesh, faces=self.mesh.faces)
+        make_finer(self.mesh, 5000)
+        rim = [vert.co for vert in self.mesh.verts if vert.co.z > 0.15]
+        self.assertGreater(min(co.z for co in rim), 0.18)
+
     def test_it_never_passes_the_limit(self):
         for index in range(5):
             pipe(self.mesh, at=(index, 0, 0))

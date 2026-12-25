@@ -26,7 +26,10 @@ WIDEST_BEVEL, BEVEL_SHARE = 0.006, 0.25
 NARROWEST_BEVEL = 0.0008
 # A bevel is for an edge that turns at least this far.
 HARD_TURN = radians(40)
-
+# A piece that turns further than this from the face it was cut from is a crease, not a curve.
+CREASE = radians(50)
+# A part whose creases take a smaller share of its surface looks fine.
+CREASED_SHARE = 0.02
 
 
 def count(mesh):
@@ -125,12 +128,27 @@ def cost(face, bends):
     return new + (2 if new == 4 and len(face.edges) == 4 else 0)
 
 
+def fan(face, start):
+    """Cuts a face into triangles that all share this corner."""
+    pieces = []
+    while len(face.verts) > 3:
+        third = next(loop for loop in face.loops if loop.vert is start).link_loop_next.link_loop_next.vert
+        other, line = bmesh.utils.face_split(face, start, third)
+        line.edge.smooth = True
+        small, face = sorted((face, other), key=lambda it: len(it.verts))
+        pieces.append(small)
+    return [*pieces, face]
+
+
 def cut(face, middles, corners):
     """Cuts a face between the new corners on its sides, and returns the pieces."""
     new = [loop.vert for loop in face.loops if loop.vert in middles]
     sides = len(face.verts) - len(new)
-    if len(new) < 2 or sides > 4:
+    if not new:
         return [face]
+    if len(new) == 1:
+        # Every cut starts at the new corner. A triangle on one side alone would fold back over the next face.
+        return fan(face, new[0])
     if sides == 4 and len(new) == 4:
         # A middle joins the four sides, and lies on the surface that their curves span.
         old = [loop.vert for loop in face.loops if loop.vert not in middles]
@@ -207,8 +225,18 @@ def is_closed(mesh):
     return all(len(edge.link_faces) == 2 for edge in mesh.edges)
 
 
+def is_creased(faces, facing, source):
+    """Whether many pieces turned away from the face they were cut from, as on the thin rim of a tray."""
+    for face in faces:
+        face.normal_update()
+    creases = sum(face.calc_area() for face in faces if face.normal.angle(facing[face[source]], 0) > CREASE)
+    return creases > CREASED_SHARE * sum(face.calc_area() for face in faces)
+
+
 def refine(mesh, most, skipped):
-    """Does the work of `make_finer`, but for the steps in `skipped`. Returns the step that opened a hole, if any."""
+    """Does the work of `make_finer`, but for the steps in `skipped`. Returns the step that spoiled the shape, if any."""
+    source = mesh.faces.layers.int["source"]
+    facing = {face[source]: face.normal.copy() for face in mesh.faces}
     for face in mesh.faces:
         face.smooth = True
     for edge in mesh.edges:
@@ -222,7 +250,8 @@ def refine(mesh, most, skipped):
         for index, part in enumerate(parts):
             if (turn, index) not in skipped:
                 parts[index] = rounder(mesh, part, most - count(mesh), index not in balls) or part
-                if any(len(edge.link_faces) != 2 for face in parts[index] for edge in face.edges):
+                opened = any(len(edge.link_faces) != 2 for face in parts[index] for edge in face.edges)
+                if opened or index not in balls and is_creased(parts[index], facing, source):
                     return turn, index
     mesh.normal_update()
     for index, part in enumerate(parts):
@@ -243,7 +272,7 @@ def make_finer(mesh, most):
         face[source] = len(spots)
         spots.append(sum((loop[uv].uv for loop in face.loops), Vector((0, 0))) / len(face.loops))
     mesh.normal_update()
-    # A part whose surface touches itself can open where it is cut. It then stays as it was.
+    # A part whose surface touches itself can open where it is cut, and a thin one can crease. It then stays as it was.
     skipped = set()
     while True:
         trial = mesh.copy()
