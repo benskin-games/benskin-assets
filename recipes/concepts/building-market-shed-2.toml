@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "The shed of a small market: a roof of metal sheets on posts, over tables of cement with fruit, plantains, basins of beans and folded cloth. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["wall_cream", "cloth_blue", "laterite_wet", "sheet_metal", "bike_red", "laterite", "ripe_plantain", "foliage", "laterite_dust", "sky_day", "charcoal", "street_lamp"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

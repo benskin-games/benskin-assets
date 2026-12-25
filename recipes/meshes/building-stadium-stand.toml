@@ -1,0 +1,14 @@
+length_m = 44.320
+triangles = 12000
+light = 3000
+light_scraps = 0.75  # the seats: the benches under them stay
+texture = 64
+texture_px = 64
+keep_colours = true  # one plain square for each shade
+round = true  # the football, the fruit, the posts and the lamps
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+settings = { shades = 64 }
