@@ -18,7 +18,12 @@ The icons are in `icons/`, one SVG file each. The font and the text sizes are in
 | `get-off`, `get-on` | On the button of a stopped bike |
 | `money` | Beside an amount |
 | `pause`, `close`, `check` | In the menus. `check` marks what the bike already has |
+| `bike` | Beside the small map: the whole bike |
+| `bike-headlamp`, `bike-wheel`, `bike-mudguard`, `bike-seat`, `bike-mirror` | Over `bike`, at the same place, while that part is broken |
+| `bike-engine`, `bike-chain`, `bike-brakes`, `bike-shocks`, `bike-tail-lamp` | The same, for parts that cannot break yet |
 | `umbrella`, `padlock`, `finish` | At the counter of the repair shop |
+
+The game colours each part of the bike: yellow when the driver mends it, red when the repair shop does.
 
 A calm client shows no icon. The map has no icon for the police or for bandits, because it never
 shows them.
