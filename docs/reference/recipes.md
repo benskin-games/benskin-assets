@@ -36,6 +36,10 @@ One TOML file in `recipes/meshes/` describes one mesh. It has the name of its co
 
 A character has `height_m` in place of `length_m`: see [A character](#a-character).
 
+A model can also have a light copy that somebody made by hand. That copy is a file of its own, with
+its own recipes, and its name ends with `-simple`. It keeps the ribs of a roof and the frames of windows, which `light`
+would melt. The buildings of the hill quarter have one.
+
 `just meshes` reads the `colours` of the concept recipe, and every field but `provider` and
 `texture_px`. The game reads `texture_px`. Without it, a model whose name starts with `bike` or
 `sign` goes up to 1024 pixels, and any other up to 512. `just recipes` checks its value.

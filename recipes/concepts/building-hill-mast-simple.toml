@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "The red and white mast of the radio and the television on top of a hill, 38 metres high, with three dishes, a hut and a yard of blocks. This is the light copy of the model, for phones and browsers."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["asphalt", "sheet_metal", "foliage", "bike_red", "wall_cream", "laterite"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
