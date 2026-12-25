@@ -9,6 +9,7 @@ The icons are in `icons/`, one SVG file each. The font and the text sizes are in
 | `mood-worried` | Above a client who is worried |
 | `mood-wants-off` | Above a client who wants to get off |
 | `map-driver` | In the middle of the map. The point shows where the driver goes |
+| `map-bike` | On the map, where the bike waits while the driver is on foot |
 | `map-destination` | On the map, where the client goes |
 | `map-repair-shop` | On the map, at the repair shop |
 | `map-shop`, `map-bar`, `map-bank` | On the map, at each of them that has room |
