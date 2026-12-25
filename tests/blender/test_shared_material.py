@@ -65,6 +65,17 @@ class SharedMaterial(unittest.TestCase):
     def test_refuses_a_material_without_a_picture(self):
         self.refuse('"fishing-village"', '"harbour"', "the material harbour has no file harbour-2048.png")
 
+    def test_leaves_may_have_open_edges_only_when_the_recipe_says_so(self):
+        name = "prop-goods-greens-simple"
+        clean = self.add(name)
+        self.assertEqual(run(self.root).returncode, 0)
+        self.assertEqual(clean.read_bytes(), (ROOT / f"models/{name}.glb").read_bytes())
+        recipe = self.root / f"recipes/meshes/{name}.toml"
+        recipe.write_text(recipe.read_text().replace("sheets = true", "sheets = false"))
+        result = run(self.root)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("a part has a hole", result.stdout)
+
     def test_refuses_too_many_triangles(self):
         self.refuse("triangles = 1000", "triangles = 100", "over the limit of 100")
 

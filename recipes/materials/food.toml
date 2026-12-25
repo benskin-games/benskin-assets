@@ -1,0 +1,23 @@
+# The one picture that all food at the stalls wears: materials/food-2048.png, -1024 and -256.
+about = "The skins of fruit, vegetables, fish and cooked food, with the wood, the baskets, the cloth and the pots that hold them. The wood and the planks come from photos. A script draws everything else."
+pixels_per_metre = 2700  # on a tomato, at 2048 pixels; a plank has 853
+licence = "CC0-1.0"
+terms = ["https://polyhaven.com/license"]
+sources = [
+  "https://polyhaven.com/a/rough_wood",
+]
+
+# The first row and the number of rows of each band, at 2048 pixels, from the top. Only wood, planks and
+# cloth repeat from left to right. In the other bands, several skins of the same width stand side by side.
+[bands]
+tomato_tomato_pepper_pepper = [0, 256]
+mango_mango_avocado_orange = [256, 256]
+plantain_plantain_fish_fin = [512, 256]
+onion_stalk_enamel_cut = [768, 256]
+wood = [1024, 112]
+planks = [1136, 176]
+cloth = [1312, 96]
+pineapple_melon_basket_sack = [1408, 256]
+leaf_spear_meloncut_potato_root_rootcut_beignet_bread = [1664, 128]
+corn_meat_clay_iron_tin_blue_yellow_red = [1792, 128]
+milk_coal_peanut_redpeanut_oil_ice_stone_white = [1920, 128]

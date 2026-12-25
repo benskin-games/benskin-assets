@@ -4,6 +4,7 @@
 """
 
 import argparse
+import shutil
 import sys
 import tomllib
 from pathlib import Path
@@ -113,18 +114,23 @@ def wear_material(source, target, recipe):
         raise Rejected("a mesh with a material must not hold a picture")
     if mesh.loops.layers.uv.active is None:
         raise Rejected("expected a texture layout")
-    triangles = check_shape(mesh, recipe["triangles"])
+    sheets = recipe.get("sheets", False)
+    triangles = check_shape(mesh, recipe["triangles"], sheets)
     points = np.array([vert.co for vert in mesh.verts])
     size = np.ptp(points, axis=0)
     # A light copy that lost a rod must stay where the whole model stands, so nothing moves here.
     if abs(size[:2].max() - recipe["length_m"]) > LENGTH_ERROR or abs(points[:, 2].min()) > LENGTH_ERROR:
         raise Rejected(f"it is {size[:2].max():.3f} m long and starts at {points[:, 2].min():.3f} m: a mesh with a material has its real size and stands on the ground")
     count = len(find_parts(mesh))
-    mesh.to_mesh(thing.data)
-    mesh.free()
-    thing.data.materials[0].name = recipe["material"]
     target.parent.mkdir(parents=True, exist_ok=True)
-    bpy.ops.export_scene.gltf(filepath=str(target), export_format="GLB", export_animations=False)
+    if sheets:
+        # Another export would lose its soft light, and split every corner.
+        shutil.copyfile(source, target)
+    else:
+        mesh.to_mesh(thing.data)
+        thing.data.materials[0].name = recipe["material"]
+        bpy.ops.export_scene.gltf(filepath=str(target), export_format="GLB", export_animations=False)
+    mesh.free()
     sides = " x ".join(f"{side:.2f}" for side in size)
     return f"{triangles} triangles, {count} parts, {sides} m, {target.stat().st_size} bytes, wears {recipe['material']}"
 

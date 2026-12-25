@@ -1,0 +1,16 @@
+series = "prop"
+status = "draft"
+version = 0
+
+subject = "Potatoes heaped in a black rubber bucket, the measure of the market. This is a picture of the model. This is the light copy of the model, for the slowest phones."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no logo."
+colours = ["charcoal", "laterite_dust", "sheet_metal", "laterite_wet"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

@@ -60,6 +60,8 @@ class MeshProblems(unittest.TestCase):
         self.assertEqual(
             mesh_problems({"material": "village", "light": 900}, {"village"}), ["light does nothing on a mesh with a material"]
         )
+        self.assertEqual(mesh_problems({"material": "village", "sheets": True}, {"village"}), [])
+        self.assertEqual(mesh_problems({"sheets": True}), ["sheets does nothing on a mesh without a material"])
 
 
 def material(**changes):
