@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "An open shed with two clay ovens where fish is smoked. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["bike_red", "charcoal", "cloth_blue", "foliage", "laterite", "laterite_dust", "laterite_wet", "ripe_plantain", "sheet_metal", "sky_day", "street_lamp", "wall_cream"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

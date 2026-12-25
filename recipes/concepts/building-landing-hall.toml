@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "The landing hall where the boats sell their fish, with the ice tower that carries a blue fish. The landmark of the fishing village. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["asphalt", "charcoal", "cloth_blue", "foliage", "laterite", "laterite_dust", "laterite_wet", "sheet_metal", "sky_day", "street_lamp", "wall_cream"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

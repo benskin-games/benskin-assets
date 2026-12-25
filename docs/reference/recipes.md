@@ -464,6 +464,20 @@ and `building-unfinished` has nobody.
 whole models. The barrier, both stalls, the chairs and the plastic table break into pieces: see
 [A mesh that breaks](#a-mesh-that-breaks).
 
+### The fishing village
+
+After photos of Lake Bambalang and of a fishing port in the forest. The boats lie along `x`, with their front at `-x`.
+
+| Group | Models |
+|---|---|
+| Boats | `prop-canoe`, `prop-canoe-motor`, `prop-canoe-repair` on its trestles |
+| Work | `prop-net-rack`, `prop-fish-rack`, `prop-fish-traps`, `prop-fish-basins` |
+| Plants | `prop-plant-reeds`, `prop-plant-lilies` |
+| Buildings | `building-fisher-hut` and `building-fisher-hut-2`, `building-smokehouse`, `building-landing-hall`, `building-jetty` |
+
+`prop-plant-lilies` floats: put its origin on the surface of the water. The origin of `building-jetty`
+is on the bottom, 1.2 m under its planks.
+
 ### The landmarks
 
 Each neighbourhood has one landmark that a player sees from far.
@@ -475,6 +489,7 @@ Each neighbourhood has one landmark that a player sees from far.
 | Bus station | `building-station-gate`: vehicles pass through the gate, 8 m wide and 5 m high | 18.4 m |
 | Crossroads | `building-monument` | 14.6 m |
 | Lowland | `prop-kapok-tree` | 22.5 m |
+| Fishing village | `building-landing-hall`: an open hall, and an ice tower with a blue fish | 17.8 m |
 
 ## The people and animals who cross the street
 
