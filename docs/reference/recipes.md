@@ -385,6 +385,7 @@ towards `-y`. A vehicle looks towards `-x`, as the bike does.
 | Street life | See [Street life](#street-life) |
 | Buildings | `building-*`: `tin-house`, `shop`, `bar`, `two-storey`, `flats`, `unfinished`, `villa`, `kitchen`, `kiosk`, `wall`, `barbed-wall`, `gate`, `repair-shop`, `veranda`, `bank`, `glass-office`, `police-hut`, `guard-booth`, `scrapyard` |
 | Houses | See [The houses](#the-houses) |
+| Factories | `building-*`: `power-station`, `transformer-yard`, `fuel-tanks`, `warehouse`, `warehouse-2`, `bottling-works`, `factory`. The power station follows photos of the one at Dibamba, near Douala |
 | In a hand | `prop-student-papers`, `prop-driver-papers`, `prop-torch` |
 | Back yard | `prop-washing-line`, `prop-cooking-pot`, `prop-cooking-fire` |
 | Bike | `prop-tool-box`, `prop-spanner`, `prop-padlock` |
