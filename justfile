@@ -23,18 +23,20 @@ recipes:
 colours image:
     python scripts/check_colours.py {{image}}
 
-# Clean every model of models/ into models/clean/, cut those that break into pieces, and build the player's bike
+# Clean every model of models/ into models/clean/, cut those that break into pieces, and build the player's bike and the vehicles
 meshes:
     {{ blender }} scripts/clean_meshes.py
     {{ blender }} scripts/clean_characters.py
     {{ blender }} scripts/break_meshes.py
     {{ blender }} scripts/build_bike.py
+    {{ blender }} scripts/build_vehicles.py
 
 # The tests of the mesh scripts, inside Blender
 mesh-tests:
     {{ blender }} tests/blender/test_clean_meshes.py
     {{ blender }} tests/blender/test_clean_bike.py
     {{ blender }} tests/blender/test_build_bike.py
+    {{ blender }} tests/blender/test_build_vehicles.py
     {{ blender }} tests/blender/test_clean_vehicles.py
     {{ blender }} tests/blender/test_mesh_tools.py
     {{ blender }} tests/blender/test_clean_characters.py
