@@ -9,18 +9,19 @@ import unittest
 import zlib
 from pathlib import Path
 
+import bmesh
 import bpy
 import numpy as np
-from mathutils import Quaternion, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
 # First: it puts the scripts on the path.
-from character_helpers import ROOT, copy_person, corners, farthest, run
+from character_helpers import ROOT, corners, farthest, run
 import clean_characters as script
 from mesh_tools.clips import joints as joints_of
 from mesh_tools.clips import JUMP, read_poses
 from mesh_tools.colours import to_lab
-from mesh_tools.fewer import split_fingers
+from mesh_tools.fewer import FINGER_BONE, lighten, split_fingers
 from mesh_tools.shape import Rejected
 from mesh_tools.skeleton import ROOT_BONE, load_character
 
@@ -192,24 +193,33 @@ class CleanDriver(unittest.TestCase):
         self.assert_refused("catch_breath = { poses = [131, 210], loop = false }", "catch_breath = {}", "where it starts again")
 
 
-class CleanRider(unittest.TestCase):
+class LightFingers(unittest.TestCase):
     """Someone whose fingers are pieces of their own."""
 
     def test_the_light_copy_keeps_every_finger(self):
-        with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            (root / "recipes/meshes").mkdir(parents=True)
-            (root / "models").mkdir()
-            copy_person("rider-woman", root)
-            result = run(root)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            triangles = []
-            for name in ("rider-woman", "rider-woman-light"):
-                _, body, _ = load_character(root / f"models/clean/{name}.glb")
-                fingers = split_fingers(body)
-                self.assertIsNotNone(fingers, name)
-                triangles.append(len(fingers.data.polygons))
-        self.assertEqual(*triangles)
+        _, body, _ = load_character(ROOT / "models/rider-woman.glb")
+        give_fingers(body)
+        whole = body.copy()
+        whole.data = body.data.copy()
+        lighten(body, 2800)
+        self.assertLessEqual(len(body.data.polygons), 2800)
+        fingers = [split_fingers(copy) for copy in (whole, body)]
+        self.assertNotIn(None, fingers)
+        self.assertEqual(*[len(piece.data.polygons) for piece in fingers])
+
+
+def give_fingers(body, how_many=4):
+    """Puts loose fingers beside the hand: no model of today has fingers that are pieces of their own."""
+    bone = next(group.index for group in body.vertex_groups if FINGER_BONE.search(group.name))
+    mesh = bmesh.new()
+    mesh.from_mesh(body.data)
+    weights = mesh.verts.layers.deform.active
+    for number in range(how_many):
+        place = Matrix.Translation((2 + number * 0.05, 0, 0))
+        for vert in bmesh.ops.create_uvsphere(mesh, u_segments=8, v_segments=6, radius=0.02, matrix=place)["verts"]:
+            vert[weights][bone] = 1
+    mesh.to_mesh(body.data)
+    mesh.free()
 
 
 class Refusals(unittest.TestCase):

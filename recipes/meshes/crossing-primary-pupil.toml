@@ -1,8 +1,8 @@
 # From the concept `crossing-pupils`, without what the hands hold.
 height_m = 1.25
 stance = "open"
-triangles = 4000
-light = 1500
+triangles = 6000
+light = 2800
 texture = 512
 coats = ["khaki", "checks", "green"]  # other clothes and skin tones on the same mesh
 
@@ -12,8 +12,10 @@ walk = {}
 run = {}
 stand = {}  # waits, and looks around
 
+# The skeleton and the clips come from the model `meshy-t2.5` of before. The look comes from the detailed
+# model of [provider], put on that skeleton by `scripts/bake_body.py`.
 [provider]
 name = "meshy"
 api = "image-to-3d and rigging"
-model = "meshy-t2.5"
-settings = { target_polycount = 3700, texture_model = "meshy-n1", pose_mode = "t-pose", skeleton_template = "mixamo", height_meters = 1.25 }
+model = "latest"
+settings = { texture_model = "meshy-7", pose_mode = "t-pose" }

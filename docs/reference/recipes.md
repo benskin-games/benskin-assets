@@ -243,6 +243,26 @@ triangles. The game picks one coat for each person that it shows.
 | `rider-woman` | `red`, `blue`, `green` |
 | `stall-owner` | `indigo`, `sunday`, `clay` |
 
+### A detailed character on an old skeleton
+
+`scripts/bake_body.py` puts the look of a detailed character on the skeleton and the clips of an older
+one. The detailed model can have 200,000 triangles. The script paints its colours and the shade of its
+folds on one image of 2048 pixels. The new mesh has few triangles and wears that image.
+
+    blender --background --python scripts/bake_body.py -- BEFORE.glb DETAILED.glb AFTER.glb --triangles 6000
+
+| Option | Meaning |
+|---|---|
+| `--triangles` | The most triangles of the new mesh. 6000 when it is absent |
+| `--kind` | `person` or `animal`. The head and the hands of a person get 40% of the triangles, the head of an animal 30% |
+
+Both models stand in the same pose, because the script moves the detailed one onto the old one. The new mesh
+has a new texture layout, so every coat is made again.
+
+A service that makes a shape from a picture of an old animal copies its flat facets.
+`scripts/round_animal.py -- BEFORE.glb SHAPE.glb AFTER.glb` smooths them away and keeps the pose. Then
+the service paints the round shape, and `bake_body.py` does the rest.
+
 ### The open stance
 
 Men in Cameroon rarely stand or walk with their feet together, but the clips of Meshy do. `just meshes`

@@ -2,7 +2,8 @@
 # skeleton, the standing pose and the movements.
 skeleton = "bird"
 height_m = 0.552
-triangles = 1000
+triangles = 1500
+light = 450
 texture = 256
 
 [clips]
@@ -11,8 +12,10 @@ run = {}
 idle = {}
 peck = {}
 
+# The skeleton and the clips come from the model `meshy-t2.5` of before. The look comes from the detailed
+# model of [provider], put on that skeleton by `scripts/bake_body.py`.
 [provider]
 name = "meshy"
 api = "image-to-3d"
-model = "meshy-t2.5"
-settings = { target_polycount = 900, texture_model = "meshy-n1" }
+model = "latest"
+settings = { texture_model = "meshy-7", should_texture = false, texture_from = "text" }

@@ -1,8 +1,8 @@
 # From the concept `crossing-children-playing`, without what the hands hold.
 height_m = 1.26
 stance = "open"
-triangles = 4000
-light = 1500
+triangles = 6000
+light = 2800
 texture = 512
 coats = ["orange", "sky", "hoops"]  # other clothes and skin tones on the same mesh
 
@@ -15,8 +15,10 @@ run_carry = {}
 stand = {}  # waits, and looks around
 stand_carry = {}  # the same, with the hand that holds the thing
 
+# The skeleton and the clips come from the model `meshy-t2.5` of before. The look comes from the detailed
+# model of [provider], put on that skeleton by `scripts/bake_body.py`.
 [provider]
 name = "meshy"
 api = "image-to-3d and rigging"
-model = "meshy-t2.5"
-settings = { target_polycount = 3700, texture_model = "meshy-n1", pose_mode = "t-pose", skeleton_template = "mixamo", height_meters = 1.26 }
+model = "latest"
+settings = { texture_model = "meshy-7", pose_mode = "t-pose" }

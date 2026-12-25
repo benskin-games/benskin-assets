@@ -2,8 +2,8 @@
 # step. A Blender script put the four legs straight.
 skeleton = "four-legs"
 height_m = 0.638
-triangles = 2000
-light = 700
+triangles = 4500
+light = 1050
 texture = 512
 
 [clips]
@@ -12,8 +12,10 @@ idle = {}
 run = {}
 drink = { keep_place = true }  # made in Blender, from `idle`
 
+# The skeleton and the clips come from the model `meshy-t2.5` of before. The look comes from the detailed
+# model of [provider], put on that skeleton by `scripts/bake_body.py`.
 [provider]
 name = "meshy"
 api = "image-to-3d, rigging and animations"
-model = "meshy-t2.5"
-settings = { target_polycount = 1900, texture_model = "meshy-n1", skeleton = "quadruped" }
+model = "latest"
+settings = { texture_model = "meshy-7", should_texture = false, texture_from = "text" }

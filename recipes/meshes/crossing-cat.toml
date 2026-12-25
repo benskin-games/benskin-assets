@@ -1,8 +1,8 @@
 # Meshy made the shape, the skeleton and the movements. A Blender script gave the four legs the same pose.
 skeleton = "four-legs"
 height_m = 0.34
-triangles = 1400
-light = 500
+triangles = 2100
+light = 450
 texture = 512
 
 [clips]
@@ -10,8 +10,10 @@ walk = {}
 run = {}
 idle = {}
 
+# The skeleton and the clips come from the model `meshy-t2.5` of before. The look comes from the detailed
+# model of [provider], put on that skeleton by `scripts/bake_body.py`.
 [provider]
 name = "meshy"
 api = "image-to-3d, rigging and animations"
-model = "meshy-t2.5"
-settings = { target_polycount = 1300, texture_model = "meshy-n1", skeleton = "quadruped" }
+model = "latest"
+settings = { texture_model = "meshy-7", should_texture = false, texture_from = "text" }
