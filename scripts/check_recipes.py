@@ -45,6 +45,8 @@ def mesh_problems(recipe: dict, materials: frozenset[str] | set[str] = frozenset
         if recipe["material"] not in materials:
             found.append(f"material {recipe['material']} has no recipe in recipes/materials")
         found += [f"{name} does nothing on a mesh with a material" for name in sorted(OWN_TEXTURE & recipe.keys())]
+    elif "sheets" in recipe:
+        found.append("sheets does nothing on a mesh without a material")
     return found
 
 

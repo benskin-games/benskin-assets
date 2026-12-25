@@ -35,6 +35,7 @@ One TOML file in `recipes/meshes/` describes one mesh. It has the name of its co
 | `round` | true or false | Optional. `true` lets the light flow over each part whose faces all turn less than 80 degrees, such as a fruit. The other parts keep flat faces |
 | `coats` | list or table | Optional. Other colours for the same mesh: see [The coats of a mesh](#the-coats-of-a-mesh) |
 | `material` | text | Optional. The shared picture that the mesh wears: see [A shared picture](#a-shared-picture) |
+| `sheets` | true or false | Optional, with a `material` only. `true` for a mesh with leaves, cloth or bowls that have no thickness. It may have open edges, and `just meshes` copies the file as it is. The game must draw both sides |
 | `provider` | table | `name`, `api`, `model` and `settings` that made the mesh |
 
 A character has `height_m` in place of `length_m`: see [A character](#a-character).
@@ -66,7 +67,8 @@ Several models can wear one picture, so a whole quarter costs the memory of one.
 | `sources` | list | The page of each photo |
 | `bands` | table | The first row and the number of rows of each material, from the top, at 2048 pixels |
 
-A band repeats from left to right, so a long board needs no stretching. The bands fill the picture from top to
+A band repeats from left to right, so a long board needs no stretching. A band can also hold several
+skins side by side, as in the picture of the food. Then nothing on it repeats. The bands fill the picture from top to
 bottom. `just recipes` checks this, and the size of the files.
 
 A mesh with a `material` holds no picture, and has its real size before `just meshes`. That step checks
