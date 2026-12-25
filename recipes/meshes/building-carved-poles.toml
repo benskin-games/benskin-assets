@@ -1,0 +1,11 @@
+length_m = 10.003
+triangles = 12000
+light = 1500
+light_largest = true
+texture = 512
+keep_colours = true  # the texture shows worn concrete, rain streaks and dust
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"

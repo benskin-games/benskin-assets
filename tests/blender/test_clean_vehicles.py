@@ -119,31 +119,18 @@ class CleanHandcart(unittest.TestCase):
 
 
 class CleanVehicles(unittest.TestCase):
-    """The game turns the wheels of each vehicle, and steers those in front."""
+    """The game turns the wheels of each vehicle, and steers those in front. `test_build_vehicles.py`
+    checks those that a script builds."""
 
     # The radius of the front and of the rear wheels, in metres.
-    RADII = {"taxi": (0.31, 0.30), "car": (0.31, 0.31), "suv": (0.40, 0.39), "minibus": (0.34, 0.34), "bus": (0.59, 0.59), "truck": (0.54, 0.47)}
-    CARS = {"pickup": (0.41, 0.41), "station-wagon": (0.35, 0.33), "midibus": (0.39, 0.39), "hatchback": (0.28, 0.28)}
-    TRUCKS = {"dump-truck": (0.60, 0.62), "tanker": (0.53, 0.54), "market-truck": (0.57, 0.56), "timber-truck": (0.66, 0.67), "container-truck": (0.60, 0.60)}
-    TRICYCLE = {"tricycle": (0.33, 0.29)}
+    RADII = {"midibus": (0.39, 0.39), "market-truck": (0.57, 0.56), "timber-truck": (0.66, 0.67), "container-truck": (0.60, 0.60)}
     SIDES = ("left", "right")
     # The wheels of a vehicle that has more or fewer than two axles with two wheels each.
     AXLES = {f"wheel_{end}_{side}" for side in ("left", "right") for end in ("front", "middle_1", "middle_2", "rear")}
-    OTHER_WHEELS = {"timber-truck": AXLES, "container-truck": AXLES, "tricycle": {"wheel_front", "wheel_rear_left", "wheel_rear_right"}}
+    OTHER_WHEELS = {"timber-truck": AXLES, "container-truck": AXLES}
 
     def test_each_wheel_turns_around_its_axle_and_stands_on_the_ground(self):
-        self.check(self.RADII)
-
-    def test_the_newer_cars_do_too(self):
-        self.check(self.CARS)
-
-    def test_the_newer_trucks_do_too(self):
-        self.check(self.TRUCKS)
-
-    def test_the_tricycle_has_one_wheel_in_front(self):
-        self.check(self.TRICYCLE)
-
-    def check(self, vehicles):
+        vehicles = self.RADII
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             for name in ("concepts", "meshes"):
