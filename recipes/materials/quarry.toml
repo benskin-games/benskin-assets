@@ -1,0 +1,40 @@
+# The one picture that every model of the quarry wears. It has a file for computers, one for
+# phones and browsers, and one for the light level: materials/quarry-2048.png, -1024 and -256.
+about = "Bands of granite, red earth, rubble, gravel and sand, and of painted steel, rust, sheets, concrete and wood, made from photos. The paint, the rubber, the glass and the words of the signs are drawn by a script. Each band but the signs repeats from left to right."
+pixels_per_metre = 200  # on painted steel, at 2048 pixels; rock has 125
+licence = "CC0-1.0"
+terms = ["https://polyhaven.com/license"]
+sources = [
+  "https://polyhaven.com/a/rock_face_03",
+  "https://polyhaven.com/a/quarry_wall_02",
+  "https://polyhaven.com/a/excavated_soil_wall",
+  "https://polyhaven.com/a/aerial_grass_rock",
+  "https://polyhaven.com/a/gray_rocks",
+  "https://polyhaven.com/a/dense_sand",
+  "https://polyhaven.com/a/rust_coarse_01",
+  "https://polyhaven.com/a/rusty_metal_sheet",
+  "https://polyhaven.com/a/corrugated_iron",
+  "https://polyhaven.com/a/dirty_concrete",
+  "https://polyhaven.com/a/rough_wood",
+]
+
+# The first row and the number of rows of each band, at 2048 pixels, from the top.
+[bands]
+rock = [0, 416]
+stone = [416, 160]
+earth = [576, 176]
+grass = [752, 96]
+rubble = [848, 192]
+gravel = [1040, 128]
+sand = [1168, 128]
+yellow = [1296, 160]
+steel = [1456, 96]
+rust = [1552, 64]
+zinc = [1616, 80]
+concrete = [1696, 96]
+wood = [1792, 48]
+blue = [1840, 48]
+rubber = [1888, 48]
+glass = [1936, 24]
+dark = [1960, 24]
+sign = [1984, 64]

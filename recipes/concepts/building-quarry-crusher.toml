@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "The stone crusher of a quarry: a ramp between walls of concrete blocks where trucks tip into a steel hopper, a yellow jaw crusher with two flywheels, a long belt that lifts the stones, and the blue cabin of the guard."
+style = "Realistic 3D game model with real shapes and photographed materials that are old and worn, no logo."
+colours = ["ripe_plantain", "sheet_metal", "charcoal", "laterite", "cloth_blue"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "The tower that sorts the stones of a quarry: a yellow screen that shakes on springs, on a steel frame with rails and a ladder, and two belts that throw gravel and sand on heaps. It stands under the head of the belt of the crusher."
+style = "Realistic 3D game model with real shapes and photographed materials that are old and worn, no logo."
+colours = ["ripe_plantain", "sheet_metal", "charcoal", "laterite", "cloth_blue"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

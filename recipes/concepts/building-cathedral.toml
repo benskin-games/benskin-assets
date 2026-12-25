@@ -2,9 +2,9 @@ series = "building"
 status = "draft"
 version = 0
 
-subject = "A cathedral of our own for the mission of Nkongsamba, inspired by the churches of the region and no copy of one: a nave of cream walls and brown buttresses, windows of coloured glass and a rose, a porch of three arches, a round choir, and a bell tower on a foot of volcanic stones. This is a picture of the model."
+subject = "A modern cathedral of our own for the mission of the mountain town: a row of concrete arches that grow towards the front, sheets between them, a great front of coloured glass with a cross, and a slender bell tower of two blades. This is a picture of the model."
 style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no logo."
-colours = ["wall_cream", "asphalt", "laterite", "cloth_blue", "bike_red"]
+colours = ["wall_cream", "cloth_blue", "bike_red", "ripe_plantain", "asphalt"]
 
 [provider]
 name = "blender"

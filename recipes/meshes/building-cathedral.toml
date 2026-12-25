@@ -1,6 +1,5 @@
-# As long as three houses: a little more than one house may have.
-length_m = 26.808
-triangles = 12500
+length_m = 28.06
+triangles = 8300
 light = 3000
 light_scraps = 0.2
 texture = 64
