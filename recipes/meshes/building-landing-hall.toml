@@ -1,8 +1,11 @@
 length_m = 18.250
-triangles = 1950
+triangles = 12000
+light = 3000
+light_scraps = 0.3
 texture = 64
 texture_px = 64
 keep_colours = true  # one plain square for each shade
+round = true  # the floats, the basins and the poles
 
 [provider]
 name = "blender"

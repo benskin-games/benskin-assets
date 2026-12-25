@@ -475,6 +475,8 @@ After photos of Lake Bambalang and of a fishing port in the forest. The boats li
 | Plants | `prop-plant-reeds`, `prop-plant-lilies` |
 | Buildings | `building-fisher-hut` and `building-fisher-hut-2`, `building-smokehouse`, `building-landing-hall`, `building-jetty` |
 
+Each has a light copy for the slowest phones, also the buildings. The metal roofs are real corrugated sheets.
+
 `prop-plant-lilies` floats: put its origin on the surface of the water. The origin of `building-jetty`
 is on the bottom, 1.2 m under its planks.
 
