@@ -1,0 +1,16 @@
+series = "building"
+status = "approved"
+version = 1
+
+subject = "The place to wash before prayer: taps around a round basin and plastic kettles, under a green roof on pointed arches. This is a picture of the model."
+style = "Stylised 3D game concept art, worn plaster and paint with rain streaks and red dust, clean silhouette, no logo."
+colours = ["laterite_dust", "foliage", "wall_cream", "cloth_blue", "ripe_plantain"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = ["https://ambientcg.com/view?id=Concrete031 (CC0-1.0)", "https://ambientcg.com/view?id=PaintedPlaster017 (CC0-1.0)"]

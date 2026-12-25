@@ -1,0 +1,16 @@
+series = "building"
+status = "approved"
+version = 1
+
+subject = "The large classroom block of a lycée: two floors of ochre rooms behind a gallery, stairs outside, and old sheets on the roof. A board says DISCIPLINE, TRAVAIL, SUCCÈS. This is a picture of the model."
+style = "Stylised 3D game concept art, worn plaster and concrete with rain streaks, peeled paint and red dust, clean silhouette."
+colours = ["ripe_plantain", "laterite_wet", "wall_cream", "sheet_metal", "cloth_blue", "laterite"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = ["https://ambientcg.com/view?id=Concrete031 (CC0-1.0)", "https://ambientcg.com/view?id=PaintedPlaster017 (CC0-1.0)"]

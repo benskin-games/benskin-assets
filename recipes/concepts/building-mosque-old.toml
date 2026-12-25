@@ -1,0 +1,16 @@
+series = "building"
+status = "approved"
+version = 1
+
+subject = "The first small mosque of an old quarter: worn plaster, a square tower, and a roof of old metal sheets. This is a picture of the model."
+style = "Stylised 3D game concept art, worn plaster and paint with rain streaks and red dust, clean silhouette, no logo."
+colours = ["wall_cream", "foliage", "laterite", "sheet_metal", "ripe_plantain"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = ["https://ambientcg.com/view?id=Concrete031 (CC0-1.0)", "https://ambientcg.com/view?id=PaintedPlaster017 (CC0-1.0)"]

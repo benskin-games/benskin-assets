@@ -330,7 +330,8 @@ A mesh with named parts cannot break.
 ## The parts of the handcart
 
 The handcart looks towards `-x`, as the bike does. Its push bar is at `x` = 0.98 m, 0.95 m high.
-`wheel_left` and `wheel_right` turn around their axle, and `frame` is the rest with the load.
+`wheel_left` and `wheel_right` turn around their axle, and `body` is the rest with the load. A script
+builds it: see [The vehicles built from shapes](#the-vehicles-built-from-shapes).
 
 The model `handcart-pusher` is the man who pushes it. In his clip `push`, his hands hold the bar when
 he stands 0.32 m behind it and looks the same way as the cart.
@@ -456,6 +457,8 @@ towards `-y`. A vehicle looks towards `-x`, as the bike does.
 | Buildings | `building-*`: `tin-house`, `shop`, `bar`, `two-storey`, `flats`, `unfinished`, `villa`, `kitchen`, `kiosk`, `wall`, `barbed-wall`, `gate`, `repair-shop`, `veranda`, `bank`, `glass-office`, `police-hut`, `guard-booth`, `scrapyard` |
 | Houses | See [The houses](#the-houses) |
 | Factories | `building-*`: `power-station`, `transformer-yard`, `fuel-tanks`, `warehouse`, `warehouse-2`, `bottling-works`, `factory`. The power station follows photos of the one at Dibamba, near Douala |
+| Quarry | See [The quarry](#the-quarry) |
+| Nkongsamba | `building-*`: `station`, `goods-shed`, `market-gate`, `covered-market`, `lele-monument`, `town-hall`, `parade-stand`, `old-wagon`, `cathedral`, `round-church`. The wagon, the cathedral and the round church are our own design. The others follow photos |
 | In a hand | `prop-student-papers`, `prop-driver-papers`, `prop-torch` |
 | Back yard | `prop-washing-line`, `prop-cooking-pot`, `prop-cooking-fire` |
 | Bike | `prop-tool-box`, `prop-spanner`, `prop-padlock` |
@@ -523,6 +526,26 @@ Each version has its own concept image. The longest side on the ground is for th
 
 The back of a house is plain, so place it away from the road. `building-half-finished-home` has people in it,
 and `building-unfinished` has nobody.
+
+### The hospital and the schools
+
+Twelve models. Photos of hospitals and schools in Cameroon gave the ideas, but none copies a real building.
+Their words are painted in French. All walls are worn: red earth, rain streaks and peeled paint. The two
+largest have a picture of their own. The other ten share two: `hospital-quarter` and `school-quarter`,
+and each has a light copy that ends with `-simple`.
+
+| Thing | Models | Length |
+|---|---|---|
+| Main block of the hospital, 22 m high, with a clock and a green cross | `building-hospital` | 39.2 m |
+| Entrance for emergencies, with a wide roof for vehicles | `building-hospital-emergency` | 19 m |
+| Pavilion with beds | `building-hospital-ward` | 23.6 m |
+| Covered way between pavilions. Several stand in a row | `building-hospital-walkway` | 6 m |
+| Gate of the hospital, with 7.5 m between its posts | `building-hospital-gate` | 29.1 m |
+| Pharmacy | `building-pharmacy` | 10.2 m |
+| Large block of the lycée, with two floors | `building-lycee` | 40.9 m |
+| Three old classrooms | `building-classrooms` | 26.7 m |
+| Gate of the lycée, between two giant pencils | `building-lycee-gate` | 22.6 m |
+| Mast with the flag, bell of the school, bed on wheels | `prop-flag-mast`, `prop-school-bell`, `prop-stretcher` | 1.7 to 4 m |
 
 ### The ministries
 
@@ -638,6 +661,26 @@ piles go under the bed of the river.
 | Wood for a path, 1.6 m wide | `building-bridge-path-long`, 26 m | `building-bridge-path`, 18.4 m | Its own planks |
 | Stone | `building-bridge-stone`, 18.4 m | `building-bridge-stone-short`, 10.4 m | The game draws paving stones on it |
 | Concrete | `building-bridge-tar`, 18.4 m | `building-bridge-tar-short`, 10.4 m | The game draws tar on it |
+
+### The quarry
+
+They all wear the shared picture `quarry`: see [A shared picture](#a-shared-picture). Each has a light
+copy, `...-simple`, made by the same script.
+
+| Model | What it is |
+|---|---|
+| `building-quarry-face` | A straight piece of the wall, 32 m long. Its ends slope, so two pieces can overlap |
+| `building-quarry-corner` | The end of the pit. The wall goes around it |
+| `building-quarry-crusher` | The ramp, the hopper, the jaws and the belt that lifts the stones |
+| `building-quarry-screen` | The tower that sorts the stones, two belts and two heaps |
+| `building-quarry-conveyor` | A belt on wheels and its heap |
+| `building-quarry-weighbridge` | The scales for trucks, a hut, a barrier and the board of the quarry |
+| `building-quarry-breakers` | The place where families break stones by hand |
+| `prop-quarry-gravel`, `prop-quarry-sand`, `prop-quarry-boulders` | Heaps |
+| `prop-digger`, `prop-wheel-loader` | The machines. They look towards `-x`, as the vehicles do |
+
+The screen stands at `x` = 15.10, `y` = -11.96 from the crusher, in Blender, with the same turn. There the belt of the
+crusher ends over it. A sand truck is the dump truck in its coat `sand`.
 
 ## The people and animals who cross the street
 
@@ -782,13 +825,13 @@ In the clip `wave`, the passenger stands at the side of the road and calls a mot
 them, so they cost no credits:
 
 `prop-car`, `prop-taxi`, `prop-police-car`, `prop-hatchback`, `prop-station-wagon`, `prop-suv`, `prop-pickup`,
-`prop-minibus`, `prop-bus`, `prop-truck`, `prop-dump-truck`, `prop-tanker`, `prop-tricycle`.
+`prop-minibus`, `prop-bus`, `prop-truck`, `prop-dump-truck`, `prop-tanker`, `prop-tricycle`, `handcart`.
 
 | File | Holds | Most triangles |
 |---|---|---|
-| `<model>-fine.glb` | Every small part, for who stands beside it | 32,000 for a car, 45,000 for a bus or a truck |
-| `<model>.glb` | The plain model, with a picture of 512 pixels and one that says how each place shines | 8,000 for a car, 10,500 for a bus or a truck, 5,000 for the tricycle |
-| `<model>-light.glb` | The light copy, for the slowest phones and from far | 900 for a car, 1,000 for a bus or a truck |
+| `<model>-fine.glb` | Every small part, for who stands beside it | 32,000 for a car, 45,000 for a bus or a truck, 36,000 for the handcart |
+| `<model>.glb` | The plain model, with a picture of 512 pixels and one that says how each place shines | 8,000 for a car, 10,500 for a bus or a truck, 5,000 for the tricycle, 9,000 for the handcart |
+| `<model>-light.glb` | The light copy, for the slowest phones and from far | 900 for a car, 1,000 for a bus or a truck, 1,600 for the handcart |
 | `<model>.png`, `<model>-<coat>.png` | The whole pictures, with 2048 pixels | |
 | `<model>-<coat>-small.png` | The same coat with 512 pixels | |
 
@@ -798,9 +841,9 @@ the fine model: the plain one shows the gaps of its doors, its handles and its l
 | Part | Is |
 |---|---|
 | `body` | All but the parts below |
-| `headlamp_glass` | The glass of both headlamps, in front of the body. The game can light it |
+| `headlamp_glass` | The glass of both headlamps, in front of the body. The game can light it. The handcart has no lamps |
 | `tail_lamp` | The red glass of both tail lamps |
-| `wheel_front_left`, `wheel_front_right`, `wheel_rear_left`, `wheel_rear_right` | A wheel with its tyre. `prop-tricycle` has one `wheel_front` |
+| `wheel_front_left`, `wheel_front_right`, `wheel_rear_left`, `wheel_rear_right` | A wheel with its tyre. `prop-tricycle` has one `wheel_front`, and the handcart has `wheel_left` and `wheel_right` |
 
 The origin is on the ground, and the wheels stand on it. Nothing lies below, and no wheel goes through
 the body.
@@ -815,6 +858,7 @@ To change a vehicle:
 | The measures of a small car | `cars.py`, on the shape of `body.py` |
 | A minibus, a bus or the pickup | `vans.py` |
 | A truck | `trucks.py` |
+| The handcart and its load | `handcart.py` |
 | The tricycle | `tricycle.py`, with the front of the player's bike |
 | A colour, a slogan, or how much rust and dust | `looks.py` |
 | The coats that exist, and the most triangles | `fleet.py` |

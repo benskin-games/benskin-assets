@@ -1,0 +1,8 @@
+length_m = 10.209
+triangles = 2800
+material = "hospital-quarter"
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"

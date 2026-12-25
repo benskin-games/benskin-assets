@@ -1,0 +1,14 @@
+# As long as three houses: a little more than one house may have.
+length_m = 27.637
+triangles = 13800
+light = 3000
+light_scraps = 0.2
+texture = 64
+texture_px = 64
+keep_colours = true  # one plain square for each shade
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+settings = { shades = 64 }

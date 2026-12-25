@@ -83,6 +83,23 @@ def colour_of(name, palette):
     return rgb(palette.get(name, name))
 
 
+def cloth_of(look, group, get):
+    """The cloth of a load. A group may have a colour of its own, under its name."""
+    colours = np.broadcast_to(get(look.inks.get("cloth", "#7E8578")), (len(group), 3)).copy()
+    for name in look.inks.keys() & set(group.tolist()):
+        colours[group == name] = get(look.inks[name])
+    return colours
+
+
+def weave_of(look, group, place, normal):
+    """The flat threads of a woven sack, 6 mm wide, on the groups that have a colour of their own."""
+    has = np.isin(group, [*look.inks])
+    axis = np.abs(normal).argmax(-1)
+    one, two = np.where(axis == 0, place[:, 1], place[:, 0]), np.where(axis == 2, place[:, 1], place[:, 2])
+    over = (np.floor(one / 0.006) + np.floor(two / 0.006)) % 2
+    return np.where(has, 0.975 + 0.04 * over, 1.0).astype(np.float32)
+
+
 def paint_skin(look, place, normal, kind, group, dark, words, palette):
     """The colour of each known pixel."""
     get = lambda name: colour_of(name, palette)
@@ -110,7 +127,7 @@ def paint_skin(look, place, normal, kind, group, dark, words, palette):
     glass = mix(get("#1D262E"), get("#54707F"), step(0.0, 1.0, np.clip(normal[:, 2] * 0.9 + 0.22 + 0.25 * (large - 0.5), 0, 1)))
     shine = np.exp(-(((place[:, 0] * 0.8 + place[:, 1] * 0.6 + z * 1.1) % 1.7 - 0.6) / 0.07) ** 2)
     glass = mix(glass, get("sky_day"), 0.16 * shine)
-    for name, colour in (("glass", glass), ("rubber", get("#26252A")), ("plastic", get("#37383C") * (0.93 + 0.14 * small)[:, None]), ("metal", get("sheet_metal") * (0.9 + 0.2 * small)[:, None]), ("dark", get("#17171A")), ("plate", get("ripe_plantain")), ("cloth", get(look.inks.get("cloth", "#7E8578")) * (0.88 + 0.24 * large)[:, None]), ("soil", get("laterite") * (0.80 + 0.42 * small)[:, None]), ("wood", get("#8A6242") * (0.8 + 0.4 * noise(place * np.array((0.3, 1, 1)), 0.03, 3))[:, None])):
+    for name, colour in (("glass", glass), ("rubber", get("#26252A")), ("plastic", get("#37383C") * (0.93 + 0.14 * small)[:, None]), ("metal", get("sheet_metal") * (0.9 + 0.2 * small)[:, None]), ("dark", get("#17171A")), ("plate", get("ripe_plantain")), ("cloth", cloth_of(look, group, get) * (0.88 + 0.24 * large)[:, None] * weave_of(look, group, place, normal)[:, None]), ("soil", get(look.inks.get("soil", "laterite")) * (0.80 + 0.42 * small)[:, None]), ("wood", get("#8A6242") * (0.8 + 0.4 * noise(place * np.array((0.3, 1, 1)), 0.03, 3))[:, None])):
         chosen = is_kind(name)
         colours[chosen] = np.broadcast_to(colour, colours.shape)[chosen]
     # Ribs in the lamps catch the light.

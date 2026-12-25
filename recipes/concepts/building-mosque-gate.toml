@@ -1,0 +1,16 @@
+series = "building"
+status = "approved"
+version = 1
+
+subject = "The gate of the yard of a mosque: a tall pointed arch between two smaller ones, with iron leaves, and a small room on each side. This is a picture of the model."
+style = "Stylised 3D game concept art, worn plaster and paint with rain streaks and red dust, clean silhouette, no logo."
+colours = ["laterite", "wall_cream", "foliage", "charcoal", "ripe_plantain"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = ["https://ambientcg.com/view?id=Concrete031 (CC0-1.0)", "https://ambientcg.com/view?id=PaintedPlaster017 (CC0-1.0)"]

@@ -1,0 +1,9 @@
+length_m = 13.168
+triangles = 1650
+material = "quarry"
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+settings = {}
