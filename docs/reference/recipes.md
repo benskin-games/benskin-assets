@@ -25,6 +25,7 @@ One TOML file in `recipes/meshes/` describes one mesh. It has the name of its co
 |---|---|---|
 | `length_m` | number | The real length of the longest horizontal side, in metres |
 | `triangles` | number | The limit. A mesh above it fails |
+| `finer` | number | Optional. The most triangles of the clean mesh, when `just meshes` makes it finer: see [A finer mesh](#a-finer-mesh) |
 | `texture` | number | The side of the texture inside the clean mesh: a power of two from 64 to 1024 pixels. 256 when it is absent |
 | `texture_px` | number | Optional. The largest texture that the game streams: a power of two from 64 to 2048 pixels |
 | `light` | number | Optional. The most triangles of a second file, `<model>-light.glb`, for the slowest phones. It is one object without a texture: that of `<model>.glb` fits it. When each face shows one plain colour, its smallest parts go first |
@@ -138,6 +139,23 @@ A piece that needs two colours is not supported: cut it, or model it as two piec
 With `keep_colours = true`, the texture and its layout stay as they are, so the steps for colours and
 grain do not run. Such a recipe cannot add faces: no `[[wheels]]`, no `[[blocks]]`, and no hole to
 close.
+
+## A finer mesh
+
+With `finer`, the clean mesh has more triangles than the file in `models/`, which stays as it is.
+`triangles` is still the limit of that file.
+
+| Step | Result |
+|---|---|
+| Round parts | Each part whose faces turn little from one to the next gets rounder, up to three times. It stays inside its old shape, so nothing comes through the stripe or the cloth on it |
+| Fruit and balls | They get round, however angular they are |
+| Hard edges | They get a bevel of 6 mm at most, which catches the light |
+
+Large parts come first, until there are `finer` triangles. The light copy keeps the shape of the file in
+`models/`, and `light` says how many triangles it may have. Without `light`, it keeps all of them.
+
+Only a mesh with `keep_colours = true` and one plain colour on each face can get finer. The normals in
+the file are smooth, so the game keeps them.
 
 ## A character
 
@@ -282,7 +300,8 @@ into pieces. No second model is needed.
 Each cut has a rough edge, and the same recipe always gives the same one. The pieces are named
 `piece_1`, `piece_2` and so on, from the lowest `x`. Each turns around its middle. Where the file puts them,
 together they look like the intact mesh. They use the same texture layout, so the PNG of the intact
-mesh fits them too. All the pieces together have at most 1.5 times the `triangles` of the recipe.
+mesh fits them too. All the pieces together have at most 1.5 times the `triangles` of the recipe, or 1.5
+times `finer` when it has one.
 
 A mesh with named parts cannot break.
 

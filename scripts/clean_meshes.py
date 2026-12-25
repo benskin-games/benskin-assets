@@ -14,6 +14,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 from mesh_tools.changes import Changes, split
 from mesh_tools.colours import choose_colour, hex_to_srgb, side_colour, to_lab, to_srgb
+from mesh_tools.finer import flatten_light, make_finer
 from mesh_tools.light import light_copy, plain_faces, save_light
 from mesh_tools.shape import Rejected, check_shape, find_parts, find_sides, is_flat, load, resize, round_off
 from mesh_tools.texture import (
@@ -76,8 +77,16 @@ def clean(source, target, recipe, expected, palette):
     uv = mesh.loops.layers.uv[0]
     span = texture_span(mesh, uv)
     mesh.to_mesh(thing.data)
-    light = thing.data.copy() if "light" in recipe else None
+    # A model that gets finer keeps its own shape for the light copy.
+    most_when_light = recipe.get("light", recipe["triangles"] if "finer" in recipe else None)
+    light = thing.data.copy() if most_when_light else None
     plain = plain_faces(mesh, uv, lab) if light and recipe.get("keep_colours", False) else None
+    if "finer" in recipe:
+        if changes or not plain:
+            raise Rejected("only a mesh of one part, with one plain colour on each face, can get finer")
+        triangles = make_finer(mesh, recipe["finer"])
+        mesh.to_mesh(thing.data)
+        flatten_light(thing)
     set_texture(thing, embedded)
     whole = split(thing, changes) if changes else thing
     # The game reads it to choose the size that it streams.
@@ -89,7 +98,7 @@ def clean(source, target, recipe, expected, palette):
         save_original(coat_file(target, name), coat)
         save_small(coat_file(target, f"{name}-small"), small)
     if light:
-        triangles = f"{triangles} and {save_light(light, target, recipe['light'], recipe.get('light_scraps', 0), plain, recipe.get('light_largest', False))}"
+        triangles = f"{triangles} and {save_light(light, target, most_when_light, recipe.get('light_scraps', 0), plain, recipe.get('light_largest', False))}"
     sides = " x ".join(f"{side:.2f}" for side in size)
     return f"{triangles} triangles, {count} parts, {sides} m, {target.stat().st_size} bytes, texture over {span} m"
 
