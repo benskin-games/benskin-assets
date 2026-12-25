@@ -11,7 +11,10 @@ setup:
     npx --yes "{{ skills }}"
 
 # Everything CI checks
-check: recipes mesh-tests guard docs
+check: quick mesh-tests
+
+# The checks that take seconds, which CI runs on every change. scripts/changed.py says when it runs the others
+quick: recipes guard docs
 
 # Format of the recipes and of the icons, and their tests
 recipes:
