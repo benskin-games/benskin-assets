@@ -1,6 +1,6 @@
 length_m = 5.26
 triangles = 9100
-light = 3000
+light = 900
 light_scraps = 0.3  # the small things on the tables go, not the tables
 light_largest = true
 texture = 512
