@@ -25,8 +25,19 @@ WHEELS = {f"wheel_{end}_{side}" for end in ("front", "rear") for side in ("left"
 BUILT = "prop-tricycle"
 
 
+OTHER_WHEELS = {
+    "prop-tricycle": {"wheel_front", "wheel_rear_left", "wheel_rear_right"},
+    "handcart": {"wheel_left", "wheel_right"},
+}
+
+
 def wheels_of(name):
-    return {"wheel_front", "wheel_rear_left", "wheel_rear_right"} if name == "prop-tricycle" else WHEELS
+    return OTHER_WHEELS.get(name, WHEELS)
+
+
+def lamps_of(name):
+    """A man pushes the handcart, and it has no lamp."""
+    return set() if name == "handcart" else {HEADLAMP, TAIL_LAMP}
 
 
 class Shapes(unittest.TestCase):
@@ -68,7 +79,7 @@ class Shapes(unittest.TestCase):
 
     def test_every_vehicle_has_its_wheels_and_its_lamps(self):
         for name, (parts, turns) in self.vehicles.items():
-            self.assertEqual(parts.keys(), {"body", HEADLAMP, TAIL_LAMP} | wheels_of(name), name)
+            self.assertEqual(parts.keys(), {"body"} | lamps_of(name) | wheels_of(name), name)
             self.assertEqual(turns.keys(), wheels_of(name), name)
 
     def test_a_wheel_stands_on_the_ground_and_nothing_is_below_it(self):
@@ -84,8 +95,16 @@ class Shapes(unittest.TestCase):
 
     def test_the_lamps_are_at_their_ends(self):
         for name, (parts, _) in self.vehicles.items():
+            if not lamps_of(name):
+                continue
             self.assertLess(parts[HEADLAMP][:, 0].max(), parts["body"][:, 0].min() * 0.5, name)
             self.assertGreater(parts[TAIL_LAMP][:, 0].min(), parts["body"][:, 0].max() * 0.8, name)
+
+    def test_the_bar_of_the_handcart_is_where_the_pusher_holds_it(self):
+        points = self.vehicles["handcart"][0]["body"]
+        near = points[np.hypot(points[:, 0] - 0.98, points[:, 2] - 0.95) < 0.04]
+        self.assertLess(near[:, 1].min(), -0.2)
+        self.assertGreater(near[:, 1].max(), 0.2)
 
     def test_every_coat_has_its_colours(self):
         for name, (_, _, coats) in FLEET.items():
@@ -126,7 +145,7 @@ class BuiltVehicle(unittest.TestCase):
 
     def test_all_three_have_the_same_parts_in_the_same_places(self):
         fine, plain, light = (self.parts(file) for file in self.files.values())
-        self.assertEqual(fine.keys(), {"body", HEADLAMP, TAIL_LAMP} | wheels_of(BUILT))
+        self.assertEqual(fine.keys(), {"body"} | lamps_of(BUILT) | wheels_of(BUILT))
         for other in (plain, light):
             self.assertEqual(fine.keys(), other.keys())
             for name in fine:
