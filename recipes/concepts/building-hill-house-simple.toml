@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "A small pink house on a wall of rough stones, as on the hills of Yaoundé. Steps climb along the wall to a veranda with a green rail, under a low roof of old brown sheets. This is the light copy of the model, for phones and browsers."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["laterite", "sheet_metal", "foliage", "wall_cream", "asphalt"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
