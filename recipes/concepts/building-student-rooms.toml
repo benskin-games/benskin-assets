@@ -1,0 +1,16 @@
+series = "building"
+status = "approved"
+version = 1
+
+subject = "Rooms to rent for students on three floors: coloured doors on open galleries, washing on the rails, outside stairs and a water tank. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["wall_cream", "street_lamp", "ripe_plantain", "cloth_blue", "bike_red", "foliage", "laterite", "laterite_wet", "sheet_metal", "asphalt"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

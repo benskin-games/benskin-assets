@@ -1,10 +1,18 @@
+import struct
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
-from check_recipes import mesh_problems, problems, sound_file_problems, sound_problems
+from check_recipes import (
+    material_file_problems,
+    material_problems,
+    mesh_problems,
+    problems,
+    sound_file_problems,
+    sound_problems,
+)
 
 PALETTE = {"laterite"}
 
@@ -44,6 +52,56 @@ class MeshProblems(unittest.TestCase):
     def test_refuses_any_other_size(self):
         for size in (0, 32, 1000, 4096, 512.0, "512", True):
             self.assertEqual(len(mesh_problems({"texture_px": size})), 1, size)
+
+
+    def test_refuses_an_unknown_material_and_fields_that_do_nothing_with_one(self):
+        self.assertEqual(mesh_problems({"material": "village"}, {"village"}), [])
+        self.assertEqual(mesh_problems({"material": "town"}, {"village"}), ["material town has no recipe in recipes/materials"])
+        self.assertEqual(
+            mesh_problems({"material": "village", "light": 900}, {"village"}), ["light does nothing on a mesh with a material"]
+        )
+
+
+def material(**changes):
+    base = {
+        "about": "Old boards", "pixels_per_metre": 853, "licence": "CC0-1.0", "terms": [], "sources": ["a"],
+        "bands": {"wood": [0, 2000], "tin": [2000, 48]},
+    }
+    return base | changes
+
+
+class MaterialProblems(unittest.TestCase):
+    def test_accepts_bands_that_fill_the_picture(self):
+        self.assertEqual(material_problems(material()), [])
+
+    def test_refuses_bands_that_overlap_or_leave_a_gap(self):
+        self.assertEqual(material_problems(material(bands={"wood": [0, 2000], "tin": [1990, 58]})), ["band tin starts at 1990, not at 2000"])
+        self.assertEqual(material_problems(material(bands={"wood": [0, 2000]})), ["the bands end at 2000, not at 2048"])
+
+    def test_refuses_a_picture_without_its_sources(self):
+        self.assertEqual(material_problems(material(sources=[])), ["sources is empty"])
+        incomplete = material()
+        del incomplete["licence"]
+        self.assertEqual(material_problems(incomplete), ["missing field licence"])
+
+    def test_pairs_each_recipe_with_its_three_sizes(self):
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+
+            def picture(file, side):
+                (folder / file).write_bytes(b"\x89PNG\r\n\x1a\n" + bytes(8) + struct.pack(">II", side, side))
+
+            picture("village-256.png", 256)
+            picture("village-1024.png", 512)
+            picture("town-256.png", 256)
+            self.assertEqual(
+                material_file_problems({"village"}, folder),
+                [
+                    "materials/village-2048.png is missing",
+                    "materials/town-256.png has no recipe",
+                    "materials/village-1024.png is not a PNG of 1024 pixels",
+                ],
+            )
 
 
 def sound(**changes):

@@ -1,0 +1,13 @@
+length_m = 10.405
+triangles = 7000
+light = 3000
+light_scraps = 0.6  # the lashings go, so that every plank of the road stays
+texture = 64
+texture_px = 64
+keep_colours = true  # one plain square for each shade
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+settings = { shades = 64 }
