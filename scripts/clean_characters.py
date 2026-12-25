@@ -20,6 +20,7 @@ from mesh_tools.colours import to_lab, to_srgb
 from mesh_tools.fewer import lighten
 from mesh_tools.shape import Rejected
 from mesh_tools.skeleton import MOST_BONES, load_character
+from mesh_tools.stance import SIDES, open_stance, shoe_direction
 from mesh_tools.texture import (
     ORIGINAL_SIZE,
     covered_texels,
@@ -125,11 +126,17 @@ def clean(source, target, recipe):
             raise Rejected(f"the coat {name} has no file {path.name}")
     triangles = check_body(skeleton, body, recipe)
     originals, small, span = clean_texture(body, width, coats.values())
+    stance = recipe.get("stance", "as-made")
+    if stance not in ("as-made", "open"):
+        raise Rejected(f"no stance is called {stance}: choose as-made or open")
+    shoes = {side: shoe_direction(body, side) for side in SIDES} if stance == "open" else None
     clips = {}
     for name, wanted in sorted(recipe["clips"].items()):
         if name not in actions:
             raise Rejected(f"the file has no clip {name}")
         clips[name] = clean_clip(skeleton, name, actions[name], wanted)
+        if shoes:
+            clips[name] = open_stance(skeleton, clips[name], name, shoes)
     write_clips(skeleton, clips)
 
     body.name = body.data.name = source.stem

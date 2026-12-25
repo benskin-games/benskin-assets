@@ -116,6 +116,7 @@ skeleton, its shape and the colours of its texture.
 | `height_m` | The real height, in metres |
 | `texture` | The side of the texture inside the clean mesh. 512 when it is absent |
 | `skeleton` | `person`, `four-legs` or `bird`. `person` when it is absent |
+| `stance` | `open` for the men and the boys: see [The open stance](#the-open-stance). `as-made` when it is absent |
 | `light` | The most triangles of a second file, `<model>-light.glb`, for the slowest phones. It has the same bones, clips and texture layout, so the coats fit it too. A finger that is a piece of its own keeps all its triangles |
 | `coats` | More textures for the same mesh. `black` is `models/<model>-black.png`, with 2048 pixels and the layout of the GLB |
 | `[clips]` | The movements to keep, by their name in the source file |
@@ -190,6 +191,21 @@ triangles. The game picks one coat for each person that it shows.
 | `rider-rival` | `black`, `blue`, `plantain`, `green` |
 | `rider-woman` | `red`, `blue`, `green` |
 | `stall-owner` | `indigo`, `sunday`, `clay` |
+
+### The open stance
+
+Men in Cameroon rarely stand or walk with their feet together, but the clips of Meshy do. `just meshes`
+corrects them when a recipe says `stance = "open"`. The models in `models/` stay as they are.
+
+| Clips | Between the ankles, as a share of the width of the hips | Each foot points outwards by |
+|---|---|---|
+| `stand`, `stand_carry`, `wait`, `wait_carry`, `wave`, `pay`, `catch_breath` | 1.8 | 30 degrees |
+| `walk`, `walk_carry`, `push` | 1.35 | 24 degrees |
+| `run`, `run_carry`, `run_tired` | 1.0 | 16 degrees |
+
+These are the least: a clip with wider feet keeps them. The whole clip moves by the same amount, so the
+length of a step stays, and the feet do not slide. The other clips, such as those on the bike, stay as
+they are.
 
 ## A mesh with named parts
 

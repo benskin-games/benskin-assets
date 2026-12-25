@@ -1,4 +1,5 @@
 height_m = 1.80
+stance = "open"
 triangles = 4400
 light = 2000
 texture = 512
