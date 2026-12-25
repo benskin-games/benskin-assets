@@ -1,0 +1,33 @@
+# The photos of real ground that the game takes its grain from. `scripts/pack_grounds.py` turns them
+# into grounds/ground-512.png and grounds/ground-1024.png, one photo under the other in this order.
+# Each source gives its files for any use, without a condition: CC0.
+#
+# `flatten` is the share of the large light and dark stains that goes away, from 0 to 1. A stain
+# would show where the photo repeats.
+licence = "CC0-1.0"
+terms = ["https://docs.ambientcg.com/license/", "https://polyhaven.com/license"]
+
+[[photo]]
+name = "asphalt"
+source = "https://ambientcg.com/view?id=Asphalt031"
+flatten = 0.9
+
+[[photo]]
+name = "broken-asphalt"
+source = "https://ambientcg.com/view?id=Asphalt021"
+flatten = 0.7
+
+[[photo]]
+name = "earth"
+source = "https://polyhaven.com/a/red_laterite_soil_stones"
+flatten = 0.8
+
+[[photo]]
+name = "paving"
+source = "https://ambientcg.com/view?id=PavingStones072"
+flatten = 0.35
+
+[[photo]]
+name = "grass"
+source = "https://ambientcg.com/view?id=Grass004"
+flatten = 0.8
