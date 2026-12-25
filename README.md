@@ -13,6 +13,8 @@ the files, and the prompts, palette, providers and licences behind them.
 | `concepts/` | The images, as `<recipe name>.png` |
 | `icons/` | The icons of the interface, as SVG |
 | `style/` | The palette, the font and the text sizes |
+| `recipes/materials/` | The pictures that several models share, with their free photos and licence |
+| `materials/` | These pictures, in three sizes |
 | `models/` | The meshes from Meshy that a person chose, as `<recipe name>.glb` |
 | `models/alternatives/` | Good meshes that the game does not use. The file beside each one says why. `just meshes` skips them |
 | `sounds/` | The sounds that a person chose by listening, as `<recipe name>.ogg` |
@@ -29,5 +31,5 @@ the files, and the prompts, palette, providers and licences behind them.
 
 Recipes, images, icons, meshes and sounds: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 Scripts: [MIT](LICENSE-MIT).
-Photos in `grounds/` and `walls/`: [CC0](https://creativecommons.org/publicdomain/zero/1.0/), as their sources.
+Photos in `grounds/`, `walls/` and `materials/`: [CC0](https://creativecommons.org/publicdomain/zero/1.0/), as their sources.
 The font is not in this repository. It has its own licence: see `style/type.toml`.

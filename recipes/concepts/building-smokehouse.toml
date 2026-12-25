@@ -2,9 +2,9 @@ series = "building"
 status = "draft"
 version = 0
 
-subject = "An open shed with two clay ovens where fish is smoked. This is a picture of the model."
-style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
-colours = ["bike_red", "charcoal", "cloth_blue", "foliage", "laterite", "laterite_dust", "laterite_wet", "ripe_plantain", "sheet_metal", "sky_day", "street_lamp", "wall_cream"]
+subject = "A small shed where fish is smoked on wire over drums that are cut open, with a heap of firewood. After photos of Kribi and Limbe."
+style = "Realistic 3D game model with real shapes and photographed materials that are old and worn, no logo."
+colours = ["laterite", "laterite_wet", "sheet_metal", "charcoal"]
 
 [provider]
 name = "blender"

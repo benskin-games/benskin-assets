@@ -1,13 +1,9 @@
-length_m = 6.400
-triangles = 10500
-light = 2400
-light_scraps = 0.18
-texture = 64
-texture_px = 64
-keep_colours = true  # one plain square for each shade
+length_m = 5.280
+triangles = 7800
+material = "fishing-village"
 
 [provider]
 name = "blender"
 api = "script"
 model = "5.2.6"
-settings = { shades = 64 }
+settings = {}

@@ -32,6 +32,7 @@ One TOML file in `recipes/meshes/` describes one mesh. It has the name of its co
 | `keep_colours` | true or false | Optional. `true` keeps the colours of the texture that a person approved, such as rust and dirt |
 | `round` | true or false | Optional. `true` lets the light flow over each part whose faces all turn less than 80 degrees, such as a fruit. The other parts keep flat faces |
 | `coats` | list or table | Optional. Other colours for the same mesh: see [The coats of a mesh](#the-coats-of-a-mesh) |
+| `material` | text | Optional. The shared picture that the mesh wears: see [A shared picture](#a-shared-picture) |
 | `provider` | table | `name`, `api`, `model` and `settings` that made the mesh |
 
 A character has `height_m` in place of `length_m`: see [A character](#a-character).
@@ -43,6 +44,33 @@ would melt. The buildings of the hill quarter have one.
 `just meshes` reads the `colours` of the concept recipe, and every field but `provider` and
 `texture_px`. The game reads `texture_px`. Without it, a model whose name starts with `bike` or
 `sign` goes up to 1024 pixels, and any other up to 512. `just recipes` checks its value.
+
+## A shared picture
+
+Several models can wear one picture, so a whole quarter costs the memory of one. One TOML file in
+`recipes/materials/` describes the picture, and `materials/` holds it in three sizes.
+
+| File | For |
+|---|---|
+| `materials/<name>-2048.png` | Computers |
+| `materials/<name>-1024.png` | Phones and browsers |
+| `materials/<name>-256.png` | The light level |
+
+| Field | Type | Meaning |
+|---|---|---|
+| `about` | text | What the picture shows |
+| `pixels_per_metre` | number | How sharp it is on a model, at 2048 pixels |
+| `licence`, `terms` | text, list | The licence of the photos, and where it stands |
+| `sources` | list | The page of each photo |
+| `bands` | table | The first row and the number of rows of each material, from the top, at 2048 pixels |
+
+A band repeats from left to right, so a long board needs no stretching. The bands fill the picture from top to
+bottom. `just recipes` checks this, and the size of the files.
+
+A mesh with a `material` holds no picture, and has its real size before `just meshes`. That step checks
+its length, triangles and holes, keeps its layout, and moves nothing. So a light copy
+that lost a rod still stands where the whole model stands. The fields for colours, coats, parts and light copies do nothing there,
+and `just recipes` refuses them.
 
 ## A sound
 
@@ -471,19 +499,17 @@ whole models. The barrier, both stalls, the chairs and the plastic table break i
 
 ### The fishing village
 
-After photos of Lake Bambalang and of a fishing port in the forest. The boats lie along `x`, with their front at `-x`.
+After photos of Kribi and Limbe. The boats lie along `x`, with their front at `-x`.
 
 | Group | Models |
 |---|---|
-| Boats | `prop-canoe`, `prop-canoe-motor`, `prop-canoe-repair` on its trestles |
-| Work | `prop-net-rack`, `prop-fish-rack`, `prop-fish-traps`, `prop-fish-basins` |
-| Plants | `prop-plant-reeds`, `prop-plant-lilies` |
-| Buildings | `building-fisher-hut` and `building-fisher-hut-2`, `building-smokehouse`, `building-landing-hall`, `building-jetty` |
+| Homes | `building-fisher-house`, `building-fisher-house-2` |
+| Work | `building-fish-shelter`, `building-smokehouse`, `building-beach-bar`, `prop-net-heap` |
+| Boats | `prop-fishing-boat`, `prop-fishing-boat-2`, `prop-fishing-boat-upturned` |
+| Landmark | `building-lighthouse` |
 
-Each has a light copy for the slowest phones, also the buildings. The metal roofs are real corrugated sheets.
-
-`prop-plant-lilies` floats: put its origin on the surface of the water. The origin of `building-jetty`
-is on the bottom, 1.2 m under its planks.
+They all wear the shared picture `fishing-village`: see [A shared picture](#a-shared-picture). Each has a light
+copy, `<model>-simple`, which wears the same picture and stands on the same place.
 
 ### The landmarks
 
@@ -496,7 +522,7 @@ Each neighbourhood has one landmark that a player sees from far.
 | Bus station | `building-station-gate`: vehicles pass through the gate, 8 m wide and 5 m high | 18.4 m |
 | Crossroads | `building-monument` | 14.6 m |
 | Lowland | `prop-kapok-tree` | 22.5 m |
-| Fishing village | `building-landing-hall`: an open hall, and an ice tower with a blue fish | 17.8 m |
+| Fishing village | `building-lighthouse` | 15 m |
 
 ### The bridges
 
