@@ -446,6 +446,24 @@ Each version has its own concept image. The longest side on the ground is for th
 The back of a house is plain, so place it away from the road. `building-half-finished-home` has people in it,
 and `building-unfinished` has nobody.
 
+### The ministries
+
+Eight models after photos of ministries and public buildings in Yaoundé. None shows any writing or coat of arms.
+
+A long building comes in two files of at most 12,000 triangles: its body, and `<model>-detail` with its
+windows, posts and rails. Put the second at the place below, seen from the middle of the first, with `y` up.
+
+| Thing | Model | Longest side | Place of `-detail`, in metres |
+|---|---|---|---|
+| Tower with thirteen floors, 58 m high | `building-ministry-tower` | 22.8 m | |
+| Ministry with a folded roof | `building-ministry-slab` | 35.8 m | 0.003, -0.001, -0.042 |
+| Ministry between two blue towers | `building-ministry-slab-2` | 37.9 m | 0.004, 0, -0.094 |
+| Office behind blades of burnt clay | `building-ministry-office` | 26.2 m | 0.004, -0.003, -0.063 |
+| Old administration, with a roof of corrugated iron | `building-ministry-office-2` | 26.7 m | -0.005, -0.003, -0.059 |
+| Round council hall | `building-council-hall` | 23.2 m | |
+| Railings with one pillar, for one side of a gate | `building-railings` | 4.1 m | |
+| Middle of a roundabout, with three carved poles | `building-carved-poles` | 10 m | |
+
 ### Places and sizes
 
 - `building-veranda`: the bike rides along `x`, between the wall and the posts. The way is 2.3 m wide, with a
