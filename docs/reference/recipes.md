@@ -452,14 +452,16 @@ Eight models after photos of campuses in Yaoundé. None shows any writing.
 
 | Thing | Model | Longest side |
 |---|---|---|
-| Faculty with a clock tower, 21 m high | `building-faculty` | 31.8 m |
-| Lecture hall with ochre walls | `building-lecture-hall` | 26.4 m |
-| Lecture hall of stone, with the plan of a fan | `building-lecture-hall-2` | 20.4 m |
+| Faculty with a clock tower, 22 m high | `building-faculty` | 32.2 m |
+| Lecture hall with ochre walls | `building-lecture-hall` | 26.6 m |
+| Lecture hall of stone, with the plan of a fan | `building-lecture-hall-2` | 20.6 m |
 | Round concrete roofs, where students sit | `building-mushroom-roofs` | 11.2 m |
-| Rooms for students, on three floors | `building-student-rooms` | 21.3 m |
+| Rooms for students, on three floors | `building-student-rooms` | 21.5 m |
 | Hut for copies | `building-copy-shop` | 4.6 m |
 | Gate of the campus, with 9 m between its feet | `building-campus-gate` | 25.4 m |
-| Notice board | `prop-notice-board` | 3.5 m |
+| Notice board | `prop-notice-board` | 3.6 m |
+
+Their roofs are corrugated sheets, with real waves. Each model has a light copy.
 
 ### Places and sizes
 
