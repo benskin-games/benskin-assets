@@ -36,6 +36,10 @@ One TOML file in `recipes/meshes/` describes one mesh. It has the name of its co
 
 A character has `height_m` in place of `length_m`: see [A character](#a-character).
 
+A model can also have a light copy that somebody made by hand. That copy is a file of its own, with
+its own recipes, and its name ends with `-simple`. It keeps the ribs of a roof and the frames of windows, which `light`
+would melt. The buildings of the hill quarter have one.
+
 `just meshes` reads the `colours` of the concept recipe, and every field but `provider` and
 `texture_px`. The game reads `texture_px`. Without it, a model whose name starts with `bike` or
 `sign` goes up to 1024 pixels, and any other up to 512. `just recipes` checks its value.
@@ -381,6 +385,7 @@ towards `-y`. A vehicle looks towards `-x`, as the bike does.
 | Street life | See [Street life](#street-life) |
 | Buildings | `building-*`: `tin-house`, `shop`, `bar`, `two-storey`, `flats`, `unfinished`, `villa`, `kitchen`, `kiosk`, `wall`, `barbed-wall`, `gate`, `repair-shop`, `veranda`, `bank`, `glass-office`, `police-hut`, `guard-booth`, `scrapyard` |
 | Houses | See [The houses](#the-houses) |
+| Factories | `building-*`: `power-station`, `transformer-yard`, `fuel-tanks`, `warehouse`, `warehouse-2`, `bottling-works`, `factory`. The power station follows photos of the one at Dibamba, near Douala |
 | In a hand | `prop-student-papers`, `prop-driver-papers`, `prop-torch` |
 | Back yard | `prop-washing-line`, `prop-cooking-pot`, `prop-cooking-fire` |
 | Bike | `prop-tool-box`, `prop-spanner`, `prop-padlock` |
@@ -492,6 +497,18 @@ Each neighbourhood has one landmark that a player sees from far.
 | Crossroads | `building-monument` | 14.6 m |
 | Lowland | `prop-kapok-tree` | 22.5 m |
 | Fishing village | `building-landing-hall`: an open hall, and an ice tower with a blue fish | 17.8 m |
+
+### The bridges
+
+A bridge lies along x, with its middle at the origin. The level of the road is at height 0, and the
+piles go under the bed of the river.
+
+| Bridge | Long model | Short model | Road |
+|---|---|---|---|
+| Wood, 3.8 m wide | `building-bridge-wood`, 18.4 m | `building-bridge-wood-short`, 10.4 m | Its own planks |
+| Wood for a path, 1.6 m wide | `building-bridge-path-long`, 26 m | `building-bridge-path`, 18.4 m | Its own planks |
+| Stone | `building-bridge-stone`, 18.4 m | `building-bridge-stone-short`, 10.4 m | The game draws paving stones on it |
+| Concrete | `building-bridge-tar`, 18.4 m | `building-bridge-tar-short`, 10.4 m | The game draws tar on it |
 
 ## The people and animals who cross the street
 
