@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "The gate of a university: two legs of marble that lean out, a beam with the sign of an open book and no writing, the house of the guard, and a sliding gate that stands open. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["wall_cream", "sheet_metal", "bike_red", "cloth_blue", "ripe_plantain", "asphalt", "charcoal"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
