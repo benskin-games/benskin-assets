@@ -1,0 +1,9 @@
+length_m = 9.220
+triangles = 2600
+material = "scrapyard"
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+settings = {}
