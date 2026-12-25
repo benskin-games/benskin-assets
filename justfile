@@ -37,6 +37,7 @@ mesh-tests:
     {{ blender }} tests/blender/test_build_bike.py
     {{ blender }} tests/blender/test_clean_vehicles.py
     {{ blender }} tests/blender/test_mesh_tools.py
+    {{ blender }} tests/blender/test_finer.py
     {{ blender }} tests/blender/test_clean_characters.py
     {{ blender }} tests/blender/test_clean_zebu.py
     {{ blender }} tests/blender/test_gestures.py
