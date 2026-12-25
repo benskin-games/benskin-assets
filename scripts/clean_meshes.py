@@ -34,9 +34,13 @@ from mesh_tools.texture import (
 TEXTURE_SIZE, TEXTURE_LIMIT = 256, 1024
 # Plain distance in CIELAB. People judge with CIEDE2000, and a limit of 5.
 COLOUR_LIMIT = 3
+# How far a mesh with a material may be from the length of its recipe, in metres.
+LENGTH_ERROR = 0.01
 
 
 def clean(source, target, recipe, expected, palette):
+    if "material" in recipe:
+        return wear_material(source, target, recipe)
     width = recipe.get("texture", TEXTURE_SIZE)
     if width not in (64, 128, 256, 512, TEXTURE_LIMIT):
         raise Rejected(f"a texture of {width} pixels: it must be a power of two from 64 to {TEXTURE_LIMIT}")
@@ -88,6 +92,32 @@ def clean(source, target, recipe, expected, palette):
         triangles = f"{triangles} and {save_light(light, target, recipe['light'], recipe.get('light_scraps', 0), plain)}"
     sides = " x ".join(f"{side:.2f}" for side in size)
     return f"{triangles} triangles, {count} parts, {sides} m, {target.stat().st_size} bytes, texture over {span} m"
+
+
+def wear_material(source, target, recipe):
+    """Cleans a mesh that wears a shared picture of materials/. The picture stays outside, so the layout may repeat."""
+    picture = source.parent.parent / f"materials/{recipe['material']}-{ORIGINAL_SIZE}.png"
+    if not picture.exists():
+        raise Rejected(f"the material {recipe['material']} has no file {picture.name}")
+    thing, mesh = load(source)
+    if bpy.data.images:
+        raise Rejected("a mesh with a material must not hold a picture")
+    if mesh.loops.layers.uv.active is None:
+        raise Rejected("expected a texture layout")
+    triangles = check_shape(mesh, recipe["triangles"])
+    points = np.array([vert.co for vert in mesh.verts])
+    size = np.ptp(points, axis=0)
+    # A light copy that lost a rod must stay where the whole model stands, so nothing moves here.
+    if abs(size[:2].max() - recipe["length_m"]) > LENGTH_ERROR or abs(points[:, 2].min()) > LENGTH_ERROR:
+        raise Rejected(f"it is {size[:2].max():.3f} m long and starts at {points[:, 2].min():.3f} m: a mesh with a material has its real size and stands on the ground")
+    count = len(find_parts(mesh))
+    mesh.to_mesh(thing.data)
+    mesh.free()
+    thing.data.materials[0].name = recipe["material"]
+    target.parent.mkdir(parents=True, exist_ok=True)
+    bpy.ops.export_scene.gltf(filepath=str(target), export_format="GLB", export_animations=False)
+    sides = " x ".join(f"{side:.2f}" for side in size)
+    return f"{triangles} triangles, {count} parts, {sides} m, {target.stat().st_size} bytes, wears {recipe['material']}"
 
 
 def coat_file(model, coat):

@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "A factory of bricks with a roof like the teeth of a saw, glass on the steep sides, and a round chimney of bricks. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no logo."
+colours = ["laterite", "laterite_dust", "sheet_metal", "sky_day", "charcoal"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

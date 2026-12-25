@@ -1,0 +1,16 @@
+series = "building"
+status = "approved"
+version = 1
+
+subject = "The gate of a town stadium: two booths that sell tickets, an open metal gate, and an arch with a football on it above a board that says STADE. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["wall_cream", "foliage", "charcoal", "sheet_metal", "cloth_blue", "street_lamp", "ripe_plantain", "bike_red"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

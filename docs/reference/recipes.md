@@ -32,13 +32,45 @@ One TOML file in `recipes/meshes/` describes one mesh. It has the name of its co
 | `keep_colours` | true or false | Optional. `true` keeps the colours of the texture that a person approved, such as rust and dirt |
 | `round` | true or false | Optional. `true` lets the light flow over each part whose faces all turn less than 80 degrees, such as a fruit. The other parts keep flat faces |
 | `coats` | list or table | Optional. Other colours for the same mesh: see [The coats of a mesh](#the-coats-of-a-mesh) |
+| `material` | text | Optional. The shared picture that the mesh wears: see [A shared picture](#a-shared-picture) |
 | `provider` | table | `name`, `api`, `model` and `settings` that made the mesh |
 
 A character has `height_m` in place of `length_m`: see [A character](#a-character).
 
+A model can also have a light copy that somebody made by hand. That copy is a file of its own, with
+its own recipes, and its name ends with `-simple`. It keeps the ribs of a roof and the frames of windows, which `light`
+would melt. The buildings of the hill quarter have one.
+
 `just meshes` reads the `colours` of the concept recipe, and every field but `provider` and
 `texture_px`. The game reads `texture_px`. Without it, a model whose name starts with `bike` or
 `sign` goes up to 1024 pixels, and any other up to 512. `just recipes` checks its value.
+
+## A shared picture
+
+Several models can wear one picture, so a whole quarter costs the memory of one. One TOML file in
+`recipes/materials/` describes the picture, and `materials/` holds it in three sizes.
+
+| File | For |
+|---|---|
+| `materials/<name>-2048.png` | Computers |
+| `materials/<name>-1024.png` | Phones and browsers |
+| `materials/<name>-256.png` | The light level |
+
+| Field | Type | Meaning |
+|---|---|---|
+| `about` | text | What the picture shows |
+| `pixels_per_metre` | number | How sharp it is on a model, at 2048 pixels |
+| `licence`, `terms` | text, list | The licence of the photos, and where it stands |
+| `sources` | list | The page of each photo |
+| `bands` | table | The first row and the number of rows of each material, from the top, at 2048 pixels |
+
+A band repeats from left to right, so a long board needs no stretching. The bands fill the picture from top to
+bottom. `just recipes` checks this, and the size of the files.
+
+A mesh with a `material` holds no picture, and has its real size before `just meshes`. That step checks
+its length, triangles and holes, keeps its layout, and moves nothing. So a light copy
+that lost a rod still stands where the whole model stands. The fields for colours, coats, parts and light copies do nothing there,
+and `just recipes` refuses them.
 
 ## A sound
 
@@ -381,6 +413,7 @@ towards `-y`. A vehicle looks towards `-x`, as the bike does.
 | Street life | See [Street life](#street-life) |
 | Buildings | `building-*`: `tin-house`, `shop`, `bar`, `two-storey`, `flats`, `unfinished`, `villa`, `kitchen`, `kiosk`, `wall`, `barbed-wall`, `gate`, `repair-shop`, `veranda`, `bank`, `glass-office`, `police-hut`, `guard-booth`, `scrapyard` |
 | Houses | See [The houses](#the-houses) |
+| Factories | `building-*`: `power-station`, `transformer-yard`, `fuel-tanks`, `warehouse`, `warehouse-2`, `bottling-works`, `factory`. The power station follows photos of the one at Dibamba, near Douala |
 | In a hand | `prop-student-papers`, `prop-driver-papers`, `prop-torch` |
 | Back yard | `prop-washing-line`, `prop-cooking-pot`, `prop-cooking-fire` |
 | Bike | `prop-tool-box`, `prop-spanner`, `prop-padlock` |
@@ -446,6 +479,23 @@ Each version has its own concept image. The longest side on the ground is for th
 The back of a house is plain, so place it away from the road. `building-half-finished-home` has people in it,
 and `building-unfinished` has nobody.
 
+### The university
+
+Eight models after photos of campuses in Yaoundé. None shows any writing.
+
+| Thing | Model | Longest side |
+|---|---|---|
+| Faculty with a clock tower, 22 m high | `building-faculty` | 32.2 m |
+| Lecture hall with ochre walls | `building-lecture-hall` | 26.6 m |
+| Lecture hall of stone, with the plan of a fan | `building-lecture-hall-2` | 20.6 m |
+| Round concrete roofs, where students sit | `building-mushroom-roofs` | 11.2 m |
+| Rooms for students, on three floors | `building-student-rooms` | 21.5 m |
+| Hut for copies | `building-copy-shop` | 4.6 m |
+| Gate of the campus, with 9 m between its feet | `building-campus-gate` | 25.4 m |
+| Notice board | `prop-notice-board` | 3.6 m |
+
+Their roofs are corrugated sheets, with real waves. Each model has a light copy.
+
 ### Places and sizes
 
 - `building-veranda`: the bike rides along `x`, between the wall and the posts. The way is 2.3 m wide, with a
@@ -464,6 +514,20 @@ and `building-unfinished` has nobody.
 whole models. The barrier, both stalls, the chairs and the plastic table break into pieces: see
 [A mesh that breaks](#a-mesh-that-breaks).
 
+### The fishing village
+
+After photos of Kribi and Limbe. The boats lie along `x`, with their front at `-x`.
+
+| Group | Models |
+|---|---|
+| Homes | `building-fisher-house`, `building-fisher-house-2` |
+| Work | `building-fish-shelter`, `building-smokehouse`, `building-beach-bar`, `prop-net-heap` |
+| Boats | `prop-fishing-boat`, `prop-fishing-boat-2`, `prop-fishing-boat-upturned` |
+| Landmark | `building-lighthouse` |
+
+They all wear the shared picture `fishing-village`: see [A shared picture](#a-shared-picture). Each has a light
+copy, `<model>-simple`, which wears the same picture and stands on the same place.
+
 ### The landmarks
 
 Each neighbourhood has one landmark that a player sees from far.
@@ -475,6 +539,19 @@ Each neighbourhood has one landmark that a player sees from far.
 | Bus station | `building-station-gate`: vehicles pass through the gate, 8 m wide and 5 m high | 18.4 m |
 | Crossroads | `building-monument` | 14.6 m |
 | Lowland | `prop-kapok-tree` | 22.5 m |
+| Fishing village | `building-lighthouse` | 15 m |
+
+### The bridges
+
+A bridge lies along x, with its middle at the origin. The level of the road is at height 0, and the
+piles go under the bed of the river.
+
+| Bridge | Long model | Short model | Road |
+|---|---|---|---|
+| Wood, 3.8 m wide | `building-bridge-wood`, 18.4 m | `building-bridge-wood-short`, 10.4 m | Its own planks |
+| Wood for a path, 1.6 m wide | `building-bridge-path-long`, 26 m | `building-bridge-path`, 18.4 m | Its own planks |
+| Stone | `building-bridge-stone`, 18.4 m | `building-bridge-stone-short`, 10.4 m | The game draws paving stones on it |
+| Concrete | `building-bridge-tar`, 18.4 m | `building-bridge-tar-short`, 10.4 m | The game draws tar on it |
 
 ## The people and animals who cross the street
 
