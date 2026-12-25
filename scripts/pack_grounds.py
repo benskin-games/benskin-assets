@@ -1,4 +1,4 @@
-"""Packs the photos of recipes/grounds.toml into the two pictures that the game reads.
+"""Packs the photos of recipes/grounds.toml into the pictures that the game reads.
 
 Each photo becomes a square of four numbers: how light it is, how high it stands, and which way it
 leans along x and z. The colours come from the game. Needs Pillow and numpy, and downloads about
@@ -69,12 +69,12 @@ def packed(photo: list[Image.Image], flatten: float, size: int) -> np.ndarray:
 
 def main() -> None:
     recipe = tomllib.loads((ROOT / "recipes/grounds.toml").read_text())
-    photos = [(maps(photo["source"]), photo["flatten"]) for photo in recipe["photo"]]
-    for size in SIZES:
-        layers = [packed(photo, flatten, size) for photo, flatten in photos]
-        path = ROOT / f"grounds/ground-{size}.png"
-        Image.fromarray(np.concatenate(layers)).save(path)
-        print(path.relative_to(ROOT))
+    for photo in recipe["photo"]:
+        files = maps(photo["source"])
+        for size in SIZES:
+            path = ROOT / f"grounds/{photo['name']}-{size}.png"
+            Image.fromarray(packed(files, photo["flatten"], size)).save(path)
+            print(path.relative_to(ROOT))
 
 
 if __name__ == "__main__":
