@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "The entrance of a hospital for emergencies: a low house, sliding doors, and a wide roof with red edges that says URGENCES. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, clean silhouette."
+colours = ["wall_cream", "cloth_blue", "bike_red", "sky_day", "asphalt", "sheet_metal"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

@@ -524,6 +524,24 @@ Each version has its own concept image. The longest side on the ground is for th
 The back of a house is plain, so place it away from the road. `building-half-finished-home` has people in it,
 and `building-unfinished` has nobody.
 
+### The hospital and the schools
+
+Twelve models. Photos of hospitals and schools in Cameroon gave the ideas, but none copies a real building.
+Their words are painted in French. The two largest have a worn surface.
+
+| Thing | Models | Length |
+|---|---|---|
+| Main block of the hospital, 22 m high, with a clock and a green cross | `building-hospital` | 39.2 m |
+| Entrance for emergencies, with a wide roof for vehicles | `building-hospital-emergency` | 19 m |
+| Pavilion with beds | `building-hospital-ward` | 23.6 m |
+| Covered way between pavilions. Several stand in a row | `building-hospital-walkway` | 6 m |
+| Gate of the hospital, with 7.5 m between its posts | `building-hospital-gate` | 29.1 m |
+| Pharmacy | `building-pharmacy` | 10.2 m |
+| Large block of the lycée, with two floors | `building-lycee` | 40.9 m |
+| Three old classrooms | `building-classrooms` | 26.7 m |
+| Gate of the lycée, between two giant pencils | `building-lycee-gate` | 22.6 m |
+| Mast with the flag, bell of the school, bed on wheels | `prop-flag-mast`, `prop-school-bell`, `prop-stretcher` | 1.7 to 4 m |
+
 ### The ministries
 
 Seven models after photos of ministries and public buildings in Yaoundé. None shows any writing or coat of arms.

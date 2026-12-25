@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "The gate of a lycée between two giant pencils. A curved beam says LYCÉE CLASSIQUE, and the walls have painted books, a globe and a sun. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, clean silhouette."
+colours = ["ripe_plantain", "laterite_wet", "cloth_blue", "wall_cream", "bike_red", "laterite_dust"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
