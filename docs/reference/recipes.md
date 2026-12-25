@@ -386,12 +386,15 @@ towards `-y`. A vehicle looks towards `-x`, as the bike does.
 | Bike | `prop-tool-box`, `prop-spanner`, `prop-padlock` |
 | Landmarks | See [The landmarks](#the-landmarks) |
 
-Each vehicle has the parts `frame`, `wheel_front_left`, `wheel_front_right`, `wheel_rear_left` and
-`wheel_rear_right`. Left is the left of its driver. A wheel turns around its own `z` in the GLB file.
+Thirteen vehicles have no recipe: see [The vehicles built from shapes](#the-vehicles-built-from-shapes).
+`prop-midibus`, `prop-market-truck`, `prop-timber-truck` and `prop-container-truck` have one. These four
+have the parts `frame`, `wheel_front_left`, `wheel_front_right`, `wheel_rear_left` and `wheel_rear_right`.
+
+For every vehicle, left is the left of its driver. A wheel turns around its own `z` in the GLB file.
 The front wheels steer around their own `y`. A rear wheel of the truck is two tyres on one axle.
 
 `prop-timber-truck` and `prop-container-truck` have four axles: `wheel_middle_1_*` and
-`wheel_middle_2_*` stand between the front and the rear. `prop-tricycle` has one `wheel_front`.
+`wheel_middle_2_*` stand between the front and the rear.
 
 Most vehicles have [coats](#the-coats-of-a-mesh). Three colours of the taxi are those of real towns:
 green for Brazzaville, blue for Pointe-Noire and red for Dolisie, each with a white roof.
@@ -612,3 +615,46 @@ trader and the businesswoman wear a skirt, so they sit sideways with both legs o
 The origin of a passenger is on the ground, 0.60 m behind the origin of the bike.
 
 In the clip `wave`, the passenger stands at the side of the road and calls a moto with the right hand.
+
+## The vehicles built from shapes
+
+`scripts/build_vehicles.py` builds these vehicles from the shapes in `scripts/vehicles/`. No service made
+them, so they cost no credits:
+
+`prop-car`, `prop-taxi`, `prop-police-car`, `prop-hatchback`, `prop-station-wagon`, `prop-suv`, `prop-pickup`,
+`prop-minibus`, `prop-bus`, `prop-truck`, `prop-dump-truck`, `prop-tanker`, `prop-tricycle`.
+
+| File | Holds | Most triangles |
+|---|---|---|
+| `<model>-fine.glb` | Every small part, for who stands beside it | 32,000 for a car, 45,000 for a bus or a truck |
+| `<model>.glb` | The plain model, with a picture of 512 pixels and one that says how each place shines | 2,500 for a car, 3,300 for a bus or a truck, 3,600 for the tricycle |
+| `<model>-light.glb` | The light copy, for the slowest phones and from far | 800 for a car, 960 for a bus or a truck |
+| `<model>.png`, `<model>-<coat>.png` | The whole pictures, with 2048 pixels | |
+| `<model>-<coat>-small.png` | The same coat with 512 pixels | |
+
+All files of a vehicle share the layout of their picture, so each coat fits all three. The picture comes from
+the fine model: the plain one shows the gaps of its doors, its handles and its lamps without triangles.
+
+| Part | Is |
+|---|---|
+| `body` | All but the parts below |
+| `headlamp_glass` | The glass of both headlamps, in front of the body. The game can light it |
+| `tail_lamp` | The red glass of both tail lamps |
+| `wheel_front_left`, `wheel_front_right`, `wheel_rear_left`, `wheel_rear_right` | A wheel with its tyre. `prop-tricycle` has one `wheel_front` |
+
+The origin is on the ground, and the wheels stand on it. Nothing lies below, and no wheel goes through
+the body.
+
+`models/` keeps the whole pictures of the coats that the game shows, because the game brings them from
+there. After a change, copy them from `models/clean/`.
+
+To change a vehicle:
+
+| Change | File |
+|---|---|
+| The measures of a small car | `cars.py`, on the shape of `body.py` |
+| A minibus, a bus or the pickup | `vans.py` |
+| A truck | `trucks.py` |
+| The tricycle | `tricycle.py`, with the front of the player's bike |
+| A colour, a slogan, or how much rust and dust | `looks.py` |
+| The coats that exist, and the most triangles | `fleet.py` |
