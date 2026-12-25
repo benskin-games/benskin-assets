@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "A butcher shop open to the lane: beef on hooks, a tiled counter and a red scale. This is a picture of the model."
+style = "Stylised 3D game concept art, worn plaster and paint with rain streaks and red dust, clean silhouette, no logo."
+colours = ["wall_cream", "bike_red", "sheet_metal", "laterite", "cloth_blue"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = ["https://ambientcg.com/view?id=Concrete031 (CC0-1.0)", "https://ambientcg.com/view?id=PaintedPlaster017 (CC0-1.0)"]

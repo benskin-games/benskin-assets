@@ -1,0 +1,12 @@
+length_m = 5.56
+triangles = 6000
+light = 3000
+light_largest = true
+texture = 512
+texture_px = 1024
+keep_colours = true  # the texture shows worn plaster, rain streaks and dust
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
