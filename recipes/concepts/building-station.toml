@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "The old railway station of Nkongsamba, after a photo of the real one of 1911: a pink house on a base of stones, a veranda with posts, two dark rusty roofs over each other, and a board with the name of the town. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no logo."
+colours = ["wall_cream", "laterite", "sheet_metal", "laterite_wet", "charcoal"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
