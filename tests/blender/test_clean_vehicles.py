@@ -1,4 +1,4 @@
-"""Tests of scripts/clean_meshes.py on the handcart and the vehicles. They run inside Blender."""
+"""Tests of scripts/clean_meshes.py on the vehicles. They run inside Blender."""
 
 import re
 import shutil
@@ -18,8 +18,8 @@ from mesh_tools.light import light_copy
 from mesh_tools.texture import ORIGINAL_SIZE, save_original
 
 
-class CleanHandcart(unittest.TestCase):
-    """The handcart keeps the rust and the dirt of its texture, and its wheels turn."""
+class CleanMidibus(unittest.TestCase):
+    """The midibus keeps the rust and the dust of its texture."""
 
     @classmethod
     def setUpClass(cls):
@@ -28,16 +28,17 @@ class CleanHandcart(unittest.TestCase):
         cls.root = Path(folder.name)
         for name in ("concepts", "meshes"):
             (cls.root / "recipes" / name).mkdir(parents=True)
-            shutil.copy(ROOT / f"recipes/{name}/handcart.toml", cls.root / "recipes" / name)
+            # The test with a coat brings its own.
+            text = (ROOT / f"recipes/{name}/prop-midibus.toml").read_text()
+            (cls.root / f"recipes/{name}/prop-midibus.toml").write_text(re.sub(r"(?m)^coats = .*\n", "", text))
         shutil.copytree(ROOT / "style", cls.root / "style")
         (cls.root / "models").mkdir()
-        shutil.copy(ROOT / "models/handcart.glb", cls.root / "models")
-        cls.recipe, cls.clean = cls.root / "recipes/meshes/handcart.toml", cls.root / "models/clean/handcart.glb"
+        shutil.copy(ROOT / "models/prop-midibus.glb", cls.root / "models")
+        cls.recipe, cls.clean = cls.root / "recipes/meshes/prop-midibus.toml", cls.root / "models/clean/prop-midibus.glb"
         cls.result = run(cls.root)
         assert cls.result.returncode == 0, cls.result.stdout
-        cls.before = cls.colours(cls.root / "models/handcart.glb")
+        cls.before = cls.colours(cls.root / "models/prop-midibus.glb")
         cls.after = cls.colours(cls.clean, cls.clean.with_suffix(".png"))
-        cls.parts = {thing.name: thing for thing in bpy.context.scene.objects if thing.type == "MESH"}
 
     @staticmethod
     def colours(path, original=None):
@@ -56,25 +57,13 @@ class CleanHandcart(unittest.TestCase):
         self.assertEqual(self.after.shape, self.before.shape)
         self.assertLess(np.percentile(np.linalg.norm(self.after - self.before, axis=-1), 95), 1)
 
-    def test_only_the_wheels_are_apart_from_the_frame(self):
-        self.assertEqual(sorted(self.parts), ["frame", "wheel_left", "wheel_right"])
-
-    def test_a_wheel_turns_around_its_axle(self):
-        for name, side in (("wheel_left", -1), ("wheel_right", 1)):
-            points = np.array([vert.co for vert in self.parts[name].data.vertices])
-            radius = np.hypot(points[:, 0], points[:, 2])
-            self.assertAlmostEqual(radius.max(), 0.33, delta=0.01)
-            np.testing.assert_allclose((points.max(axis=0) + points.min(axis=0))[[0, 2]] / 2, 0, atol=0.01)
-            place = self.parts[name].matrix_world.translation
-            self.assertGreater(side * place.y, 0)
-            self.assertAlmostEqual(place.z - radius.max(), 0, delta=0.01)
-
     def test_refuses_to_keep_the_colours_and_add_a_block(self):
         text = self.recipe.read_text()
         files = {path: path.read_bytes() for path in (self.clean, self.clean.with_suffix(".png"))}
         try:
             block = '[[blocks]]\nbox = [0, 0, 1, 0.1, 0.1, 1.1]\ncolour = "charcoal"\npart = "frame"\n\n[provider]'
-            self.recipe.write_text(text.replace("[provider]", block))
+            room = text.replace("triangles = 2000", "triangles = 2100")
+            self.recipe.write_text(room.replace("[provider]", block))
             result = run(self.root)
             self.assertEqual(result.returncode, 1)
             self.assertIn("cannot add faces", result.stdout)
@@ -84,10 +73,10 @@ class CleanHandcart(unittest.TestCase):
                 path.write_bytes(content)
 
     def clean_with_a_coat(self, folder):
-        """Cleans a copy of the handcart whose recipe asks for a coat in a file."""
+        """Cleans a copy of the midibus whose recipe asks for a coat in a file."""
         root = Path(folder) / "copy"
         shutil.copytree(self.root, root)
-        recipe = root / "recipes/meshes/handcart.toml"
+        recipe = root / "recipes/meshes/prop-midibus.toml"
         recipe.write_text('coats = ["blue"]\n' + recipe.read_text())
         return root
 
@@ -95,22 +84,22 @@ class CleanHandcart(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = self.clean_with_a_coat(folder)
             blue = np.full((ORIGINAL_SIZE, ORIGINAL_SIZE, 3), (0.2, 0.4, 0.8))
-            save_original(root / "models/handcart-blue.png", blue)
+            save_original(root / "models/prop-midibus-blue.png", blue)
             result = run(root)
             self.assertEqual(result.returncode, 0, result.stdout)
-            found = to_srgb(read_png(root / "models/clean/handcart-blue.png"))
+            found = to_srgb(read_png(root / "models/clean/prop-midibus-blue.png"))
             np.testing.assert_allclose(found, blue, atol=0.01)
-            small = to_srgb(read_png(root / "models/clean/handcart-blue-small.png"))
-            width = tomllib.loads((root / "recipes/meshes/handcart.toml").read_text())["texture"]
+            small = to_srgb(read_png(root / "models/clean/prop-midibus-blue-small.png"))
+            width = tomllib.loads((root / "recipes/meshes/prop-midibus.toml").read_text())["texture"]
             self.assertEqual(small.shape[:2], (width, width))
             np.testing.assert_allclose(small, np.broadcast_to(blue[0, 0], small.shape), atol=0.01)
-            self.assertEqual((root / "models/clean/handcart.glb").read_bytes(), self.clean.read_bytes())
+            self.assertEqual((root / "models/clean/prop-midibus.glb").read_bytes(), self.clean.read_bytes())
 
     def test_refuses_a_coat_without_a_file(self):
         with tempfile.TemporaryDirectory() as folder:
             result = run(self.clean_with_a_coat(folder))
             self.assertEqual(result.returncode, 1)
-            self.assertIn("the coat blue has no file handcart-blue.png", result.stdout)
+            self.assertIn("the coat blue has no file prop-midibus-blue.png", result.stdout)
 
     def test_the_same_input_gives_the_same_bytes(self):
         first = [self.clean.read_bytes(), self.clean.with_suffix(".png").read_bytes()]
