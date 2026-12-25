@@ -63,10 +63,26 @@ def drop_smallest(mesh, most):
     bmesh.ops.delete(mesh, geom=gone, context="FACES")
 
 
-def save_light(data, target, most, scraps=0, plain=None):
+def keep_largest(mesh, most):
+    """Removes the parts with the least surface, simple or not, until the light copy can fit. A building with a painted surface keeps its walls, and loses its bars and bolts."""
+    parts = sorted(find_parts(mesh), key=lambda part: sum(face.calc_area() for face in part))
+    # A simple part keeps all of its triangles, and a larger one some of them.
+    costs = [len(part) if len(part) <= SIMPLE else KEPT * len(part) for part in parts]
+    over = sum(costs) - most
+    gone = []
+    for part, cost in zip(parts, costs):
+        if over <= 0:
+            break
+        over -= cost
+        gone += part
+    bmesh.ops.delete(mesh, geom=gone, context="FACES")
+
+
+def save_light(data, target, most, scraps=0, plain=None, largest=False):
     """Writes one object of at most this many triangles. It has no texture: that of the whole mesh fits it.
 
     It loses the pieces that are shorter than `scraps` metres, whichever way they lie.
+    With `largest`, it also loses those with the least surface.
     """
     mesh = bmesh.new()
     mesh.from_mesh(data)
@@ -75,7 +91,9 @@ def save_light(data, target, most, scraps=0, plain=None):
     bmesh.ops.triangulate(mesh, faces=mesh.faces)
     small = [part for part in find_parts(mesh) if longest_side(part) < scraps]
     bmesh.ops.delete(mesh, geom=[face for part in small for face in part], context="FACES")
-    if plain:
+    if largest:
+        keep_largest(mesh, most)
+    elif plain:
         drop_smallest(mesh, most)
     before = len(mesh.faces)
     if not before:
