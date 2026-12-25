@@ -30,6 +30,7 @@ One TOML file in `recipes/meshes/` describes one mesh. It has the name of its co
 | `texture_px` | number | Optional. The largest texture that the game streams: a power of two from 64 to 2048 pixels |
 | `light` | number | Optional. The most triangles of a second file, `<model>-light.glb`, for the slowest phones. It is one object without a texture: that of `<model>.glb` fits it. When each face shows one plain colour, its smallest parts go first |
 | `light_scraps` | number | Optional. The light copy loses each piece that is shorter than this, in metres. The triangles go to the pieces that you see from far, not to rods and bolts |
+| `light_largest` | true or false | Optional. `true` keeps only the pieces with the most surface in the light copy, for a building whose picture shows a worn surface |
 | `keep_colours` | true or false | Optional. `true` keeps the colours of the texture that a person approved, such as rust and dirt |
 | `round` | true or false | Optional. `true` lets the light flow over each part whose faces all turn less than 80 degrees, such as a fruit. The other parts keep flat faces |
 | `coats` | list or table | Optional. Other colours for the same mesh: see [The coats of a mesh](#the-coats-of-a-mesh) |
@@ -438,12 +439,15 @@ towards `-y`. A vehicle looks towards `-x`, as the bike does.
 | Bike | `prop-tool-box`, `prop-spanner`, `prop-padlock` |
 | Landmarks | See [The landmarks](#the-landmarks) |
 
-Each vehicle has the parts `frame`, `wheel_front_left`, `wheel_front_right`, `wheel_rear_left` and
-`wheel_rear_right`. Left is the left of its driver. A wheel turns around its own `z` in the GLB file.
+Thirteen vehicles have no recipe: see [The vehicles built from shapes](#the-vehicles-built-from-shapes).
+`prop-midibus`, `prop-market-truck`, `prop-timber-truck` and `prop-container-truck` have one. These four
+have the parts `frame`, `wheel_front_left`, `wheel_front_right`, `wheel_rear_left` and `wheel_rear_right`.
+
+For every vehicle, left is the left of its driver. A wheel turns around its own `z` in the GLB file.
 The front wheels steer around their own `y`. A rear wheel of the truck is two tyres on one axle.
 
 `prop-timber-truck` and `prop-container-truck` have four axles: `wheel_middle_1_*` and
-`wheel_middle_2_*` stand between the front and the rear. `prop-tricycle` has one `wheel_front`.
+`wheel_middle_2_*` stand between the front and the rear.
 
 Most vehicles have [coats](#the-coats-of-a-mesh). Three colours of the taxi are those of real towns:
 green for Brazzaville, blue for Pointe-Noire and red for Dolisie, each with a white roof.
@@ -497,6 +501,26 @@ Each version has its own concept image. The longest side on the ground is for th
 
 The back of a house is plain, so place it away from the road. `building-half-finished-home` has people in it,
 and `building-unfinished` has nobody.
+
+### The ministries
+
+Seven models after photos of ministries and public buildings in Yaoundé. None shows any writing or coat of arms.
+
+The texture of each shows worn concrete, rain streaks, moss, red dust and curtains behind the glass. Two
+photos from ambientCG, CC0, give the grain. The light copy keeps the texture and only the largest pieces:
+see `light_largest`.
+
+| Thing | Model | Longest side on the ground |
+|---|---|---|
+| Tower with thirteen floors, 58 m high | `building-ministry-tower` | 22.8 m |
+| Ministry with a folded roof | `building-ministry-slab` | 35.8 m |
+| Ministry between two blue towers | `building-ministry-slab-2` | 37.9 m |
+| Office behind blades of burnt clay, with its yard | `building-ministry-office` | 26.8 m |
+| Old administration with a roof of corrugated iron, with its yard | `building-ministry-office-2` | 26.8 m |
+| Round council hall | `building-council-hall` | 23.2 m |
+| Middle of a roundabout, with three carved poles | `building-carved-poles` | 10 m |
+
+The yard of an office has railings along the road, an open gate and the booth of a guard.
 
 ### The university
 
@@ -708,3 +732,46 @@ trader and the businesswoman wear a skirt, so they sit sideways with both legs o
 The origin of a passenger is on the ground, 0.60 m behind the origin of the bike.
 
 In the clip `wave`, the passenger stands at the side of the road and calls a moto with the right hand.
+
+## The vehicles built from shapes
+
+`scripts/build_vehicles.py` builds these vehicles from the shapes in `scripts/vehicles/`. No service made
+them, so they cost no credits:
+
+`prop-car`, `prop-taxi`, `prop-police-car`, `prop-hatchback`, `prop-station-wagon`, `prop-suv`, `prop-pickup`,
+`prop-minibus`, `prop-bus`, `prop-truck`, `prop-dump-truck`, `prop-tanker`, `prop-tricycle`.
+
+| File | Holds | Most triangles |
+|---|---|---|
+| `<model>-fine.glb` | Every small part, for who stands beside it | 32,000 for a car, 45,000 for a bus or a truck |
+| `<model>.glb` | The plain model, with a picture of 512 pixels and one that says how each place shines | 8,000 for a car, 10,500 for a bus or a truck, 5,000 for the tricycle |
+| `<model>-light.glb` | The light copy, for the slowest phones and from far | 900 for a car, 1,000 for a bus or a truck |
+| `<model>.png`, `<model>-<coat>.png` | The whole pictures, with 2048 pixels | |
+| `<model>-<coat>-small.png` | The same coat with 512 pixels | |
+
+All files of a vehicle share the layout of their picture, so each coat fits all three. The picture comes from
+the fine model: the plain one shows the gaps of its doors, its handles and its lamps without triangles.
+
+| Part | Is |
+|---|---|
+| `body` | All but the parts below |
+| `headlamp_glass` | The glass of both headlamps, in front of the body. The game can light it |
+| `tail_lamp` | The red glass of both tail lamps |
+| `wheel_front_left`, `wheel_front_right`, `wheel_rear_left`, `wheel_rear_right` | A wheel with its tyre. `prop-tricycle` has one `wheel_front` |
+
+The origin is on the ground, and the wheels stand on it. Nothing lies below, and no wheel goes through
+the body.
+
+`models/` keeps the whole pictures of the coats that the game shows, because the game brings them from
+there. After a change, copy them from `models/clean/`.
+
+To change a vehicle:
+
+| Change | File |
+|---|---|
+| The measures of a small car | `cars.py`, on the shape of `body.py` |
+| A minibus, a bus or the pickup | `vans.py` |
+| A truck | `trucks.py` |
+| The tricycle | `tricycle.py`, with the front of the player's bike |
+| A colour, a slogan, or how much rust and dust | `looks.py` |
+| The coats that exist, and the most triangles | `fleet.py` |
