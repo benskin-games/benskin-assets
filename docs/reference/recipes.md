@@ -593,6 +593,25 @@ After photos of Kribi and Limbe. The boats lie along `x`, with their front at `-
 They all wear the shared picture `fishing-village`: see [A shared picture](#a-shared-picture). Each has a light
 copy, `<model>-simple`, which wears the same picture and stands on the same place.
 
+### The scrapyards
+
+Wrecks, engines and cheap parts, as in the scrapyards of Douala and Yaoundé. The front of a building looks
+towards `-y`. A car looks towards `-x`, as the bike does. A yard is not one model: place the gate, the
+fences and the things apart, so that a rider can go in and through.
+
+| Group | Models |
+|---|---|
+| Wrecks | `prop-wreck-car`, `prop-wreck-hatchback`, `prop-wreck-minibus`, `building-wreck-stack` |
+| For sale | `prop-engine-row`, `prop-panel-rack`, `prop-scrap-heap` |
+| Buildings | `building-parts-shop`, `building-mechanic-shed` |
+| Around the yard | `building-scrap-fence`, 6.3 m long |
+| Landmark | `building-scrap-gate`. The way through it is 5.4 m wide and 3.6 m high, below its sign |
+
+The front of `building-mechanic-shed` is open over 8 m, so a bike can go in below its roof.
+
+They all wear the shared picture `scrapyard`: see [A shared picture](#a-shared-picture). Each has a light
+copy, `<model>-simple`, which wears the same picture and stands on the same place.
+
 ### The landmarks
 
 Each neighbourhood has one landmark that a player sees from far.
@@ -605,6 +624,7 @@ Each neighbourhood has one landmark that a player sees from far.
 | Crossroads | `building-monument` | 14.6 m |
 | Lowland | `prop-kapok-tree` | 22.5 m |
 | Fishing village | `building-lighthouse` | 15 m |
+| Scrapyards | `building-scrap-gate` | 6 m |
 
 ### The bridges
 

@@ -1,0 +1,16 @@
+series = "prop"
+status = "draft"
+version = 0
+
+subject = "A white minibus without glass or doors. Seats and tyres lie inside. The light copy for the slowest phones."
+style = "Realistic 3D game model with real shapes and photographed materials that are old and worn, no logo."
+colours = ["wall_cream"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

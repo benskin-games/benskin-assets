@@ -1,0 +1,16 @@
+series = "prop"
+status = "draft"
+version = 0
+
+subject = "A blue car on its sills, with a crushed roof, its bonnet up and a door open."
+style = "Realistic 3D game model with real shapes and photographed materials that are old and worn, no logo."
+colours = ["cloth_blue"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
