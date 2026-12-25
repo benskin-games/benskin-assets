@@ -1,5 +1,5 @@
 length_m = 0.550
-triangles = 3100
+triangles = 3750
 material = "food"
 sheets = true  # leaves, cloth and bowls
 
