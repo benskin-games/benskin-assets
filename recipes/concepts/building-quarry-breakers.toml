@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "The place where families break stones by hand: a roof of old sheets and a blue tarpaulin on wooden poles, stones to sit on, hammers, heaps of gravel for sale, basins and a barrow."
+style = "Realistic 3D game model with real shapes and photographed materials that are old and worn, no logo."
+colours = ["sheet_metal", "cloth_blue", "laterite_wet", "laterite"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

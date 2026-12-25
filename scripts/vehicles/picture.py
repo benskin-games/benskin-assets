@@ -127,7 +127,7 @@ def paint_skin(look, place, normal, kind, group, dark, words, palette):
     glass = mix(get("#1D262E"), get("#54707F"), step(0.0, 1.0, np.clip(normal[:, 2] * 0.9 + 0.22 + 0.25 * (large - 0.5), 0, 1)))
     shine = np.exp(-(((place[:, 0] * 0.8 + place[:, 1] * 0.6 + z * 1.1) % 1.7 - 0.6) / 0.07) ** 2)
     glass = mix(glass, get("sky_day"), 0.16 * shine)
-    for name, colour in (("glass", glass), ("rubber", get("#26252A")), ("plastic", get("#37383C") * (0.93 + 0.14 * small)[:, None]), ("metal", get("sheet_metal") * (0.9 + 0.2 * small)[:, None]), ("dark", get("#17171A")), ("plate", get("ripe_plantain")), ("cloth", cloth_of(look, group, get) * (0.88 + 0.24 * large)[:, None] * weave_of(look, group, place, normal)[:, None]), ("soil", get("laterite") * (0.80 + 0.42 * small)[:, None]), ("wood", get("#8A6242") * (0.8 + 0.4 * noise(place * np.array((0.3, 1, 1)), 0.03, 3))[:, None])):
+    for name, colour in (("glass", glass), ("rubber", get("#26252A")), ("plastic", get("#37383C") * (0.93 + 0.14 * small)[:, None]), ("metal", get("sheet_metal") * (0.9 + 0.2 * small)[:, None]), ("dark", get("#17171A")), ("plate", get("ripe_plantain")), ("cloth", cloth_of(look, group, get) * (0.88 + 0.24 * large)[:, None] * weave_of(look, group, place, normal)[:, None]), ("soil", get(look.inks.get("soil", "laterite")) * (0.80 + 0.42 * small)[:, None]), ("wood", get("#8A6242") * (0.8 + 0.4 * noise(place * np.array((0.3, 1, 1)), 0.03, 3))[:, None])):
         chosen = is_kind(name)
         colours[chosen] = np.broadcast_to(colour, colours.shape)[chosen]
     # Ribs in the lamps catch the light.
