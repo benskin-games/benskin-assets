@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "The stand for the parades in Nkongsamba, after a photo: a roof in green, red and yellow, a red half disc with a yellow star and the name of the town, white railings and a checkered base. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no logo."
+colours = ["foliage", "bike_red", "ripe_plantain", "wall_cream", "sheet_metal"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

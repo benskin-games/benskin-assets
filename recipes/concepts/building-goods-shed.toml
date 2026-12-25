@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "The long goods shed of the station of Nkongsamba, after a photo: ochre walls, tall rusty iron doors, a loading platform, small high windows, a wide roof on iron brackets, and sacks of coffee. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no logo."
+colours = ["ripe_plantain", "laterite", "laterite_wet", "sheet_metal", "charcoal"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
