@@ -1,5 +1,6 @@
 # From the concept `crossing-adults`, without what the hands hold.
 height_m = 1.74
+stance = "open"
 triangles = 4000
 light = 1800
 texture = 512

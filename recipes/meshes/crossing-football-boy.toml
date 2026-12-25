@@ -1,5 +1,6 @@
 # From the concept `crossing-children-playing`, without what the hands hold.
 height_m = 1.38
+stance = "open"
 triangles = 4000
 light = 1500
 texture = 512
