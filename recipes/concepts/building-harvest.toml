@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "An invented monument to the harvest, for a market town in the highlands: a giant woven basket full of plantains, maize, avocados and tomatoes on a carved stool, between two great zebu horns, on round steps with an indigo and white pattern. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, clean silhouette, no logo."
+colours = ["wall_cream", "cloth_blue", "ripe_plantain", "foliage", "laterite_wet"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
