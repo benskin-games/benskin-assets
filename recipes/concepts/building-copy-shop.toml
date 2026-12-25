@@ -1,0 +1,16 @@
+series = "building"
+status = "approved"
+version = 1
+
+subject = "A blue hut where students pay for copies: a copier, stacks of paper, shelves of notebooks and a sign without writing. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+colours = ["cloth_blue", "wall_cream", "ripe_plantain", "foliage", "bike_red", "sheet_metal", "laterite_wet", "asphalt"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
