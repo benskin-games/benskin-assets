@@ -1,7 +1,7 @@
 height_m = 1.72
 stance = "open"
-triangles = 4000
-light = 1900
+triangles = 6000
+light = 2800
 texture = 512
 coats = ["green", "yellow", "sky"]  # other clothes and skin tones on the same mesh
 
@@ -13,8 +13,10 @@ push = {}  # his hands hold the bar of the handcart when he stands 0.32 m behind
 run_tired = { poses = [79, 103] }
 catch_breath = { poses = [131, 210], loop = false }  # from the moment he stands still
 
+# The skeleton and the clips come from the model `meshy-t2.5` of before. The look comes from the detailed
+# model of [provider], put on that skeleton by `scripts/bake_body.py`.
 [provider]
 name = "meshy"
 api = "image-to-3d, rigging, text-to-motion and animations"
-model = "meshy-t2.5"
-settings = { target_polycount = 3700, texture_model = "meshy-n1", pose_mode = "t-pose", skeleton_template = "mixamo", height_meters = 1.72 }
+model = "latest"
+settings = { texture_model = "meshy-7", pose_mode = "t-pose" }
