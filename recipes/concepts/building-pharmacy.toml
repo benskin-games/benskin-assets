@@ -3,7 +3,7 @@ status = "draft"
 version = 0
 
 subject = "A pharmacy: a green front that says PHARMACIE, shelves with boxes behind glass, and a cross on an arm. This is a picture of the model."
-style = "Low-poly 3D game concept art, flat colours, clean silhouette."
+style = "Stylised 3D game concept art, worn plaster and concrete with rain streaks, peeled paint and red dust, clean silhouette."
 colours = ["foliage", "wall_cream", "sky_day", "cloth_blue", "sheet_metal", "bike_red"]
 
 [provider]
@@ -13,4 +13,4 @@ model = "5.2.6"
 
 [licence]
 output = "CC-BY-4.0"
-references = []
+references = ["https://ambientcg.com/view?id=Concrete031 (CC0-1.0)", "https://ambientcg.com/view?id=PaintedPlaster017 (CC0-1.0)"]

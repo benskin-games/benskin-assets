@@ -3,7 +3,7 @@ status = "draft"
 version = 0
 
 subject = "The bell of a school: the rim of a truck wheel that hangs from a wooden frame, with the iron that strikes it. This is a picture of the model."
-style = "Low-poly 3D game concept art, flat colours, clean silhouette."
+style = "Stylised 3D game concept art, worn plaster and concrete with rain streaks, peeled paint and red dust, clean silhouette."
 colours = ["laterite", "laterite_wet", "sheet_metal", "charcoal", "asphalt"]
 
 [provider]
@@ -13,4 +13,4 @@ model = "5.2.6"
 
 [licence]
 output = "CC-BY-4.0"
-references = []
+references = ["https://ambientcg.com/view?id=Concrete031 (CC0-1.0)", "https://ambientcg.com/view?id=PaintedPlaster017 (CC0-1.0)"]

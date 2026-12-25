@@ -3,7 +3,7 @@ status = "draft"
 version = 0
 
 subject = "The gate of a lycée between two giant pencils. A curved beam says LYCÉE CLASSIQUE, and the walls have painted books, a globe and a sun. This is a picture of the model."
-style = "Low-poly 3D game concept art, flat colours, clean silhouette."
+style = "Stylised 3D game concept art, worn plaster and concrete with rain streaks, peeled paint and red dust, clean silhouette."
 colours = ["ripe_plantain", "laterite_wet", "cloth_blue", "wall_cream", "bike_red", "laterite_dust"]
 
 [provider]
@@ -13,4 +13,4 @@ model = "5.2.6"
 
 [licence]
 output = "CC-BY-4.0"
-references = []
+references = ["https://ambientcg.com/view?id=Concrete031 (CC0-1.0)", "https://ambientcg.com/view?id=PaintedPlaster017 (CC0-1.0)"]

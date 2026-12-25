@@ -1,13 +1,8 @@
 length_m = 23.568
 triangles = 11900
-light = 3000
-light_scraps = 0.3  # the small letters, packets or stones would lose their shape
-texture = 64
-texture_px = 64
-keep_colours = true  # one plain square for each shade
+material = "hospital-quarter"
 
 [provider]
 name = "blender"
 api = "script"
 model = "5.2.6"
-settings = { shades = 64 }

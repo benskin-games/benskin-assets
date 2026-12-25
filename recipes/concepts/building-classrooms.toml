@@ -3,7 +3,7 @@ status = "draft"
 version = 0
 
 subject = "Three old classrooms in a row: hollow blocks for windows, a gallery on wooden posts and a long roof of rusty sheets. This is a picture of the model."
-style = "Low-poly 3D game concept art, flat colours, clean silhouette."
+style = "Stylised 3D game concept art, worn plaster and concrete with rain streaks, peeled paint and red dust, clean silhouette."
 colours = ["laterite", "ripe_plantain", "laterite_wet", "wall_cream", "cloth_blue", "sheet_metal"]
 
 [provider]
@@ -13,4 +13,4 @@ model = "5.2.6"
 
 [licence]
 output = "CC-BY-4.0"
-references = []
+references = ["https://ambientcg.com/view?id=Concrete031 (CC0-1.0)", "https://ambientcg.com/view?id=PaintedPlaster017 (CC0-1.0)"]

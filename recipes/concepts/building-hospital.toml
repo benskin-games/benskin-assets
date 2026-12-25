@@ -3,7 +3,7 @@ status = "draft"
 version = 0
 
 subject = "The main block of a hospital: four floors with open galleries and washing on the rails, a tower with a clock and a green cross, and a blue canopy that says HÔPITAL. This is a picture of the model."
-style = "Stylised 3D game concept art, worn plaster and concrete with rain streaks and red dust, clean silhouette."
+style = "Stylised 3D game concept art, worn plaster and concrete with rain streaks, peeled paint and red dust, clean silhouette."
 colours = ["wall_cream", "cloth_blue", "sky_day", "foliage", "sky_night", "bike_red"]
 
 [provider]

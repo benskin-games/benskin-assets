@@ -3,7 +3,7 @@ status = "draft"
 version = 0
 
 subject = "The large classroom block of a lycée: two floors of ochre rooms behind a gallery, stairs outside, and old sheets on the roof. A board says DISCIPLINE, TRAVAIL, SUCCÈS. This is a picture of the model."
-style = "Stylised 3D game concept art, worn plaster and concrete with rain streaks and red dust, clean silhouette."
+style = "Stylised 3D game concept art, worn plaster and concrete with rain streaks, peeled paint and red dust, clean silhouette."
 colours = ["ripe_plantain", "laterite_wet", "wall_cream", "sheet_metal", "cloth_blue", "laterite"]
 
 [provider]

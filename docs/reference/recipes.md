@@ -529,7 +529,9 @@ and `building-unfinished` has nobody.
 ### The hospital and the schools
 
 Twelve models. Photos of hospitals and schools in Cameroon gave the ideas, but none copies a real building.
-Their words are painted in French. The two largest have a worn surface.
+Their words are painted in French. All walls are worn: red earth, rain streaks and peeled paint. The two
+largest have a picture of their own. The other ten share two: `hospital-quarter` and `school-quarter`,
+and each has a light copy that ends with `-simple`.
 
 | Thing | Models | Length |
 |---|---|---|

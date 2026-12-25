@@ -1,12 +1,8 @@
 length_m = 6.04
 triangles = 1300
-light = 600
-texture = 64
-texture_px = 64
-keep_colours = true  # one plain square for each shade
+material = "hospital-quarter"
 
 [provider]
 name = "blender"
 api = "script"
 model = "5.2.6"
-settings = { shades = 64 }

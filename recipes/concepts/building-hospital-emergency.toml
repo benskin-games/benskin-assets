@@ -3,7 +3,7 @@ status = "draft"
 version = 0
 
 subject = "The entrance of a hospital for emergencies: a low house, sliding doors, and a wide roof with red edges that says URGENCES. This is a picture of the model."
-style = "Low-poly 3D game concept art, flat colours, clean silhouette."
+style = "Stylised 3D game concept art, worn plaster and concrete with rain streaks, peeled paint and red dust, clean silhouette."
 colours = ["wall_cream", "cloth_blue", "bike_red", "sky_day", "asphalt", "sheet_metal"]
 
 [provider]
@@ -13,4 +13,4 @@ model = "5.2.6"
 
 [licence]
 output = "CC-BY-4.0"
-references = []
+references = ["https://ambientcg.com/view?id=Concrete031 (CC0-1.0)", "https://ambientcg.com/view?id=PaintedPlaster017 (CC0-1.0)"]

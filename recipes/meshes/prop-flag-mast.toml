@@ -1,13 +1,8 @@
 length_m = 4.039
 triangles = 1100
-light = 300
-light_scraps = 0.5  # the small letters, packets or stones would lose their shape
-texture = 64
-texture_px = 64
-keep_colours = true  # one plain square for each shade
+material = "school-quarter"
 
 [provider]
 name = "blender"
 api = "script"
 model = "5.2.6"
-settings = { shades = 64 }

@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "The gate of a hospital: a blue beam that says HÔPITAL DE DISTRICT, a barrier in red and white, the house of the guard, and a wall. This is the light copy for the slowest phones."
+style = "Stylised 3D game concept art, worn plaster and concrete with rain streaks, peeled paint and red dust, clean silhouette."
+colours = ["cloth_blue", "sky_day", "wall_cream", "bike_red", "foliage"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = ["https://ambientcg.com/view?id=Concrete031 (CC0-1.0)", "https://ambientcg.com/view?id=PaintedPlaster017 (CC0-1.0)"]
