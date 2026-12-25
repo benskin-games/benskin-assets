@@ -20,7 +20,7 @@ def wheel(v, name, at, radius, wide, side, rim=0.62, holes=8, colour="sheet_meta
         half = wide / 2
         deep = double + wide if double else 0.0
         with kit.on(name):
-            kit.sides = lambda _: 8
+            kit.sides = lambda _: 12
             kit.lathe(at, out, [(-half - deep, radius), (half, radius), (half * 1.01, radius * rim * 1.05)], "charcoal", 1.2, look=lambda i, j: (colour, 0.95) if j < 0 and i == 1 else ("charcoal", 1.2))
             del kit.sides
         return
@@ -205,6 +205,8 @@ def fender(v, at, radius, wide, start, end, colour="paint", shade=1.0, thick=0.0
     """A round mudguard over a wheel. The angles start at the front end and count from the rear, in degrees."""
     count = v.pick(4, 14, 24)
     half, rings = wide / 2, []
+    # The middle of each flat piece stays above the tyre.
+    radius /= 1 if v.detail else math.cos(math.radians(end - start) / count / 2)
     for i in range(count + 1):
         angle = math.radians(start + (end - start) * i / count)
         way = Vector((math.cos(angle), 0, math.sin(angle)))

@@ -628,7 +628,7 @@ them, so they cost no credits:
 |---|---|---|
 | `<model>-fine.glb` | Every small part, for who stands beside it | 32,000 for a car, 45,000 for a bus or a truck |
 | `<model>.glb` | The plain model, with a picture of 512 pixels and one that says how each place shines | 8,000 for a car, 10,500 for a bus or a truck, 5,000 for the tricycle |
-| `<model>-light.glb` | The light copy, for the slowest phones and from far | 800 for a car, 1,000 for a bus or a truck |
+| `<model>-light.glb` | The light copy, for the slowest phones and from far | 900 for a car, 1,000 for a bus or a truck |
 | `<model>.png`, `<model>-<coat>.png` | The whole pictures, with 2048 pixels | |
 | `<model>-<coat>-small.png` | The same coat with 512 pixels | |
 
