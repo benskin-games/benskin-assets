@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "The shed of a cattle market: four stalls between low walls, under a roof of metal sheets on wooden posts. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, clean silhouette, no logo."
+colours = ["sheet_metal", "wall_cream", "laterite_wet", "laterite_dust"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

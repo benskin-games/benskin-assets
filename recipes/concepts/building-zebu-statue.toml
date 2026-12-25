@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "The statue of a zebu in painted cement on a high round base, in the middle of a cattle market. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, clean silhouette, no logo."
+colours = ["wall_cream", "foliage", "laterite", "asphalt"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

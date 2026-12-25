@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "A pen for cattle: a fence of round wooden poles, with a gate of three poles that slide, half an oil drum full of water, and hay. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, clean silhouette, no logo."
+colours = ["laterite_wet", "sheet_metal", "laterite_dust", "street_lamp"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
