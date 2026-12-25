@@ -36,8 +36,8 @@ One TOML file in `recipes/meshes/` describes one mesh. It has the name of its co
 
 A character has `height_m` in place of `length_m`: see [A character](#a-character).
 
-A model can also have a light copy that somebody made by hand: a file of its own, whose name ends with
-`-simple`, with its own recipes. It keeps the ribs of a roof and the frames of windows, which `light`
+A model can also have a light copy that somebody made by hand. That copy is a file of its own, with
+its own recipes, and its name ends with `-simple`. It keeps the ribs of a roof and the frames of windows, which `light`
 would melt. The buildings of the hill quarter have one.
 
 `just meshes` reads the `colours` of the concept recipe, and every field but `provider` and
