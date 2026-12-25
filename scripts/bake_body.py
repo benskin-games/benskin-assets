@@ -345,6 +345,13 @@ def bake(body, detailed, old, coats):
     return dressed
 
 
+def wear(body, skeleton):
+    """Hangs the body from the skeleton, and keeps its place: an animal has its skeleton above the ground."""
+    body.data.transform(skeleton.matrix_world.inverted())
+    body.parent = skeleton
+    body.modifiers.new("Armature", "ARMATURE").object = skeleton
+
+
 def main():
     options = argparse.ArgumentParser()
     options.add_argument("before", type=Path)
@@ -378,8 +385,7 @@ def main():
             bpy.data.objects.remove(thing)
     bpy.data.orphans_purge()
     body.name = body.data.name = name
-    body.parent = skeleton
-    body.modifiers.new("Armature", "ARMATURE").object = skeleton
+    wear(body, skeleton)
     skeleton.data.pose_position = "POSE"
     bpy.ops.export_scene.gltf(filepath=str(options.after), export_format="GLB", export_animation_mode="ACTIONS")
     print(f"bake-body: {len(body.data.polygons)} triangles")

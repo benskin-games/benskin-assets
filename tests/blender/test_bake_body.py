@@ -16,7 +16,7 @@ import round_animal
 bake_body.SIZE = 256
 
 
-def body(cells, colour, bones=("Head", "Spine")):
+def body(cells, colour):
     """A ball of 2 metres. Its top follows the first bone and the rest the second."""
     mesh = bpy.data.meshes.new("ball")
     shape = bmesh.new()
@@ -25,7 +25,7 @@ def body(cells, colour, bones=("Head", "Spine")):
     shape.free()
     thing = bpy.data.objects.new("ball", mesh)
     bpy.context.collection.objects.link(thing)
-    for name, above in zip(bones, (True, False)):
+    for name, above in (("Head", True), ("Spine", False)):
         group = thing.vertex_groups.new(name=name)
         group.add([vert.index for vert in mesh.vertices if (vert.co.z > 0.6) == above], 1, "REPLACE")
     material = bpy.data.materials.new("paint")
@@ -74,6 +74,23 @@ class BakeBody(unittest.TestCase):
         _, used = bake_body.places(light)
         self.assertGreater(used.sum(), 1000)
         self.assertGreater(colour[used][:, 0].min(), 0.9)
+
+    def test_a_bone_above_the_ground_turns_the_body_around_itself(self):
+        ball = body(2, (1, 0, 0))
+        ball.vertex_groups["Head"].add([vert.index for vert in ball.data.vertices], 1, "REPLACE")
+        ball.vertex_groups.remove(ball.vertex_groups["Spine"])
+        bpy.ops.object.armature_add(location=(0, 0, 0.6))
+        skeleton = bpy.context.object
+        skeleton.data.bones[0].name = "Head"
+        bake_body.wear(ball, skeleton)
+        skeleton.pose.bones[0].rotation_mode = "XYZ"
+        skeleton.pose.bones[0].rotation_euler.x = np.pi / 2
+        bpy.context.view_layer.update()
+        seen = ball.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        middle = np.mean([seen.matrix_world @ vert.co for vert in seen.data.vertices], axis=0)
+        # The middle was 0.6 m below the bone. A quarter turn puts it 0.6 m beside the bone.
+        self.assertAlmostEqual(middle[2], 0.6, places=3)
+        self.assertAlmostEqual(np.hypot(*middle[:2]), 0.6, places=3)
 
 
 class RoundAnimal(unittest.TestCase):
