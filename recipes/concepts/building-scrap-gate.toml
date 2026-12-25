@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "The gate of the scrapyard: two feet of welded iron, and a red car on the beam above the sign CASSE AUTO."
+style = "Realistic 3D game model with real shapes and photographed materials that are old and worn, no logo."
+colours = ["bike_red", "sheet_metal"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

@@ -1,0 +1,39 @@
+# The one picture that every model of the scrapyards wears: materials/scrapyard-2048.png, -1024 and -256.
+about = "Car paint in four colours with rust, bare rust, cast metal under oil, tyres, corrugated sheets, wood and hand-painted signs. The rust, the sheets, the wood and the concrete come from photos. A script draws the rest."
+pixels_per_metre = 170  # on the side of a car, at 2048 pixels; a plank has 853
+licence = "CC0-1.0"
+terms = ["https://polyhaven.com/license"]
+sources = [
+  "https://polyhaven.com/a/concrete_wall_003",
+  "https://polyhaven.com/a/corrugated_iron",
+  "https://polyhaven.com/a/green_metal_rust",
+  "https://polyhaven.com/a/rough_wood",
+  "https://polyhaven.com/a/rust_coarse_01",
+  "https://polyhaven.com/a/rusty_metal_02",
+  "https://polyhaven.com/a/rusty_metal_04",
+  "https://polyhaven.com/a/rusty_metal_05",
+  "https://polyhaven.com/a/rusty_metal_sheet",
+  "https://polyhaven.com/a/worn_corrugated_iron",
+]
+
+# The first row and the number of rows of each band, at 2048 pixels, from the top. Those of glass, cloth and
+# signs hold several things side by side. The others repeat from left to right.
+[bands]
+yellow = [0, 222]
+blue = [222, 222]
+white = [444, 222]
+red = [666, 222]
+rust = [888, 128]
+alloy = [1016, 104]
+iron = [1120, 80]
+tyre = [1200, 56]
+zinc = [1256, 136]
+zincrust = [1392, 120]
+wood = [1512, 88]
+greasy = [1600, 56]
+steel = [1656, 104]
+block = [1760, 48]
+dark = [1808, 24]
+cloth = [1832, 48]
+glass = [1880, 40]
+sign = [1920, 128]

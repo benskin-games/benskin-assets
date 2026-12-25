@@ -102,6 +102,7 @@ LOOKS |= {
         "blue": Look("cloth_blue", rust=0.7, dust=1.0, skip="#8D9296"),
         "green": Look("foliage", rust=0.6, dust=1.0, skip="#8D9296"),
         "red": Look("bike_red", rust=0.5, dust=1.0, skip="#8D9296"),
+        "sand": Look("wall_cream", rust=0.8, dust=1.0, skip="cloth_blue", soil="#CDAE7A"),
     },
     "prop-tanker": {
         None: Look("wall_cream", bands=[(1.74, 2.02, "bike_red", "load")], rust=0.2, dust=0.8),
@@ -115,6 +116,21 @@ LOOKS["prop-tricycle"] = {
     "blue": Look("cloth_blue", rust=0.5, dust=0.9, words=on_both_sides("LE SEUL", 0.76, 0.87, 0.14, "wall_cream", "load")),
     "green": Look("foliage", rust=0.4, dust=0.9),
     "yellow": Look("ripe_plantain", rust=0.4, dust=0.9),
+}
+# Each thing on the cart has a cloth of its own, under the name of its group.
+LOOKS["handcart"] = {
+    None: Look(
+        "#6E7276",
+        dust=0.5,
+        words=[("RIZ 50 KG", "sack_one", "front", (-0.9, -0.212, 0.72), 0.036, "cloth_blue"), ("CACAO", "sack_two", "left", (-0.345, -0.38, 0.70), 0.050, "wall_cream"), ("SUCRE", "sack_top", "top", (0.25, 0, 1.34), 0.040, "wall_cream")],
+        bale_low="#C2A878",
+        bale_top="#DCCFB0",
+        sack_low="#2F6B45",
+        sack_mid="ripe_plantain",
+        sack_top="#3F8A57",
+        sack_one="#E9E2D0",
+        sack_two="#4C8F4A",
+    )
 }
 
 
