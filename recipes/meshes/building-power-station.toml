@@ -1,0 +1,12 @@
+# Four houses wide and the landmark of its quarter: more triangles than a house.
+length_m = 30.001
+triangles = 3400
+texture = 64
+texture_px = 64
+keep_colours = true  # one plain square for each shade
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+settings = { shades = 64 }
