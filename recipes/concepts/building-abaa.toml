@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "The abaa, the open meeting hut in the middle of a Beti village: a high raffia roof on posts of raw wood, with benches of logs under it. This is a picture of the model."
+style = "Low-poly 3D game concept art, simple shapes, clean silhouette, painted earth, straw and planks, no text, no logo."
+colours = ["laterite", "charcoal"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

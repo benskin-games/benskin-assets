@@ -1,0 +1,12 @@
+length_m = 7.58
+triangles = 10400
+light = 3000
+texture = 256
+texture_px = 2048
+keep_colours = true  # the texture is painted
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+settings = { texture = 2048 }
