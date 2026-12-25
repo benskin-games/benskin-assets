@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "A cathedral of our own for the mission of Nkongsamba, inspired by the churches of the region and no copy of one: a nave of cream walls and brown buttresses, windows of coloured glass and a rose, a porch of three arches, a round choir, and a bell tower on a foot of volcanic stones. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no logo."
+colours = ["wall_cream", "asphalt", "laterite", "cloth_blue", "bike_red"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
