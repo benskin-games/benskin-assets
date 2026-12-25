@@ -1,6 +1,7 @@
-# Four houses wide and the landmark of its quarter: more triangles than a house.
 length_m = 30.001
-triangles = 3400
+triangles = 12000
+light = 3000
+light_scraps = 0.2
 texture = 64
 texture_px = 64
 keep_colours = true  # one plain square for each shade
