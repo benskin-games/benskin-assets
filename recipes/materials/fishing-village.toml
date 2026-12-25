@@ -1,0 +1,38 @@
+# The one picture that every model of the fishing village wears. It has a file for computers, one for
+# phones and browsers, and one for the light level: materials/fishing-village-2048.png, -1024 and -256.
+about = "Bands of old boards, sheets, painted boards, nets and cloth, made from photos, as on the shore of Kribi and Limbe. Each band repeats from left to right. The nets, the cloth, the fish and the hand-painted words are drawn by a script."
+pixels_per_metre = 853  # at 2048 pixels
+licence = "CC0-1.0"
+terms = ["https://polyhaven.com/license"]
+sources = [
+  "https://polyhaven.com/a/rough_wood",
+  "https://polyhaven.com/a/corrugated_iron",
+  "https://polyhaven.com/a/rusty_metal_sheet",
+  "https://polyhaven.com/a/rust_coarse_01",
+  "https://polyhaven.com/a/blue_painted_planks",
+  "https://polyhaven.com/a/green_rough_planks",
+  "https://polyhaven.com/a/white_plaster_02",
+]
+
+# The first row and the number of rows of each band, at 2048 pixels, from the top.
+[bands]
+grey = [0, 304]
+greydark = [304, 168]
+brown = [472, 112]
+tar = [584, 176]
+zinc = [760, 176]
+rust = [936, 160]
+blue = [1096, 152]
+green = [1248, 48]
+yellow = [1296, 48]
+red = [1344, 48]
+white = [1392, 48]
+netgreen = [1440, 72]
+nettan = [1512, 56]
+lace = [1568, 40]
+cloth = [1608, 40]
+dark = [1648, 16]
+plaster = [1664, 160]
+fish = [1824, 40]
+sign = [1864, 64]
+names = [1928, 120]
