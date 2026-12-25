@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "Nine long containers on top of each other, in the colours of invented lines."
+style = "Realistic 3D game model with real shapes and photographed materials that are old and worn, no logo."
+colours = ["cloth_blue", "bike_red", "foliage", "sheet_metal"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

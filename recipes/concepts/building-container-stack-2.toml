@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "Thirteen short containers on top of each other, with their doors."
+style = "Realistic 3D game model with real shapes and photographed materials that are old and worn, no logo."
+colours = ["cloth_blue", "bike_red", "foliage", "ripe_plantain"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

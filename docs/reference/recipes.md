@@ -457,6 +457,7 @@ towards `-y`. A vehicle looks towards `-x`, as the bike does.
 | Buildings | `building-*`: `tin-house`, `shop`, `bar`, `two-storey`, `flats`, `unfinished`, `villa`, `kitchen`, `kiosk`, `wall`, `barbed-wall`, `gate`, `repair-shop`, `veranda`, `bank`, `glass-office`, `police-hut`, `guard-booth`, `scrapyard` |
 | Houses | See [The houses](#the-houses) |
 | Factories | `building-*`: `power-station`, `transformer-yard`, `fuel-tanks`, `warehouse`, `warehouse-2`, `bottling-works`, `factory`. The power station follows photos of the one at Dibamba, near Douala |
+| Quarry | See [The quarry](#the-quarry) |
 | Nkongsamba | `building-*`: `station`, `goods-shed`, `market-gate`, `covered-market`, `lele-monument`, `town-hall`, `parade-stand`, `old-wagon`. All but the wagon follow photos of the real ones |
 | In a hand | `prop-student-papers`, `prop-driver-papers`, `prop-torch` |
 | Back yard | `prop-washing-line`, `prop-cooking-pot`, `prop-cooking-fire` |
@@ -639,6 +640,26 @@ piles go under the bed of the river.
 | Wood for a path, 1.6 m wide | `building-bridge-path-long`, 26 m | `building-bridge-path`, 18.4 m | Its own planks |
 | Stone | `building-bridge-stone`, 18.4 m | `building-bridge-stone-short`, 10.4 m | The game draws paving stones on it |
 | Concrete | `building-bridge-tar`, 18.4 m | `building-bridge-tar-short`, 10.4 m | The game draws tar on it |
+
+### The quarry
+
+They all wear the shared picture `quarry`: see [A shared picture](#a-shared-picture). Each has a light
+copy, `...-simple`, made by the same script.
+
+| Model | What it is |
+|---|---|
+| `building-quarry-face` | A straight piece of the wall, 32 m long. Its ends slope, so two pieces can overlap |
+| `building-quarry-corner` | The end of the pit. The wall goes around it |
+| `building-quarry-crusher` | The ramp, the hopper, the jaws and the belt that lifts the stones |
+| `building-quarry-screen` | The tower that sorts the stones, two belts and two heaps |
+| `building-quarry-conveyor` | A belt on wheels and its heap |
+| `building-quarry-weighbridge` | The scales for trucks, a hut, a barrier and the board of the quarry |
+| `building-quarry-breakers` | The place where families break stones by hand |
+| `prop-quarry-gravel`, `prop-quarry-sand`, `prop-quarry-boulders` | Heaps |
+| `prop-digger`, `prop-wheel-loader` | The machines. They look towards `-x`, as the vehicles do |
+
+The screen stands at `x` = 15.10, `y` = -11.96 from the crusher, in Blender, with the same turn. There the belt of the
+crusher ends over it. A sand truck is the dump truck in its coat `sand`.
 
 ## The people and animals who cross the street
 

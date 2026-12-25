@@ -1,0 +1,45 @@
+# The one picture that every model of the port wears. It has a file for computers, one for phones and
+# one for the light level: materials/port-2048.png, -1024 and -256.
+about = "Bands of old paint in many colours, sheets, concrete, plaster, bark, wood and sacks, made from photos. Each band repeats from left to right. The rain on a painted side runs down from the upper row of its band. The stripes, the ends of the trunks and the signs are drawn by a script. The names on the containers are invented."
+pixels_per_metre = 300  # at 2048 pixels
+licence = "CC0-1.0"
+terms = ["https://polyhaven.com/license"]
+sources = [
+  "https://polyhaven.com/a/blue_metal_plate",
+  "https://polyhaven.com/a/rust_coarse_01",
+  "https://polyhaven.com/a/rusty_metal_sheet",
+  "https://polyhaven.com/a/corrugated_iron",
+  "https://polyhaven.com/a/concrete_wall_008",
+  "https://polyhaven.com/a/white_plaster_02",
+  "https://polyhaven.com/a/bark_brown_02",
+  "https://polyhaven.com/a/rough_wood",
+  "https://polyhaven.com/a/hessian_230",
+]
+
+# The first row and the number of rows of each band, at 2048 pixels, from the top.
+[bands]
+boxred = [0, 130]
+boxblue = [130, 130]
+boxgold = [260, 130]
+boxgreen = [390, 130]
+boxgrey = [520, 130]
+boxwine = [650, 130]
+blue = [780, 80]
+red = [860, 80]
+yellow = [940, 64]
+white = [1004, 80]
+zinc = [1084, 96]
+rust = [1180, 80]
+concrete = [1260, 136]
+plaster = [1396, 136]
+hazard = [1532, 40]
+dark = [1572, 16]
+glass = [1588, 24]
+rubber = [1612, 24]
+bark = [1636, 72]
+ends = [1708, 64]
+hull = [1772, 64]
+wood = [1836, 40]
+sack = [1876, 24]
+sign = [1900, 74]
+sign2 = [1974, 74]

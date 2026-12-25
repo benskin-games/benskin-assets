@@ -1,0 +1,9 @@
+length_m = 12.496
+triangles = 800
+material = "port"
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+settings = {}
