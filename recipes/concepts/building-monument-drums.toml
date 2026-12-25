@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "An invented monument to the drums of the feasts, for a market town in the highlands: one giant red drum with two crossed beaters, and three small ones around it, on round steps with a pattern of triangles. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, clean silhouette, no logo."
+colours = ["bike_red", "ripe_plantain", "foliage", "wall_cream", "charcoal"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
