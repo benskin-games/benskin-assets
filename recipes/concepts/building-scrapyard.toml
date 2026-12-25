@@ -1,10 +1,10 @@
 series = "building"
-status = "approved"
-version = 1
+status = "draft"
+version = 0
 
-subject = "A scrapyard behind a fence of old coloured sheets, with a hut, heaps of metal and old bikes. This is a picture of the model."
-style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
-colours = ["laterite_wet", "sheet_metal", "laterite", "cloth_blue", "bike_red", "foliage", "ripe_plantain", "wall_cream", "charcoal", "laterite_dust"]
+subject = "A yard behind a fence of rusty sheets: four old motorcycles for their parts, a hut with a counter, a heap of scrap, tyres and a drum. Its gate stands open below the sign PIÈCES PAS CHÈRES."
+style = "Realistic 3D game model with real shapes and photographed materials that are old and worn, no logo."
+colours = ["sheet_metal", "cloth_blue", "laterite_wet"]
 
 [provider]
 name = "blender"

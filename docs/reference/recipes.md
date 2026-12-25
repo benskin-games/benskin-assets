@@ -569,7 +569,8 @@ Their roofs are corrugated sheets, with real waves. Each model has a light copy.
   can fall.
 - `prop-string-lights` hangs between two points 6 m apart. The file has no posts.
 - `prop-branch` lies on two stones and closes 5.3 m of road.
-- `building-scrapyard`: its entrance looks towards `-y`, and the yard is open to the sky.
+- `building-scrapyard`: its entrance looks towards `-y`, and the yard is open to the sky. It has no ground of
+  its own. It wears the shared picture `scrapyard`, as its light copy `building-scrapyard-simple` does.
 - The things for a hand have no table of places yet: no clip holds them.
 - `prop-padlock`: its chain goes around the tyre and the rim of a wheel. The wheel passes through along `y`.
 
