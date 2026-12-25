@@ -458,7 +458,7 @@ towards `-y`. A vehicle looks towards `-x`, as the bike does.
 | Houses | See [The houses](#the-houses) |
 | Factories | `building-*`: `power-station`, `transformer-yard`, `fuel-tanks`, `warehouse`, `warehouse-2`, `bottling-works`, `factory`. The power station follows photos of the one at Dibamba, near Douala |
 | Quarry | See [The quarry](#the-quarry) |
-| Nkongsamba | `building-*`: `station`, `goods-shed`, `market-gate`, `covered-market`, `lele-monument`, `town-hall`, `parade-stand`, `old-wagon`. All but the wagon follow photos of the real ones |
+| Nkongsamba | `building-*`: `station`, `goods-shed`, `market-gate`, `covered-market`, `lele-monument`, `town-hall`, `parade-stand`, `old-wagon`, `cathedral`, `round-church`. The wagon, the cathedral and the round church are our own design. The others follow photos |
 | In a hand | `prop-student-papers`, `prop-driver-papers`, `prop-torch` |
 | Back yard | `prop-washing-line`, `prop-cooking-pot`, `prop-cooking-fire` |
 | Bike | `prop-tool-box`, `prop-spanner`, `prop-padlock` |
