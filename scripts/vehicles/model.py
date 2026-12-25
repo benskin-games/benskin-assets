@@ -68,6 +68,9 @@ class Vehicle:
     def __init__(self, detail):
         self.detail = detail
         self.kit = Kit(light=detail < 2)
+        if detail == 1:
+            # The kit counts for the light copy of a bike. A wheel of a car is larger and needs more sides.
+            self.kit.sides = lambda count: next(few for most, few in ((6, 4), (8, 5), (14, 7), (20, 12), (24, 22), (99, 24)) if count <= most)
         self.skins = []
         # Where each wheel turns.
         self.turns = {}
@@ -155,9 +158,9 @@ def patch(shell, outline, is_front, columns, kind):
     way = -1 if is_front else 1
     tree = BVHTree.FromBMesh(shell)
 
-    def at(y, z):
+    def at(y, z, facing=0.35):
         place, normal, _, _ = tree.ray_cast(Vector((20 * way, y, z)), Vector((-way, 0, 0)))
-        return place.x if place and abs(normal.x) > 0.35 else None
+        return place.x if place and abs(normal.x) > facing else None
 
     # The corners of the outline: near the middle and far from it, low and high.
     side = 1 if sum(y for y, _ in outline) > 0 else -1
@@ -168,22 +171,27 @@ def patch(shell, outline, is_front, columns, kind):
         return near.lerp(far, share)
 
     # The part of the outline that has skin behind it, from the middle of the vehicle outwards.
-    hits = [all(at(*spot(k / 40, up)) is not None for up in (0, 0.5, 1)) for k in range(41)]
-    if True not in hits:
+    def found_by(facing):
+        return [all(at(*spot(k / 40, up), facing) is not None for up in (0, 0.5, 1)) for k in range(41)]
+
+    # The edge of a bonnet may turn away from a lamp that reaches up to it.
+    facing = next((it for it in (0.35, 0.2) if True in found_by(it)), None)
+    if facing is None:
         raise SystemExit("a lamp lies beside its skin")
+    hits = found_by(facing)
     first = hits.index(True)
     last = next((k for k in range(first, 41) if not hits[k]), 41) - 1
     start, wide = first / 40, (last - first) / 40
     # Near the edge of the skin a ray may miss: the place beside it will do.
     places = [round((start + wide * i / columns) * 40) / 40 for i in range(columns + 1)]
-    found = [[(at(*spot(share, up)), *spot(share, up)) for up in (0, 1)] for share in places]
+    found = [[(at(*spot(share, up), facing), *spot(share, up)) for up in (0, 1)] for share in places]
     ahead = 0.0
     for i in range(columns):
         for k in range(5):
             for up in (0, 0.25, 0.5, 0.75, 1):
                 share = k / 4
                 flat = sum(found[i + a][b][0] * (share if a else 1 - share) * (up if b else 1 - up) for a in (0, 1) for b in (0, 1))
-                behind = at(*spot(places[i] + (places[i + 1] - places[i]) * share, up))
+                behind = at(*spot(places[i] + (places[i + 1] - places[i]) * share, up), facing)
                 ahead = max(ahead, (behind - flat) * way if behind is not None else 0.0)
     sheet = bmesh.new()
     rows = [[sheet.verts.new((x + way * (ahead + 0.006), y, z)) for x, y, z in line] for line in found]

@@ -47,7 +47,7 @@ def tank(v, at, long, radius, side):
     x, y, z = at
     with v.kit.on("body"):
         ends = [(-long / 2, radius * 0.90), (-long / 2 + 0.02, radius), (long / 2 - 0.02, radius), (long / 2, radius * 0.90)]
-        v.kit.lathe(at, (1, 0, 0), ends if v.is_fine else ends[1:3], "sheet_metal", 0.75, sides=28 if v.is_fine else 8)
+        v.kit.lathe(at, (1, 0, 0), ends, "sheet_metal", 0.75, sides=v.pick(8, 20, 28))
         if v.is_fine:
             for off in (-long * 0.28, long * 0.28):
                 v.kit.lathe((x + off, y, z), (1, 0, 0), [(-0.025, radius * 1.02), (0.025, radius * 1.02)], "charcoal", 1.2, sides=28)
@@ -60,12 +60,12 @@ def truck(v):
         (-3.22, -1.10),
         low=[(-3.3, 0.86), (-1, 0.80)], belt=[(-3.3, 1.30), (-2.6, 1.38), (-1, 1.42)], top=[(-3.3, 1.47), (-2.7, 1.56), (-1, 1.62)],
         wide=[(-3.3, 0.44), (-2.4, 0.56), (-1.7, 0.74), (-1, 0.80)], foot=0.98, waist=(1.0, 0.5), square=2.6, radius=(0.12, 0.02), lift=(0.3, 0.8), edge=0.05,
-        along=v.pick(3, 5, 30), up=v.pick(2, 3, 10), corner=v.pick(1, 2, 5),
+        along=v.pick(2, 12, 30), up=v.pick(2, 5, 10), corner=v.pick(1, 3, 5),
         warp=lambda x, y, z: (x + (0.10 * y * y / 0.2 if x < -2.7 else 0) * min(1, (-2.7 - x) / 0.4), y, z),
     ))
     front, rear, half = [(0.80, -1.92), (1.56, -1.90), (2.10, -1.70), (2.26, -1.52)], [(0.80, -0.62), (2.26, -0.66)], [(0.80, 0.90), (1.50, 0.92), (2.10, 0.81), (2.26, 0.74)]
     cab = v.skin(tower((0.80, 2.24), front, rear, half, corner=(0.20, 0.16), bow=(0.10, 0.02), barrel=0.01, edge=0.17, crown=0.05,
-                       up=v.pick(3, 4, 16), along=v.pick(2, 3, 16), turns=v.pick(1, 2, 6), across=v.pick(2, 3, 7)))
+                       up=v.pick(3, 7, 16), along=v.pick(2, 6, 16), turns=v.pick(1, 3, 6), across=v.pick(2, 4, 7)))
     f, w = smooth(front), smooth(half)
     low, high = 1.585, 2.045
     v.both(v.window, cab, rounded([(f(low) + 0.30, low), (-0.80, low), (-0.80, high), (f(high) + 0.27, high)], 0.07, 5), (0.4, 1.4), seal=0.022)
@@ -75,15 +75,16 @@ def truck(v):
         v.window(cab, rounded(pane, [0.02, 0.08, 0.08, 0.02], 5), "x", (-3, -1.2), seal=0.022)
     screen(v, cab, w, 1.62, 2.02, 0.28, (-0.9, 0), 0.07)
     at, out = nose_of(nose), side_at(cab)
-    if v.is_fine:
+    if v.detail:
         # The grille of the 1960s: upright bars in a round frame.
         frame = rounded([(-0.34, 0.92), (0.34, 0.92), (0.31, 1.36), (-0.31, 1.36)], 0.09, 6)
-        v.cut(nose, prism(frame, "x", -4, -3.02))
-        v.layer(nose, frame, "x", (-4, -2.9), -0.06, "dark")
+        if v.is_fine:
+            v.cut(nose, prism(frame, "x", -4, -3.02))
+            v.layer(nose, frame, "x", (-4, -2.9), -0.06, "dark")
         with v.kit.on("body"):
             for i in range(9):
                 y = -0.28 + i * 0.07
-                v.kit.tube([(at(y, z) + 0.012, y, z) for z in (0.93, 1.05, 1.2, 1.35)], 0.011, "sheet_metal", 1.0, sides=8)
+                v.kit.tube([(at(y, z) + 0.012, y, z) for z in (0.93, 1.05, 1.2, 1.35)], 0.011, "sheet_metal", 1.0, sides=v.pick(3, 3, 8))
             v.kit.lathe((at(0, 1.42) + 0.01, 0, 1.415), (-1, 0, 0.15), [(-0.02, 0.05), (0.004, 0.05), (0.012, 0.038)], "sheet_metal", 1.1, sides=20)
             # The seam in the middle of the bonnet, and the slits in its sides.
             v.kit.tube([(x, 0, z) for x, z in ((-3.12, 1.515), (-2.9, 1.552), (-2.6, 1.573), (-2.3, 1.588), (-1.95, 1.602))], 0.012, "paint", 0.9, sides=8)
@@ -110,7 +111,7 @@ def truck(v):
                 v.kit.lathe((-2.42, side * 1.00, 1.20), (-0.3, 0, 1), [(-0.03, 0.045), (0.03, 0.045), (0.05, 0.025)], "#E07A22", 1.0, sides=14)
         tall_mirror(v, (-1.92, side * 1.17, 1.80), (-1.72, side * 0.86, 1.78), side, (0.03, 0.075, 0.15))
         handle(v, (-0.90, side * out(-0.90, 1.44), 1.44), side)
-    if v.is_fine:
+    if v.detail:
         glass = nose_of(cab)
         for foot, middle in ((0.36, 0.30), (-0.36, -0.42)):
             wiper(v, (glass(foot, 1.60) - 0.012, foot, 1.60), (glass(middle, 1.76) - 0.012, middle, 1.76), (-1, 0, 0.3), 0.34)
@@ -160,19 +161,19 @@ def boards(v, front, rear, half, low, high, count, colour, thick=0.05, posts=6, 
     with kit.on("body"):
         for side in (1, -1):
             step = (high - low) / count
-            for i in range(count if v.is_fine else 1):
-                deep = step if v.is_fine else high - low
-                z = low + step * (i + 0.5) if v.is_fine else (low + high) / 2
-                kit.box(((front + rear) / 2, side * half, z), (rear - front, thick, deep - (0.012 if v.is_fine else 0)), colour, 1.0 if i % 2 else 0.93, cut=0)
-            for i in range(posts if v.is_fine else 0):
+            for i in range(count if v.detail else 1):
+                deep = step if v.detail else high - low
+                z = low + step * (i + 0.5) if v.detail else (low + high) / 2
+                kit.box(((front + rear) / 2, side * half, z), (rear - front, thick, deep - (0.012 if v.detail else 0)), colour, 1.0 if i % 2 else 0.93, cut=0)
+            for i in range(posts if v.detail else 0):
                 x = front + 0.05 + (rear - front - 0.10) * i / (posts - 1)
                 kit.box((x, side * (half + thick * 0.9), (low + high) / 2), (0.075, 0.05, high - low + 0.03), colour, 0.80)
         for x in (front, rear) if lids else (front,):
-            for i in range(count if v.is_fine else 1):
-                deep = step if v.is_fine else high - low
-                z = low + step * (i + 0.5) if v.is_fine else (low + high) / 2
-                kit.box((x, 0, z), (thick, 2 * half - thick, deep - (0.012 if v.is_fine else 0)), colour, 0.97 if i % 2 else 0.90)
-            if v.is_fine:
+            for i in range(count if v.detail else 1):
+                deep = step if v.detail else high - low
+                z = low + step * (i + 0.5) if v.detail else (low + high) / 2
+                kit.box((x, 0, z), (thick, 2 * half - thick, deep - (0.012 if v.detail else 0)), colour, 0.97 if i % 2 else 0.90)
+            if v.detail:
                 out = thick * 0.9 if x > 0 else -thick * 0.9
                 for y in (-half * 0.62, 0, half * 0.62):
                     kit.box((x + out, y, (low + high) / 2), (0.05, 0.075, high - low + 0.03), colour, 0.80)
@@ -212,7 +213,7 @@ def cover(v):
     v.skin(hull(
         (front, rear), low=[(front, 1.57)], belt=[(front, 2.61)], top=[(front, 3.05)], wide=[(front, 1.15)],
         foot=1.17, waist=(1.0, 0.5), square=2.3, radius=(0.05, 0.05), lift=(0.0, 0.8), edge=0.02,
-        along=v.pick(3, 9, 64), up=v.pick(2, 3, 12), corner=v.pick(1, 2, 5), warp=warp if v.detail else None,
+        along=v.pick(2, 18, 64), up=v.pick(2, 6, 12), corner=v.pick(1, 3, 5), warp=warp if v.detail else None,
     ), "load", "cloth")
     if v.is_fine:
         with v.kit.on("body"):
@@ -227,7 +228,7 @@ def tall_cab(v, x, foot, roof, half, wheel, words, sleeper=1.45):
     front = [(foot, x + 0.05), (foot + high * 0.42, x), (foot + high * 0.90, x + 0.17), (roof, x + 0.24)]
     rear, wide = [(foot, x + sleeper), (roof, x + sleeper - 0.06)], [(foot, half * 0.98), (foot + high * 0.45, half), (foot + high * 0.90, half * 0.93), (roof, half * 0.88)]
     cab = v.skin(tower((foot, roof), front, rear, wide, corner=(0.20, 0.12), bow=(0.09, 0.01), barrel=0.0, edge=0.16, crown=0.05,
-                       up=v.pick(3, 5, 20), along=v.pick(2, 3, 18), turns=v.pick(1, 2, 6), across=v.pick(2, 3, 8)))
+                       up=v.pick(3, 8, 20), along=v.pick(2, 6, 18), turns=v.pick(1, 4, 6), across=v.pick(2, 4, 8)))
     f, w = smooth(front), smooth(wide)
     low, top = foot + high * 0.49, foot + high * 0.875
     screen(v, cab, w, low, top, 0.13, (x - 1, x + 0.6), 0.09, seal=0.03)
@@ -237,13 +238,13 @@ def tall_cab(v, x, foot, roof, half, wheel, words, sleeper=1.45):
     nose, out = nose_of(cab), side_at(cab)
     at = foot + high * 0.22
     mouth(v, cab, box(-half * 0.55, at - 0.14, half * 0.55, at + 0.16, 0.05), (x - 1, x + 0.20), 5, surface=nose, badge=0.06, thick=0.015)
-    if v.is_fine:
+    if v.detail:
         # The panel under the windscreen, and the steps to the door.
         v.groove(cab, box(-half * 0.80, foot + 0.05, half * 0.80, low - 0.10, 0.06), "x", (x - 1, x + 0.25))
         for foot_at, middle in ((half * 0.52, half * 0.30), (-half * 0.05, -half * 0.30)):
             wiper(v, (nose(foot_at, low - 0.02) - 0.014, foot_at, low - 0.02), (nose(middle, low + 0.22) - 0.012, middle, low + 0.22), (-1, 0, 0.15), 0.55)
     # The wheels need their room, and a dark lip runs around it.
-    steps = v.pick(8, 14, 44)
+    steps = v.pick(8, 22, 44)
     ring = [(wheel[0] + math.cos(2 * math.pi * (i + 0.5) / steps) * wheel[2], wheel[1] + math.sin(2 * math.pi * (i + 0.5) / steps) * wheel[2]) for i in range(steps)]
     for side in (1, -1):
         v.cut(cab, prism(ring, "y", *sorted((side * half * 0.5, side * 2))))
@@ -279,17 +280,17 @@ def dump_truck(v):
     boards(v, front, rear, half, low, high, 1, "skip", 0.055, 9)
     with v.kit.on("body"):
         for side in (1, -1):
-            if v.is_fine:
+            if v.detail:
                 v.kit.box(((front + rear) / 2, side * (half + 0.03), high), (rear - front + 0.06, 0.12, 0.09), "skip", 0.9, cut=0.02)
                 v.kit.tube([(rear + 0.02, side * (half - 0.06), high + 0.02), (rear + 0.02, side * (half - 0.06), high + 0.14)], 0.04, "skip", 0.7, sides=12)
         # The roof of the skip keeps stones off the cabin.
         v.kit.box((front - 0.24, 0, 2.90), (0.60, 2 * half, 0.05), "skip", 0.95, cut=0.02)
         v.kit.box((front + 0.02, 0, 2.55), (0.05, 2 * half - 0.05, 0.70), "skip", 0.88)
-        if v.is_fine:
+        if v.detail:
             for y in (-0.9, -0.3, 0.3, 0.9):
                 v.kit.box((front - 0.02, y, 2.55), (0.06, 0.07, 0.68), "skip", 0.75)
                 v.kit.box((front - 0.24, y, 2.865), (0.56, 0.07, 0.04), "skip", 0.75)
-    v.skin(heap(front + 0.03, rear - 0.03, half - 0.03, high - 0.22, 0.72, v.pick((5, 3), (9, 6), (56, 30))), "load", "soil")
+    v.skin(heap(front + 0.03, rear - 0.03, half - 0.03, high - 0.22, 0.72, v.pick((5, 3), (18, 10), (56, 30))), "load", "soil")
     for side in (1, -1):
         if v.detail:
             fender(v, (1.905, side * 0.93, 0.594), 0.635, 0.70, 20, 160, "charcoal", 1.2, 0.03, 0.04)
@@ -330,7 +331,7 @@ def tanker(v):
     set_wheels(v, -2.601, 1.835, 1.045, 0.521, 0.26, "truck", double=0.05, rear_track=1.07)
     middle, half, tall = 1.92, 1.16, 0.84
     front, rear = -2.02, 3.92
-    v.skin(barrel((front, rear), middle, half, tall, 0.16, 2.35, v.pick(5, 7, 26), v.pick(2, 3, 40), v.pick(1, 2, 7)), "load")
+    v.skin(barrel((front, rear), middle, half, tall, 0.16, 2.35, v.pick(5, 14, 26), v.pick(2, 5, 40), v.pick(1, 4, 7)), "load")
     kit = v.kit
     with kit.on("body"):
         for x in (-1.30, 0.30, 1.90, 3.30) if v.is_fine else (-1.30, 3.20):

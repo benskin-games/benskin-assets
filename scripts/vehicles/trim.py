@@ -37,11 +37,9 @@ def wheel(v, name, at, radius, wide, side, rim=0.62, holes=8, colour="sheet_meta
             face = [(half * 0.42, r * 0.70), (half * 0.40, r * 0.42), (half * 0.56, r * 0.34), (half * 0.62, r * 0.26), (half * 0.80, r * 0.22), (half * 0.84, 0.001)]
         dish += face
         if not v.is_fine:
-            dish = [dish[0], dish[2], (half * 0.4, r * 0.78), (half * 0.66, r * 0.3), dish[-1]]
-        shades = {0: 0.9, 1: 1.1, 2: 1.0, 3: 0.8, 4: 0.7}
-        kit.lathe(at, out, dish, colour, sides=v.pick(8, 16, 36), look=lambda i, j: (colour, shades.get(i, 1.0) if i >= 0 else 1.0))
-        if not v.is_fine:
-            return
+            dish = [dish[0], dish[2], dish[4], *face]
+        shades = {0: 0.9, 1: 1.1, 2: 1.0, 3: 0.8, 4: 0.7} if v.is_fine else {0: 0.9, 1: 1.0, 2: 0.8, 3: 0.9}
+        kit.lathe(at, out, dish, colour, sides=v.pick(10, 24, 36), look=lambda i, j: (colour, shades.get(i, 1.0) if i >= 0 else 1.0))
         # Dark holes and nuts lie on the dish.
         high, across = UP, Vector((1, 0, 0))
         for hole in range(holes):
@@ -50,9 +48,9 @@ def wheel(v, name, at, radius, wide, side, rim=0.62, holes=8, colour="sheet_meta
             along = way.cross(out)
             size = r * (0.085 if kind != "cap" else 0.05)
             middle = way * r * (0.60 if kind != "cap" else 0.64)
-            ring = [middle + way * x * size * 1.2 + along * y * size * (1.0 if kind != "cap" else 1.9) for x, y in circle(10)]
+            ring = [middle + way * x * size * 1.2 + along * y * size * (1.0 if kind != "cap" else 1.9) for x, y in circle(v.pick(4, 6, 10))]
             kit.loft([[Vector(at) + p + out * (height(dish, p.length) + d) for p in ring] for d in (-0.008, 0.0025)], "charcoal", 0.8)
-        if kind != "cap":
+        if kind != "cap" and v.is_fine:
             count = 5 if kind == "steel" else 8
             for nut in range(count):
                 angle = 2 * math.pi * nut / count
@@ -84,7 +82,7 @@ def tyre(v, at, out, radius, wide, rim):
 
         v.kit.ring(at, out, profile, "charcoal", sides=44, look=look)
         return
-    sides = 18
+    sides = 28
     profile = [(half * 0.85, foot), (half, foot + (r - foot) * 0.6), (half * 0.7, r)]
     profile += [(-a, b) for a, b in reversed(profile)]
     turned = Matrix.Rotation(math.pi / sides, 3, out)
@@ -138,22 +136,22 @@ def tall_mirror(v, at, door, side, size=(0.03, 0.09, 0.19)):
 
 def handle(v, at, side, long=0.15, colour="charcoal", shade=1.2):
     """A door handle on its dark hollow."""
-    if v.is_fine:
+    if v.detail:
         at, y = Vector(at), SIDE * side
         with v.kit.on("body"):
-            v.kit.pipe([at + Vector((-long / 2, 0, 0)), at + Vector((-long / 2 + 0.02, side * 0.024, 0)), at + Vector((long / 2 - 0.02, side * 0.024, 0)), at + Vector((long / 2, 0, 0))], 0.010, colour, shade, sides=8, steps=3)
-            v.kit.lathe(at + Vector((long / 2 + 0.035, 0, 0)), y, [(-0.01, 0.009), (0.004, 0.008)], "sheet_metal", 0.9, sides=10)
+            v.kit.pipe([at + Vector((-long / 2, 0, 0)), at + Vector((-long / 2 + 0.02, side * 0.024, 0)), at + Vector((long / 2 - 0.02, side * 0.024, 0)), at + Vector((long / 2, 0, 0))], 0.010, colour, shade, sides=v.pick(3, 4, 8), steps=v.pick(1, 1, 3))
+            v.kit.small(v.kit.lathe, at + Vector((long / 2 + 0.035, 0, 0)), y, [(-0.01, 0.009), (0.004, 0.008)], "sheet_metal", 0.9, sides=10)
 
 
 def wiper(v, foot, tip, lift, long=0.42):
     """An arm from its foot to the middle of its blade. `lift` is the way out of the glass."""
-    if v.is_fine:
+    if v.detail:
         foot, tip, lift = Vector(foot), Vector(tip), Vector(lift).normalized()
         with v.kit.on("body"):
-            v.kit.tube([foot, foot.lerp(tip, 0.5) + lift * 0.018, tip + lift * 0.010], [0.008, 0.006, 0.005], "charcoal", 0.9, sides=6)
-            v.kit.lathe(foot - lift * 0.01, lift, [(0, 0.014), (0.02, 0.012)], "charcoal", 1.1, sides=10)
+            v.kit.tube([foot, foot.lerp(tip, 0.5) + lift * 0.018, tip + lift * 0.010], [0.008, 0.006, 0.005], "charcoal", 0.9, sides=v.pick(3, 3, 6))
+            v.kit.small(v.kit.lathe, foot - lift * 0.01, lift, [(0, 0.014), (0.02, 0.012)], "charcoal", 1.1, sides=10)
             way = (tip - foot).normalized()
-            v.kit.tube([tip - way * long / 2, tip + way * long / 2], 0.006, "charcoal", 0.8, sides=6)
+            v.kit.tube([tip - way * long / 2, tip + way * long / 2], 0.006, "charcoal", 0.8, sides=v.pick(3, 3, 6))
 
 
 def plate(v, at, way, words, size=(0.46, 0.11), colour="ripe_plantain"):
@@ -167,10 +165,9 @@ def plate(v, at, way, words, size=(0.46, 0.11), colour="ripe_plantain"):
         for grown, deep, look in ((0.012, 0.0, ("charcoal", 1.2)), (0.0, 0.004, (colour, 1.0))) if v.is_fine else ((0.0, 0.004, (colour, 1.0)),):
             corners = [(x * (size[0] / 2 + grown), z * (size[1] / 2 + grown)) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
             v.kit.loft([[at + across * x + up * z + way * (deep + d) for x, z in corners] for d in (-0.012, 0.006)], *look)
-        if v.is_fine:
-            from vehicles.letters import letters
+        from vehicles.letters import letters
 
-            letters(v, words, at + way * 0.0102, across, up, size[1] * 0.62, "charcoal")
+        letters(v, words, at + way * 0.0102, across, up, size[1] * 0.62, "charcoal")
 
 
 def rack(v, box, legs, bars=6, colour="charcoal", shade=1.1, high=0.15, thick=0.012):
@@ -206,7 +203,7 @@ def rack(v, box, legs, bars=6, colour="charcoal", shade=1.1, high=0.15, thick=0.
 
 def fender(v, at, radius, wide, start, end, colour="paint", shade=1.0, thick=0.05, drop=0.10):
     """A round mudguard over a wheel. The angles start at the front end and count from the rear, in degrees."""
-    count = v.pick(4, 7, 24)
+    count = v.pick(4, 14, 24)
     half, rings = wide / 2, []
     for i in range(count + 1):
         angle = math.radians(start + (end - start) * i / count)

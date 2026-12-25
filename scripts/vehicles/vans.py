@@ -24,7 +24,7 @@ def minibus(v):
     rear = [(0.30, 2.20), (0.60, 2.25), (1.10, 2.24), (1.75, 2.14), (1.98, 2.04)]
     half = [(0.30, 0.80), (0.60, 0.865), (1.05, 0.875), (1.70, 0.775), (1.98, 0.70)]
     body = v.skin(tower((0.30, 1.96), front, rear, half, corner=(0.26, 0.14), bow=(0.16, 0.06), barrel=0.02, edge=0.12, crown=0.035,
-                        up=v.pick(4, 6, 26), along=v.pick(3, 5, 26), turns=v.pick(1, 2, 6), across=v.pick(2, 3, 7)))
+                        up=v.pick(4, 12, 26), along=v.pick(3, 10, 26), turns=v.pick(1, 4, 6), across=v.pick(2, 4, 7)))
     f, w = smooth(front), smooth(half)
     low, high = 1.09, 1.63
     for pane in ([(f(low) + 0.36, low), (-0.92, low), (-0.92, high), (f(high) + 0.31, high)], [(-0.78, low), (0.42, low), (0.42, high), (-0.78, high)], [(0.52, low), (2.00, low), (1.95, high), (0.52, high)]):
@@ -66,7 +66,7 @@ def minibus(v):
     if v.is_fine:
         with v.kit.on("body"):
             v.kit.pipe([(2.225, 0.07, 0.93), (2.275, 0.08, 0.93), (2.275, 0.20, 0.93), (2.225, 0.21, 0.93)], 0.010, "charcoal", 1.2, sides=8, steps=3)
-    if v.is_fine:
+    if v.detail:
         lift = (-0.7, 0, 0.7)
         for foot, middle, long in ((0.10, -0.34, 0.50), (-0.50, 0.24, 0.44)):
             wiper(v, (nose(foot, 1.10) - 0.012, foot, 1.10), (nose(middle, 1.22) - 0.010, middle, 1.22), lift, long)
@@ -82,7 +82,7 @@ def bus(v):
     rear = [(0.42, 5.24), (0.90, 5.30), (1.60, 5.29), (3.30, 5.12)]
     half = [(0.42, 1.19), (0.80, 1.25), (1.60, 1.25), (3.30, 1.13)]
     body = v.skin(tower((0.42, 3.32), front, rear, half, corner=(0.26, 0.24), bow=(0.13, 0.08), barrel=0.0, edge=0.22, crown=0.05,
-                        up=v.pick(3, 5, 24), along=v.pick(3, 5, 40), turns=v.pick(1, 2, 6), across=v.pick(2, 3, 8)))
+                        up=v.pick(3, 10, 24), along=v.pick(3, 14, 40), turns=v.pick(1, 4, 6), across=v.pick(2, 4, 8)))
     w, nose, out = smooth(half), nose_of(body), side_at(body)
     low, high = 1.78, 2.66
     for i in range(7):
@@ -128,7 +128,7 @@ def bus(v):
     set_wheels(v, -3.04, 2.283, 1.09, 0.595, 0.27, "truck", double=0.05)
     for side in (1, -1):
         tall_mirror(v, (-5.42, side * 1.42, 2.20), (-5.02, side * 1.10, 2.25), side, (0.045, 0.11, 0.21))
-    if v.is_fine:
+    if v.detail:
         for foot, middle in ((0.95, 0.52), (-0.10, -0.52)):
             wiper(v, (nose(foot, 1.56) - 0.012, foot, 1.56), (nose(middle, 1.90) - 0.012, middle, 1.90), (-1, 0, 0.12), 0.70)
     plate(v, (nose(0, 0.58) - 0.076, 0, 0.58), (-1, 0, 0), "CE 118 TR", (0.52, 0.13))
@@ -177,7 +177,7 @@ PICKUP = Car(
 def pickup(v):
     """5 m long, with an open bed."""
     body, _ = build(v, PICKUP)
-    bed = rounded([(0.70, -0.75), (2.34, -0.75), (2.34, 0.75), (0.70, 0.75)], 0.03, v.pick(1, 1, 3))
+    bed = rounded([(0.70, -0.75), (2.34, -0.75), (2.34, 0.75), (0.70, 0.75)], 0.03, v.pick(1, 2, 3))
     if v.detail:
         v.cut(body, prism(bed if v.is_fine else [(0.70, -0.75), (2.34, -0.75), (2.34, 0.75), (0.70, 0.75)], "z", 0.805, 1.6), "inner")
     if v.is_fine:

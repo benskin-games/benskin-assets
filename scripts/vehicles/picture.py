@@ -11,9 +11,11 @@ from vehicles.model import KINDS, ways
 from vehicles.paint import BAND, SIDES, SIZE, SQUARE, SQUARES, layers, mix, noise, rgb, spread, step
 
 SMALL = 512
-# How each kind shines: its roughness.
-ROUGH = {"paint": 0.36, "glass": 0.10, "rubber": 0.85, "plastic": 0.62, "lamp": 0.12, "orange": 0.16, "red": 0.16, "metal": 0.35, "dark": 0.9, "plate": 0.5, "cloth": 0.95, "soil": 1.0, "wood": 0.85, "inner": 0.5}
-SQUARE_ROUGH = {"sheet_metal": 0.38, "charcoal": 0.72, "sky_day": 0.1, "paint": 0.36, "taxi_sign": 0.4}
+# How rough each kind is: 0 is a mirror.
+ROUGH = {"paint": 0.25, "glass": 0.08, "rubber": 0.95, "plastic": 0.60, "lamp": 0.08, "orange": 0.08, "red": 0.08, "metal": 0.15, "dark": 0.9, "plate": 0.5, "cloth": 0.95, "soil": 1.0, "wood": 0.95, "inner": 0.5}
+SQUARE_ROUGH = {"sheet_metal": 0.45, "charcoal": 0.85, "sky_day": 0.15, "paint": 0.25, "taxi_sign": 0.3, "wall_cream": 0.15}
+# Paint is no metal: it would lose its colour in the shade.
+METALS = {"metal", "sheet_metal", "sky_day"}
 CORNER = 8
 
 
@@ -127,15 +129,15 @@ def paint_skin(look, place, normal, kind, group, dark, words, palette):
 
 
 def squares_of(look, squares, palette):
-    """The band of plain colours."""
+    """The band of plain colours, and how rough and how much of a metal each one is."""
     small = SQUARE // 2
-    band, rough = np.full((BAND, SIZE, 3), 0.3, np.float32), np.full((BAND, SIZE), 0.7, np.float32)
+    band, rough = np.full((BAND, SIZE, 3), 0.3, np.float32), np.full((BAND, SIZE, 2), (0.7, 0.0), np.float32)
     own = {"paint": look.paint, **look.inks}
     for (colour, shade, dark), number in squares.known.items():
         row, column = number // (SQUARES * 4), number % (SQUARES * 4)
         box = (slice(row * small, (row + 1) * small), slice(column * small, (column + 1) * small))
         band[box] = np.clip(colour_of(own.get(colour, colour), palette) * shade * (1 - 0.5 * dark / 3), 0, 1)
-        rough[box] = SQUARE_ROUGH.get(colour, 0.55)
+        rough[box] = SQUARE_ROUGH.get(colour, 0.55), colour in METALS
     return band, rough
 
 
@@ -165,7 +167,8 @@ def paint_all(name, canvas, squares, tree, coats, palette):
             amount = np.array([ROUGH[it] for it in KINDS], np.float32)[kind]
             low = 1 - step(0.15, 0.7, place[:, 2])
             shine[known, 1] = np.clip(amount + 0.30 * low * look.dust, 0.05, 1)
+            shine[known, 2] = np.isin(kind, [KINDS.index(it) for it in KINDS if it in METALS])
             shine = spread(shine, known)
-            shine[:BAND, :, 1] = rough
+            shine[:BAND, :, 1:] = rough
             found["shine"] = shrink(shine, 256)
     return found

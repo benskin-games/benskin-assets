@@ -40,6 +40,8 @@ class Car:
     lids: tuple = ()
     handles: tuple = ()
     bars: int = 4
+    # Bright, thick bars in the grille.
+    chrome: bool = False
     plates: tuple = ("LT 482 KB", 0.40, 0.70)
     mirrors: tuple = (-0.66, 0.90, 0.965)
     wipers: bool = True
@@ -64,7 +66,7 @@ def bent(car):
 
 def arches(v, skin, wheels, radius, inside, outside):
     """Takes the room of each wheel out of the body."""
-    steps = v.pick(8, 14, 44)
+    steps = v.pick(10, 22, 44)
     for x, z in wheels:
         ring = [(x + math.cos(2 * math.pi * (i + 0.5) / steps) * radius, z + math.sin(2 * math.pi * (i + 0.5) / steps) * radius) for i in range(steps)]
         for side in (1, -1):
@@ -90,21 +92,22 @@ def flipped(outline, side):
 
 def mouth(v, skin, outline, x, bars, kind="dark", deep=0.05, colour="charcoal", shade=1.7, badge=0.036, surface=None, thick=0.006):
     """A grille: a dark hollow with bars. `surface(y, z)` tells where the skin lies along x."""
-    if not v.is_fine:
+    if not v.detail:
         return
-    v.cut(skin, prism(outline, "x", x[0], x[1]))
-    v.layer(skin, grown(outline, 0.002), "x", (x[0], x[1] + 0.1), -deep, kind)
+    if v.is_fine:
+        v.cut(skin, prism(outline, "x", x[0], x[1]))
+        v.layer(skin, grown(outline, 0.002), "x", (x[0], x[1] + 0.1), -deep, kind)
     zs = [p[1] for p in outline]
     low, high = min(zs), max(zs)
     with v.kit.on("body"):
         for i in range(bars):
             z = low + (high - low) * (i + 0.5) / bars
             half = max(abs(y) for y, at in outline if abs(at - z) < (high - low) * 0.6)
-            line = [(surface(y, z) + 0.012, y, z) for y in (half * share / 4 for share in range(-4, 5))]
-            v.kit.tube(line, thick, colour, shade, sides=6)
+            line = [(surface(y, z) + 0.012, y, z) for y in (half * share / 4 for share in range(-4, 5, v.pick(4, 2, 1)))]
+            v.kit.tube(line, thick, colour, shade * v.pick(1, 1.4, 1), sides=v.pick(3, 3, 6))
         if badge:
             z = (low + high) / 2
-            v.kit.lathe((surface(0, z) + 0.004, 0, z), (-1, 0, 0), [(-0.02, badge), (0.004, badge), (0.010, badge * 0.8)], "sheet_metal", 1.15, sides=20)
+            v.kit.lathe((surface(0, z) + 0.004, 0, z), (-1, 0, 0), [(-0.02, badge), (0.004, badge), (0.010, badge * 0.8)], "sheet_metal", 1.15, sides=v.pick(8, 12, 20))
 
 
 def nose_of(skin):
@@ -131,9 +134,9 @@ def side_at(skin):
 
 def build(v, car):
     """The whole car. Returns its lower body and its cabin."""
-    body = v.skin(hull(car.ends, **car.hull, along=v.pick(5, 8, 44), up=v.pick(2, 3, 9), corner=v.pick(1, 2, 5), warp=bent(car)))
+    body = v.skin(hull(car.ends, **car.hull, along=v.pick(5, 18, 44), up=v.pick(2, 5, 9), corner=v.pick(1, 3, 5), warp=bent(car)))
     shape = {"corner": (0.13, 0.15), "bow": (0.13, 0.10), "barrel": 0.035, "edge": 0.075, "crown": 0.03} | car.tower
-    cabin = v.skin(tower(car.heights, car.front, car.rear, car.half, **shape, up=v.pick(2, 2, 10), along=v.pick(2, 3, 18), turns=v.pick(1, 1, 5), across=v.pick(2, 3, 6)))
+    cabin = v.skin(tower(car.heights, car.front, car.rear, car.half, **shape, up=v.pick(2, 5, 10), along=v.pick(2, 8, 18), turns=v.pick(1, 3, 5), across=v.pick(2, 4, 6)))
     glass(v, car, cabin)
     face(v, car, body)
     for corners in car.doors:
@@ -173,7 +176,7 @@ def glass(v, car, cabin):
         pane = [(-half(low) + inset, low), (half(low) - inset, low), (half(high) - inset * 0.85, high), (-half(high) + inset * 0.85, high)]
         middle = (ahead(high) + smooth(car.rear)(high)) / 2
         v.window(cabin, rounded(pane, [0.05, 0.05, 0.07, 0.07], 5), "x", (ends[0] if ends[0] else middle, ends[1] if ends[1] else middle), seal=0.02)
-    if car.wipers and v.is_fine:
+    if car.wipers and v.detail:
         low, high, _ = car.screens[0]
         at = nose_of(cabin)
         lift = (-0.55, 0, 0.8)
@@ -193,4 +196,4 @@ def face(v, car, body):
         for side in (1, -1):
             v.lens(body, flipped(outline, side), "x", (rear * 0.84, rear + 0.5), kind, out, frame)
     if car.grille:
-        mouth(v, body, car.grille, (front - 0.5, front + 0.13), car.bars, surface=nose_of(body))
+        mouth(v, body, car.grille, (front - 0.5, front + 0.13), car.bars, surface=nose_of(body), **({"colour": "sheet_metal", "shade": 1.15, "thick": 0.013, "badge": 0.05} if car.chrome else {}))

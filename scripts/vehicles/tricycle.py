@@ -91,7 +91,7 @@ def under_the_box(v):
 def box(v):
     """The steel box, with ribs, a round edge and a door behind."""
     kit = v.kit
-    outline = rounded([(FRONT, -HALF), (REAR, -HALF), (REAR, HALF), (FRONT, HALF)], 0.05, v.pick(1, 2, 6))
+    outline = rounded([(FRONT, -HALF), (REAR, -HALF), (REAR, HALF), (FRONT, HALF)], 0.05, v.pick(1, 4, 6))
     inside = grown(outline, -0.022)
     skin = v.skin(prism(outline, "z", LOW, HIGH), "load")
     v.cut(skin, prism(inside, "z", FLOOR, HIGH + 1), "inner")

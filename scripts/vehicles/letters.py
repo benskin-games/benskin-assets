@@ -4,10 +4,10 @@ import bpy
 from mathutils import Vector
 
 
-def shapes(words, high):
+def shapes(words, high, round=3):
     """The triangles of some words, in a plane, with their middle at 0. `high` is the height of a capital, in metres."""
     curve = bpy.data.curves.new("words", "FONT")
-    curve.body, curve.align_x, curve.resolution_u, curve.size = words, "CENTER", 3, high / 0.7
+    curve.body, curve.align_x, curve.resolution_u, curve.size = words, "CENTER", round, high / 0.7
     thing = bpy.data.objects.new("words", curve)
     bpy.context.collection.objects.link(thing)
     mesh = thing.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
@@ -20,7 +20,7 @@ def shapes(words, high):
 
 def letters(v, words, at, across, up, high, colour, shade=1.0):
     """Puts words on a small thing, as faces that lie right on it."""
-    for corners in shapes(words, high):
+    for corners in shapes(words, high, 3 if v.is_fine else 1):
         verts = [v.kit.mesh.verts.new(Vector(at) + across * x + up * y) for x, y in corners]
         face = v.kit.mesh.faces.new(verts)
         face.normal_update()

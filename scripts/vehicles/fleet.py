@@ -5,10 +5,10 @@ from functools import partial
 from vehicles import cars, tricycle, trucks, vans
 
 # Triangles of the fine model, the plain one and the light copy.
-CAR = (32_000, 2_500, 800)
-LARGE = (45_000, 3_300, 960)
+CAR = (32_000, 8_000, 800)
+LARGE = (45_000, 10_500, 1_000)
 # The front of a bike has many small parts.
-TRICYCLE = (32_000, 3_600, 800)
+TRICYCLE = (32_000, 5_000, 800)
 
 FLEET = {
     "prop-car": (cars.saloon, CAR, ("blue", "cream", "green", "red")),
