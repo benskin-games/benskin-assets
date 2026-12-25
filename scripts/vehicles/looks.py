@@ -102,6 +102,7 @@ LOOKS |= {
         "blue": Look("cloth_blue", rust=0.7, dust=1.0, skip="#8D9296"),
         "green": Look("foliage", rust=0.6, dust=1.0, skip="#8D9296"),
         "red": Look("bike_red", rust=0.5, dust=1.0, skip="#8D9296"),
+        "sand": Look("wall_cream", rust=0.8, dust=1.0, skip="cloth_blue", soil="#CDAE7A"),
     },
     "prop-tanker": {
         None: Look("wall_cream", bands=[(1.74, 2.02, "bike_red", "load")], rust=0.2, dust=0.8),

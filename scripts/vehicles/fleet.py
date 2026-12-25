@@ -21,7 +21,7 @@ FLEET = {
     "prop-minibus": (vans.minibus, CAR, ("ambulance", "blue", "worn", "yellow")),
     "prop-bus": (vans.bus, LARGE, ("green", "red", "worn")),
     "prop-truck": (trucks.truck, LARGE, ("blue", "red", "yellow")),
-    "prop-dump-truck": (trucks.dump_truck, LARGE, ("blue", "green", "red")),
+    "prop-dump-truck": (trucks.dump_truck, LARGE, ("blue", "green", "red", "sand")),
     "prop-tanker": (trucks.tanker, LARGE, ("blue", "green")),
     "prop-tricycle": (tricycle.tricycle, TRICYCLE, ("blue", "green", "yellow")),
 }
