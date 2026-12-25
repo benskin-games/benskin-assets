@@ -1,6 +1,6 @@
 length_m = 7.66
 triangles = 6500
-light = 3000
+light = 900
 light_largest = true
 texture = 512
 texture_px = 1024
