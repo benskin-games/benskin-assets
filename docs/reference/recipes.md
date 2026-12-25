@@ -476,6 +476,18 @@ Each neighbourhood has one landmark that a player sees from far.
 | Crossroads | `building-monument` | 14.6 m |
 | Lowland | `prop-kapok-tree` | 22.5 m |
 
+### The bridges
+
+A bridge lies along x, with its middle at the origin. The level of the road is at height 0, and the
+piles go under the bed of the river.
+
+| Bridge | Long model | Short model | Road |
+|---|---|---|---|
+| Wood, 3.8 m wide | `building-bridge-wood`, 18.4 m | `building-bridge-wood-short`, 10.4 m | Its own planks |
+| Wood for a path, 1.6 m wide | `building-bridge-path-long`, 26 m | `building-bridge-path`, 18.4 m | Its own planks |
+| Stone | `building-bridge-stone`, 18.4 m | `building-bridge-stone-short`, 10.4 m | The game draws paving stones on it |
+| Concrete | `building-bridge-tar`, 18.4 m | `building-bridge-tar-short`, 10.4 m | The game draws tar on it |
+
 ## The people and animals who cross the street
 
 Each figure of the `crossing-*` images is a model of its own, except the man with the handcart: the
