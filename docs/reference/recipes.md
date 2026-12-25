@@ -25,13 +25,17 @@ One TOML file in `recipes/meshes/` describes one mesh. It has the name of its co
 |---|---|---|
 | `length_m` | number | The real length of the longest horizontal side, in metres |
 | `triangles` | number | The limit. A mesh above it fails |
+| `finer` | number | Optional. The most triangles of the clean mesh, when `just meshes` makes it finer: see [A finer mesh](#a-finer-mesh) |
 | `texture` | number | The side of the texture inside the clean mesh: a power of two from 64 to 1024 pixels. 256 when it is absent |
 | `texture_px` | number | Optional. The largest texture that the game streams: a power of two from 64 to 2048 pixels |
 | `light` | number | Optional. The most triangles of a second file, `<model>-light.glb`, for the slowest phones. It is one object without a texture: that of `<model>.glb` fits it. When each face shows one plain colour, its smallest parts go first |
 | `light_scraps` | number | Optional. The light copy loses each piece that is shorter than this, in metres. The triangles go to the pieces that you see from far, not to rods and bolts |
+| `light_largest` | true or false | Optional. `true` keeps only the pieces with the most surface in the light copy, for a building whose picture shows a worn surface |
 | `keep_colours` | true or false | Optional. `true` keeps the colours of the texture that a person approved, such as rust and dirt |
 | `round` | true or false | Optional. `true` lets the light flow over each part whose faces all turn less than 80 degrees, such as a fruit. The other parts keep flat faces |
 | `coats` | list or table | Optional. Other colours for the same mesh: see [The coats of a mesh](#the-coats-of-a-mesh) |
+| `material` | text | Optional. The shared picture that the mesh wears: see [A shared picture](#a-shared-picture) |
+| `sheets` | true or false | Optional, with a `material` only. `true` for a mesh with leaves, cloth or bowls that have no thickness. It may have open edges, and `just meshes` copies the file as it is. The game must draw both sides |
 | `provider` | table | `name`, `api`, `model` and `settings` that made the mesh |
 
 A character has `height_m` in place of `length_m`: see [A character](#a-character).
@@ -43,6 +47,34 @@ would melt. The buildings of the hill quarter have one.
 `just meshes` reads the `colours` of the concept recipe, and every field but `provider` and
 `texture_px`. The game reads `texture_px`. Without it, a model whose name starts with `bike` or
 `sign` goes up to 1024 pixels, and any other up to 512. `just recipes` checks its value.
+
+## A shared picture
+
+Several models can wear one picture, so a whole quarter costs the memory of one. One TOML file in
+`recipes/materials/` describes the picture, and `materials/` holds it in three sizes.
+
+| File | For |
+|---|---|
+| `materials/<name>-2048.png` | Computers |
+| `materials/<name>-1024.png` | Phones and browsers |
+| `materials/<name>-256.png` | The light level |
+
+| Field | Type | Meaning |
+|---|---|---|
+| `about` | text | What the picture shows |
+| `pixels_per_metre` | number | How sharp it is on a model, at 2048 pixels |
+| `licence`, `terms` | text, list | The licence of the photos, and where it stands |
+| `sources` | list | The page of each photo |
+| `bands` | table | The first row and the number of rows of each material, from the top, at 2048 pixels |
+
+A band repeats from left to right, so a long board needs no stretching. A band can also hold several
+skins side by side, as in the picture of the food. Then nothing on it repeats. The bands fill the picture from top to
+bottom. `just recipes` checks this, and the size of the files.
+
+A mesh with a `material` holds no picture, and has its real size before `just meshes`. That step checks
+its length, triangles and holes, keeps its layout, and moves nothing. So a light copy
+that lost a rod still stands where the whole model stands. The fields for colours, coats, parts and light copies do nothing there,
+and `just recipes` refuses them.
 
 ## A sound
 
@@ -109,6 +141,23 @@ A piece that needs two colours is not supported: cut it, or model it as two piec
 With `keep_colours = true`, the texture and its layout stay as they are, so the steps for colours and
 grain do not run. Such a recipe cannot add faces: no `[[wheels]]`, no `[[blocks]]`, and no hole to
 close.
+
+## A finer mesh
+
+With `finer`, the clean mesh has more triangles than the file in `models/`, which stays as it is.
+`triangles` is still the limit of that file.
+
+| Step | Result |
+|---|---|
+| Round parts | Each part whose faces turn little from one to the next gets rounder, up to three times. It stays inside its old shape, so nothing comes through the stripe or the cloth on it |
+| Fruit and balls | They get round, however angular they are |
+| Hard edges | They get a bevel of 6 mm at most, which catches the light |
+
+Large parts come first, until there are `finer` triangles. The light copy keeps the shape of the file in
+`models/`, and `light` says how many triangles it may have. Without `light`, it keeps all of them.
+
+Only a mesh with `keep_colours = true` and one plain colour on each face can get finer. The normals in
+the file are smooth, so the game keeps them.
 
 ## A character
 
@@ -196,6 +245,26 @@ triangles. The game picks one coat for each person that it shows.
 | `rider-woman` | `red`, `blue`, `green` |
 | `stall-owner` | `indigo`, `sunday`, `clay` |
 
+### A detailed character on an old skeleton
+
+`scripts/bake_body.py` puts the look of a detailed character on the skeleton and the clips of an older
+one. The detailed model can have 200,000 triangles. The script paints its colours and the shade of its
+folds on one image of 2048 pixels. The new mesh has few triangles and wears that image.
+
+    blender --background --python scripts/bake_body.py -- BEFORE.glb DETAILED.glb AFTER.glb --triangles 6000
+
+| Option | Meaning |
+|---|---|
+| `--triangles` | The most triangles of the new mesh. 6000 when it is absent |
+| `--kind` | `person` or `animal`. The head and the hands of a person get 40% of the triangles, the head of an animal 30% |
+
+Both models stand in the same pose, because the script moves the detailed one onto the old one. The new mesh
+has a new texture layout, so every coat is made again.
+
+A service that makes a shape from a picture of an old animal copies its flat facets.
+`scripts/round_animal.py -- BEFORE.glb SHAPE.glb AFTER.glb` smooths them away and keeps the pose. Then
+the service paints the round shape, and `bake_body.py` does the rest.
+
 ### The open stance
 
 Men in Cameroon rarely stand or walk with their feet together, but the clips of Meshy do. `just meshes`
@@ -253,14 +322,16 @@ into pieces. No second model is needed.
 Each cut has a rough edge, and the same recipe always gives the same one. The pieces are named
 `piece_1`, `piece_2` and so on, from the lowest `x`. Each turns around its middle. Where the file puts them,
 together they look like the intact mesh. They use the same texture layout, so the PNG of the intact
-mesh fits them too. All the pieces together have at most 1.5 times the `triangles` of the recipe.
+mesh fits them too. All the pieces together have at most 1.5 times the `triangles` of the recipe, or 1.5
+times `finer` when it has one.
 
 A mesh with named parts cannot break.
 
 ## The parts of the handcart
 
 The handcart looks towards `-x`, as the bike does. Its push bar is at `x` = 0.98 m, 0.95 m high.
-`wheel_left` and `wheel_right` turn around their axle, and `frame` is the rest with the load.
+`wheel_left` and `wheel_right` turn around their axle, and `body` is the rest with the load. A script
+builds it: see [The vehicles built from shapes](#the-vehicles-built-from-shapes).
 
 The model `handcart-pusher` is the man who pushes it. In his clip `push`, his hands hold the bar when
 he stands 0.32 m behind it and looks the same way as the cart.
@@ -385,17 +456,23 @@ towards `-y`. A vehicle looks towards `-x`, as the bike does.
 | Street life | See [Street life](#street-life) |
 | Buildings | `building-*`: `tin-house`, `shop`, `bar`, `two-storey`, `flats`, `unfinished`, `villa`, `kitchen`, `kiosk`, `wall`, `barbed-wall`, `gate`, `repair-shop`, `veranda`, `bank`, `glass-office`, `police-hut`, `guard-booth`, `scrapyard` |
 | Houses | See [The houses](#the-houses) |
+| Factories | `building-*`: `power-station`, `transformer-yard`, `fuel-tanks`, `warehouse`, `warehouse-2`, `bottling-works`, `factory`. The power station follows photos of the one at Dibamba, near Douala |
+| Quarry | See [The quarry](#the-quarry) |
+| Nkongsamba | `building-*`: `station`, `goods-shed`, `market-gate`, `covered-market`, `lele-monument`, `town-hall`, `parade-stand`, `old-wagon`, `cathedral`, `round-church`. The wagon, the cathedral and the round church are our own design. The others follow photos |
 | In a hand | `prop-student-papers`, `prop-driver-papers`, `prop-torch` |
 | Back yard | `prop-washing-line`, `prop-cooking-pot`, `prop-cooking-fire` |
 | Bike | `prop-tool-box`, `prop-spanner`, `prop-padlock` |
 | Landmarks | See [The landmarks](#the-landmarks) |
 
-Each vehicle has the parts `frame`, `wheel_front_left`, `wheel_front_right`, `wheel_rear_left` and
-`wheel_rear_right`. Left is the left of its driver. A wheel turns around its own `z` in the GLB file.
+Thirteen vehicles have no recipe: see [The vehicles built from shapes](#the-vehicles-built-from-shapes).
+`prop-midibus`, `prop-market-truck`, `prop-timber-truck` and `prop-container-truck` have one. These four
+have the parts `frame`, `wheel_front_left`, `wheel_front_right`, `wheel_rear_left` and `wheel_rear_right`.
+
+For every vehicle, left is the left of its driver. A wheel turns around its own `z` in the GLB file.
 The front wheels steer around their own `y`. A rear wheel of the truck is two tyres on one axle.
 
 `prop-timber-truck` and `prop-container-truck` have four axles: `wheel_middle_1_*` and
-`wheel_middle_2_*` stand between the front and the rear. `prop-tricycle` has one `wheel_front`.
+`wheel_middle_2_*` stand between the front and the rear.
 
 Most vehicles have [coats](#the-coats-of-a-mesh). Three colours of the taxi are those of real towns:
 green for Brazzaville, blue for Pointe-Noire and red for Dolisie, each with a white roof.
@@ -450,6 +527,63 @@ Each version has its own concept image. The longest side on the ground is for th
 The back of a house is plain, so place it away from the road. `building-half-finished-home` has people in it,
 and `building-unfinished` has nobody.
 
+### The hospital and the schools
+
+Twelve models. Photos of hospitals and schools in Cameroon gave the ideas, but none copies a real building.
+Their words are painted in French. All walls are worn: red earth, rain streaks and peeled paint. The two
+largest have a picture of their own. The other ten share two: `hospital-quarter` and `school-quarter`,
+and each has a light copy that ends with `-simple`.
+
+| Thing | Models | Length |
+|---|---|---|
+| Main block of the hospital, 22 m high, with a clock and a green cross | `building-hospital` | 39.2 m |
+| Entrance for emergencies, with a wide roof for vehicles | `building-hospital-emergency` | 19 m |
+| Pavilion with beds | `building-hospital-ward` | 23.6 m |
+| Covered way between pavilions. Several stand in a row | `building-hospital-walkway` | 6 m |
+| Gate of the hospital, with 7.5 m between its posts | `building-hospital-gate` | 29.1 m |
+| Pharmacy | `building-pharmacy` | 10.2 m |
+| Large block of the lycée, with two floors | `building-lycee` | 40.9 m |
+| Three old classrooms | `building-classrooms` | 26.7 m |
+| Gate of the lycée, between two giant pencils | `building-lycee-gate` | 22.6 m |
+| Mast with the flag, bell of the school, bed on wheels | `prop-flag-mast`, `prop-school-bell`, `prop-stretcher` | 1.7 to 4 m |
+
+### The ministries
+
+Seven models after photos of ministries and public buildings in Yaoundé. None shows any writing or coat of arms.
+
+The texture of each shows worn concrete, rain streaks, moss, red dust and curtains behind the glass. Two
+photos from ambientCG, CC0, give the grain. The light copy keeps the texture and only the largest pieces:
+see `light_largest`.
+
+| Thing | Model | Longest side on the ground |
+|---|---|---|
+| Tower with thirteen floors, 58 m high | `building-ministry-tower` | 22.8 m |
+| Ministry with a folded roof | `building-ministry-slab` | 35.8 m |
+| Ministry between two blue towers | `building-ministry-slab-2` | 37.9 m |
+| Office behind blades of burnt clay, with its yard | `building-ministry-office` | 26.8 m |
+| Old administration with a roof of corrugated iron, with its yard | `building-ministry-office-2` | 26.8 m |
+| Round council hall | `building-council-hall` | 23.2 m |
+| Middle of a roundabout, with three carved poles | `building-carved-poles` | 10 m |
+
+The yard of an office has railings along the road, an open gate and the booth of a guard.
+
+### The university
+
+Eight models after photos of campuses in Yaoundé. None shows any writing.
+
+| Thing | Model | Longest side |
+|---|---|---|
+| Faculty with a clock tower, 22 m high | `building-faculty` | 32.2 m |
+| Lecture hall with ochre walls | `building-lecture-hall` | 26.6 m |
+| Lecture hall of stone, with the plan of a fan | `building-lecture-hall-2` | 20.6 m |
+| Round concrete roofs, where students sit | `building-mushroom-roofs` | 11.2 m |
+| Rooms for students, on three floors | `building-student-rooms` | 21.5 m |
+| Hut for copies | `building-copy-shop` | 4.6 m |
+| Gate of the campus, with 9 m between its feet | `building-campus-gate` | 25.4 m |
+| Notice board | `prop-notice-board` | 3.6 m |
+
+Their roofs are corrugated sheets, with real waves. Each model has a light copy.
+
 ### Places and sizes
 
 - `building-veranda`: the bike rides along `x`, between the wall and the posts. The way is 2.3 m wide, with a
@@ -458,7 +592,8 @@ and `building-unfinished` has nobody.
   can fall.
 - `prop-string-lights` hangs between two points 6 m apart. The file has no posts.
 - `prop-branch` lies on two stones and closes 5.3 m of road.
-- `building-scrapyard`: its entrance looks towards `-y`, and the yard is open to the sky.
+- `building-scrapyard`: its entrance looks towards `-y`, and the yard is open to the sky. It has no ground of
+  its own. It wears the shared picture `scrapyard`, as its light copy `building-scrapyard-simple` does.
 - The things for a hand have no table of places yet: no clip holds them.
 - `prop-padlock`: its chain goes around the tyre and the rim of a wheel. The wheel passes through along `y`.
 
@@ -467,6 +602,39 @@ and `building-unfinished` has nobody.
 `prop-drum-dented` replaces `prop-drum`, and `prop-fruit-crate-smashed` replaces `prop-fruit-crate`. They are
 whole models. The barrier, both stalls, the chairs and the plastic table break into pieces: see
 [A mesh that breaks](#a-mesh-that-breaks).
+
+### The fishing village
+
+After photos of Kribi and Limbe. The boats lie along `x`, with their front at `-x`.
+
+| Group | Models |
+|---|---|
+| Homes | `building-fisher-house`, `building-fisher-house-2` |
+| Work | `building-fish-shelter`, `building-smokehouse`, `building-beach-bar`, `prop-net-heap` |
+| Boats | `prop-fishing-boat`, `prop-fishing-boat-2`, `prop-fishing-boat-upturned` |
+| Landmark | `building-lighthouse` |
+
+They all wear the shared picture `fishing-village`: see [A shared picture](#a-shared-picture). Each has a light
+copy, `<model>-simple`, which wears the same picture and stands on the same place.
+
+### The scrapyards
+
+Wrecks, engines and cheap parts, as in the scrapyards of Douala and Yaoundé. The front of a building looks
+towards `-y`. A car looks towards `-x`, as the bike does. A yard is not one model: place the gate, the
+fences and the things apart, so that a rider can go in and through.
+
+| Group | Models |
+|---|---|
+| Wrecks | `prop-wreck-car`, `prop-wreck-hatchback`, `prop-wreck-minibus`, `building-wreck-stack` |
+| For sale | `prop-engine-row`, `prop-panel-rack`, `prop-scrap-heap` |
+| Buildings | `building-parts-shop`, `building-mechanic-shed` |
+| Around the yard | `building-scrap-fence`, 6.3 m long |
+| Landmark | `building-scrap-gate`. The way through it is 5.4 m wide and 3.6 m high, below its sign |
+
+The front of `building-mechanic-shed` is open over 8 m, so a bike can go in below its roof.
+
+They all wear the shared picture `scrapyard`: see [A shared picture](#a-shared-picture). Each has a light
+copy, `<model>-simple`, which wears the same picture and stands on the same place.
 
 ### The landmarks
 
@@ -479,6 +647,40 @@ Each neighbourhood has one landmark that a player sees from far.
 | Bus station | `building-station-gate`: vehicles pass through the gate, 8 m wide and 5 m high | 18.4 m |
 | Crossroads | `building-monument` | 14.6 m |
 | Lowland | `prop-kapok-tree` | 22.5 m |
+| Fishing village | `building-lighthouse` | 15 m |
+| Scrapyards | `building-scrap-gate` | 6 m |
+
+### The bridges
+
+A bridge lies along x, with its middle at the origin. The level of the road is at height 0, and the
+piles go under the bed of the river.
+
+| Bridge | Long model | Short model | Road |
+|---|---|---|---|
+| Wood, 3.8 m wide | `building-bridge-wood`, 18.4 m | `building-bridge-wood-short`, 10.4 m | Its own planks |
+| Wood for a path, 1.6 m wide | `building-bridge-path-long`, 26 m | `building-bridge-path`, 18.4 m | Its own planks |
+| Stone | `building-bridge-stone`, 18.4 m | `building-bridge-stone-short`, 10.4 m | The game draws paving stones on it |
+| Concrete | `building-bridge-tar`, 18.4 m | `building-bridge-tar-short`, 10.4 m | The game draws tar on it |
+
+### The quarry
+
+They all wear the shared picture `quarry`: see [A shared picture](#a-shared-picture). Each has a light
+copy, `...-simple`, made by the same script.
+
+| Model | What it is |
+|---|---|
+| `building-quarry-face` | A straight piece of the wall, 32 m long. Its ends slope, so two pieces can overlap |
+| `building-quarry-corner` | The end of the pit. The wall goes around it |
+| `building-quarry-crusher` | The ramp, the hopper, the jaws and the belt that lifts the stones |
+| `building-quarry-screen` | The tower that sorts the stones, two belts and two heaps |
+| `building-quarry-conveyor` | A belt on wheels and its heap |
+| `building-quarry-weighbridge` | The scales for trucks, a hut, a barrier and the board of the quarry |
+| `building-quarry-breakers` | The place where families break stones by hand |
+| `prop-quarry-gravel`, `prop-quarry-sand`, `prop-quarry-boulders` | Heaps |
+| `prop-digger`, `prop-wheel-loader` | The machines. They look towards `-x`, as the vehicles do |
+
+The screen stands at `x` = 15.10, `y` = -11.96 from the crusher, in Blender, with the same turn. There the belt of the
+crusher ends over it. A sand truck is the dump truck in its coat `sand`.
 
 ## The people and animals who cross the street
 
@@ -616,3 +818,47 @@ trader and the businesswoman wear a skirt, so they sit sideways with both legs o
 The origin of a passenger is on the ground, 0.60 m behind the origin of the bike.
 
 In the clip `wave`, the passenger stands at the side of the road and calls a moto with the right hand.
+
+## The vehicles built from shapes
+
+`scripts/build_vehicles.py` builds these vehicles from the shapes in `scripts/vehicles/`. No service made
+them, so they cost no credits:
+
+`prop-car`, `prop-taxi`, `prop-police-car`, `prop-hatchback`, `prop-station-wagon`, `prop-suv`, `prop-pickup`,
+`prop-minibus`, `prop-bus`, `prop-truck`, `prop-dump-truck`, `prop-tanker`, `prop-tricycle`, `handcart`.
+
+| File | Holds | Most triangles |
+|---|---|---|
+| `<model>-fine.glb` | Every small part, for who stands beside it | 32,000 for a car, 45,000 for a bus or a truck, 36,000 for the handcart |
+| `<model>.glb` | The plain model, with a picture of 512 pixels and one that says how each place shines | 8,000 for a car, 10,500 for a bus or a truck, 5,000 for the tricycle, 9,000 for the handcart |
+| `<model>-light.glb` | The light copy, for the slowest phones and from far | 900 for a car, 1,000 for a bus or a truck, 1,600 for the handcart |
+| `<model>.png`, `<model>-<coat>.png` | The whole pictures, with 2048 pixels | |
+| `<model>-<coat>-small.png` | The same coat with 512 pixels | |
+
+All files of a vehicle share the layout of their picture, so each coat fits all three. The picture comes from
+the fine model: the plain one shows the gaps of its doors, its handles and its lamps without triangles.
+
+| Part | Is |
+|---|---|
+| `body` | All but the parts below |
+| `headlamp_glass` | The glass of both headlamps, in front of the body. The game can light it. The handcart has no lamps |
+| `tail_lamp` | The red glass of both tail lamps |
+| `wheel_front_left`, `wheel_front_right`, `wheel_rear_left`, `wheel_rear_right` | A wheel with its tyre. `prop-tricycle` has one `wheel_front`, and the handcart has `wheel_left` and `wheel_right` |
+
+The origin is on the ground, and the wheels stand on it. Nothing lies below, and no wheel goes through
+the body.
+
+`models/` keeps the whole pictures of the coats that the game shows, because the game brings them from
+there. After a change, copy them from `models/clean/`.
+
+To change a vehicle:
+
+| Change | File |
+|---|---|
+| The measures of a small car | `cars.py`, on the shape of `body.py` |
+| A minibus, a bus or the pickup | `vans.py` |
+| A truck | `trucks.py` |
+| The handcart and its load | `handcart.py` |
+| The tricycle | `tricycle.py`, with the front of the player's bike |
+| A colour, a slogan, or how much rust and dust | `looks.py` |
+| The coats that exist, and the most triangles | `fleet.py` |

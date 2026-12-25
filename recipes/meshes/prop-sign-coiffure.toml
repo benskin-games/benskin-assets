@@ -1,5 +1,6 @@
 length_m = 1.647
 triangles = 450
+finer = 1500
 light = 335
 texture = 64
 texture_px = 64

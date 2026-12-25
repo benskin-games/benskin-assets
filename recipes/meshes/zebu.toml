@@ -2,7 +2,7 @@
 # straight, and painted the black and the brown coat over the white one.
 skeleton = "four-legs"
 height_m = 1.65  # with the horns
-triangles = 4000
+triangles = 4500
 light = 1500  # a herd is four of them
 texture = 512
 coats = ["black", "brown"]
@@ -13,8 +13,10 @@ idle = {}
 run = {}
 drink = { keep_place = true }  # made in Blender, from `idle`
 
+# The skeleton and the clips come from the model `meshy-t2.5` of before. The look comes from the detailed
+# model of [provider], put on that skeleton by `scripts/bake_body.py`.
 [provider]
 name = "meshy"
 api = "image-to-3d, rigging and animations"
-model = "meshy-t2.5"
-settings = { texture_model = "meshy-n1", skeleton = "quadruped", height_meters = 1.65 }
+model = "latest"
+settings = { texture_model = "meshy-7", should_texture = false, texture_from = "text" }

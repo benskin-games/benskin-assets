@@ -1,0 +1,16 @@
+series = "building"
+status = "approved"
+version = 1
+
+subject = "The middle of a roundabout: three carved wooden poles among low plants, inside a round kerb. This is a picture of the model."
+style = "Stylised 3D game concept art, worn concrete and paint with rain streaks and red dust, clean silhouette, no text, no logo."
+colours = ["laterite_wet", "foliage", "wall_cream", "laterite", "bike_red", "ripe_plantain"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = ["https://ambientcg.com/view?id=Concrete031 (CC0-1.0)", "https://ambientcg.com/view?id=PaintedPlaster017 (CC0-1.0)"]

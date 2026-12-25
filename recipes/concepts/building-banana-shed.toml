@@ -1,0 +1,16 @@
+series = "building"
+status = "approved"
+version = 1
+
+subject = "The open shed where a plantation washes and packs its bananas: a bent metal roof, bunches on a rail, some in a blue sleeve, two basins and cartons. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, clean silhouette, no logo."
+colours = ["sheet_metal", "wall_cream", "cloth_blue", "foliage", "ripe_plantain"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

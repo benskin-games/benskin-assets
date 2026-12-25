@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "A cargo ship at the quay, with two cranes, containers and the house at its back. Its foot is 2.4 m under the water."
+style = "Realistic 3D game model with real shapes and photographed materials that are old and worn, no logo."
+colours = ["sky_night", "wall_cream", "bike_red", "ripe_plantain"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

@@ -1,13 +1,10 @@
-length_m = 0.572
-triangles = 2750
-light = 700
-texture = 64
-texture_px = 64
-keep_colours = true  # one plain square for each shade
-round = true  # the fruit, the pots and the bottles
+length_m = 0.588
+triangles = 4700
+material = "food"
+sheets = true  # leaves, cloth and bowls
 
 [provider]
 name = "blender"
 api = "script"
 model = "5.2.6"
-settings = { shades = 64 }
+settings = {}

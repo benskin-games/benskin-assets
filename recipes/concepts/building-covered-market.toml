@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "The hall of the central market of Nkongsamba, after a photo of 1969: long and low, cream walls with windows of openwork, green folding doors and a hipped green-blue roof. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no logo."
+colours = ["wall_cream", "sheet_metal", "foliage", "laterite_dust"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

@@ -1,0 +1,13 @@
+length_m = 6.36
+triangles = 9400
+light = 900
+light_scraps = 0.3  # the small things on the tables go, not the tables
+light_largest = true
+texture = 512
+texture_px = 1024
+keep_colours = true  # the texture shows worn plaster, rain streaks and dust
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"

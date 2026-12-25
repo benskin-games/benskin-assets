@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "An invented monument to the moto-taxi riders, for a market town in the highlands: a painted rider on a red bike climbs a road that rises like a wave, with five suitcases and a basket behind the seat, on a round green step with a white pattern. This is a picture of the model."
+style = "Low-poly 3D game concept art, flat colours, clean silhouette, no logo."
+colours = ["bike_red", "ripe_plantain", "cloth_blue", "foliage", "charcoal"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

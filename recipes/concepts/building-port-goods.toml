@@ -1,0 +1,16 @@
+series = "building"
+status = "draft"
+version = 0
+
+subject = "What waits on the quay: sacks and barrels on pallets, crates, a drum of cable and coils of rope."
+style = "Realistic 3D game model with real shapes and photographed materials that are old and worn, no logo."
+colours = ["laterite_dust", "cloth_blue", "bike_red", "laterite_wet"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

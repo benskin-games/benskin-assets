@@ -11,7 +11,10 @@ setup:
     npx --yes "{{ skills }}"
 
 # Everything CI checks
-check: recipes mesh-tests guard docs
+check: quick mesh-tests
+
+# The checks that take seconds, which CI runs on every change. scripts/changed.py says when it runs the others
+quick: recipes guard docs
 
 # Format of the recipes and of the icons, and their tests
 recipes:
@@ -23,20 +26,24 @@ recipes:
 colours image:
     python scripts/check_colours.py {{image}}
 
-# Clean every model of models/ into models/clean/, cut those that break into pieces, and build the player's bike
+# Clean every model of models/ into models/clean/, cut those that break into pieces, and build the player's bike and the vehicles
 meshes:
     {{ blender }} scripts/clean_meshes.py
     {{ blender }} scripts/clean_characters.py
     {{ blender }} scripts/break_meshes.py
     {{ blender }} scripts/build_bike.py
+    {{ blender }} scripts/build_vehicles.py
 
 # The tests of the mesh scripts, inside Blender
 mesh-tests:
     {{ blender }} tests/blender/test_clean_meshes.py
     {{ blender }} tests/blender/test_clean_bike.py
     {{ blender }} tests/blender/test_build_bike.py
+    {{ blender }} tests/blender/test_build_vehicles.py
     {{ blender }} tests/blender/test_clean_vehicles.py
     {{ blender }} tests/blender/test_mesh_tools.py
+    {{ blender }} tests/blender/test_finer.py
+    {{ blender }} tests/blender/test_bake_body.py
     {{ blender }} tests/blender/test_clean_characters.py
     {{ blender }} tests/blender/test_clean_zebu.py
     {{ blender }} tests/blender/test_gestures.py
@@ -44,6 +51,7 @@ mesh-tests:
     {{ blender }} tests/blender/test_animals_at_water.py
     {{ blender }} tests/blender/test_break_meshes.py
     {{ blender }} tests/blender/test_small_files.py
+    {{ blender }} tests/blender/test_shared_material.py
 
 # No build output in git
 guard:

@@ -4,6 +4,7 @@
 """
 
 import argparse
+import shutil
 import sys
 import tomllib
 from pathlib import Path
@@ -14,6 +15,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 from mesh_tools.changes import Changes, split
 from mesh_tools.colours import choose_colour, hex_to_srgb, side_colour, to_lab, to_srgb
+from mesh_tools.finer import flatten_light, make_finer
 from mesh_tools.light import light_copy, plain_faces, save_light
 from mesh_tools.shape import Rejected, check_shape, find_parts, find_sides, is_flat, load, resize, round_off
 from mesh_tools.texture import (
@@ -34,9 +36,13 @@ from mesh_tools.texture import (
 TEXTURE_SIZE, TEXTURE_LIMIT = 256, 1024
 # Plain distance in CIELAB. People judge with CIEDE2000, and a limit of 5.
 COLOUR_LIMIT = 3
+# How far a mesh with a material may be from the length of its recipe, in metres.
+LENGTH_ERROR = 0.01
 
 
 def clean(source, target, recipe, expected, palette):
+    if "material" in recipe:
+        return wear_material(source, target, recipe)
     width = recipe.get("texture", TEXTURE_SIZE)
     if width not in (64, 128, 256, 512, TEXTURE_LIMIT):
         raise Rejected(f"a texture of {width} pixels: it must be a power of two from 64 to {TEXTURE_LIMIT}")
@@ -72,8 +78,16 @@ def clean(source, target, recipe, expected, palette):
     uv = mesh.loops.layers.uv[0]
     span = texture_span(mesh, uv)
     mesh.to_mesh(thing.data)
-    light = thing.data.copy() if "light" in recipe else None
+    # A model that gets finer keeps its own shape for the light copy.
+    most_when_light = recipe.get("light", recipe["triangles"] if "finer" in recipe else None)
+    light = thing.data.copy() if most_when_light else None
     plain = plain_faces(mesh, uv, lab) if light and recipe.get("keep_colours", False) else None
+    if "finer" in recipe:
+        if changes or not plain:
+            raise Rejected("only a mesh of one part, with one plain colour on each face, can get finer")
+        triangles = make_finer(mesh, recipe["finer"])
+        mesh.to_mesh(thing.data)
+        flatten_light(thing)
     set_texture(thing, embedded)
     whole = split(thing, changes) if changes else thing
     # The game reads it to choose the size that it streams.
@@ -85,9 +99,40 @@ def clean(source, target, recipe, expected, palette):
         save_original(coat_file(target, name), coat)
         save_small(coat_file(target, f"{name}-small"), small)
     if light:
-        triangles = f"{triangles} and {save_light(light, target, recipe['light'], recipe.get('light_scraps', 0), plain)}"
+        triangles = f"{triangles} and {save_light(light, target, most_when_light, recipe.get('light_scraps', 0), plain, recipe.get('light_largest', False))}"
     sides = " x ".join(f"{side:.2f}" for side in size)
     return f"{triangles} triangles, {count} parts, {sides} m, {target.stat().st_size} bytes, texture over {span} m"
+
+
+def wear_material(source, target, recipe):
+    """Cleans a mesh that wears a shared picture of materials/. The picture stays outside, so the layout may repeat."""
+    picture = source.parent.parent / f"materials/{recipe['material']}-{ORIGINAL_SIZE}.png"
+    if not picture.exists():
+        raise Rejected(f"the material {recipe['material']} has no file {picture.name}")
+    thing, mesh = load(source)
+    if bpy.data.images:
+        raise Rejected("a mesh with a material must not hold a picture")
+    if mesh.loops.layers.uv.active is None:
+        raise Rejected("expected a texture layout")
+    sheets = recipe.get("sheets", False)
+    triangles = check_shape(mesh, recipe["triangles"], sheets)
+    points = np.array([vert.co for vert in mesh.verts])
+    size = np.ptp(points, axis=0)
+    # A light copy that lost a rod must stay where the whole model stands, so nothing moves here.
+    if abs(size[:2].max() - recipe["length_m"]) > LENGTH_ERROR or abs(points[:, 2].min()) > LENGTH_ERROR:
+        raise Rejected(f"it is {size[:2].max():.3f} m long and starts at {points[:, 2].min():.3f} m: a mesh with a material has its real size and stands on the ground")
+    count = len(find_parts(mesh))
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if sheets:
+        # Another export would lose its soft light, and split every corner.
+        shutil.copyfile(source, target)
+    else:
+        mesh.to_mesh(thing.data)
+        thing.data.materials[0].name = recipe["material"]
+        bpy.ops.export_scene.gltf(filepath=str(target), export_format="GLB", export_animations=False)
+    mesh.free()
+    sides = " x ".join(f"{side:.2f}" for side in size)
+    return f"{triangles} triangles, {count} parts, {sides} m, {target.stat().st_size} bytes, wears {recipe['material']}"
 
 
 def coat_file(model, coat):

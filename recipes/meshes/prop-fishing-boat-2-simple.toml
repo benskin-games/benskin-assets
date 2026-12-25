@@ -1,0 +1,9 @@
+length_m = 9.592
+triangles = 1000
+material = "fishing-village"
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+settings = {}

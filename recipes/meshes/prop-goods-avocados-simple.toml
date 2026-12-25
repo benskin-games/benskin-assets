@@ -1,0 +1,10 @@
+length_m = 0.873
+triangles = 600
+material = "food"
+sheets = true  # leaves, cloth and bowls
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+settings = {}

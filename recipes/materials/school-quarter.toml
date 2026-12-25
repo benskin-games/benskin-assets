@@ -1,0 +1,13 @@
+# The one picture that the small things of the schools: the old classrooms, the gate, the mast and the bell wear: materials/school-quarter-2048.png, -1024 and -256.
+about = "The worn surface of the small things of the schools: the old classrooms, the gate, the mast and the bell. A script bakes the photos of concrete and plaster into it, with rain streaks, peeled paint, cracks and red earth."
+pixels_per_metre = 60  # on a front wall, at 2048 pixels
+licence = "CC0-1.0"
+terms = ["https://docs.ambientcg.com/license/"]
+sources = [
+  "https://ambientcg.com/view?id=Concrete031",
+  "https://ambientcg.com/view?id=PaintedPlaster017",
+]
+
+# Each model has its own place in the picture, so nothing in it repeats.
+[bands]
+baked = [0, 2048]

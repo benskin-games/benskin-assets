@@ -1,0 +1,16 @@
+series = "prop"
+status = "draft"
+version = 0
+
+subject = "A wooden crate of oranges. This is a picture of the model. This is the light copy of the model, for the slowest phones."
+style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no logo."
+colours = ["laterite_dust", "wall_cream", "laterite_wet", "charcoal", "sheet_metal", "laterite", "foliage"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

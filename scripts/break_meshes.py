@@ -132,7 +132,7 @@ def break_mesh(source, target, recipe, palette):
     thing, mesh = load(source)
     pieces = cut(mesh, broken["cuts"], source.stem)
     triangles = sum(check_shape(piece, len(piece.faces)) for piece in pieces)
-    limit = int(recipe["triangles"] * MORE_TRIANGLES)
+    limit = int(recipe.get("finer", recipe["triangles"]) * MORE_TRIANGLES)
     if triangles > limit:
         raise Rejected(f"{triangles} triangles in the pieces, over the limit of {limit}")
 

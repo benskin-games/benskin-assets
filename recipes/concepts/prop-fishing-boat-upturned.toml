@@ -1,0 +1,16 @@
+series = "prop"
+status = "draft"
+version = 0
+
+subject = "A fishing boat upside down on four blocks of wood, to be repaired. After photos of Kribi and Limbe."
+style = "Realistic 3D game model with real shapes and photographed materials that are old and worn, no logo."
+colours = ["sheet_metal", "laterite_wet", "charcoal"]
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

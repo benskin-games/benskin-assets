@@ -1,7 +1,7 @@
 height_m = 1.76
 stance = "open"
-triangles = 4000
-light = 1800
+triangles = 6000
+light = 2800
 texture = 512
 coats = ["orange", "green", "grey"]  # other clothes and skin tones on the same mesh
 
@@ -13,8 +13,10 @@ stand = {}  # waits, and breathes
 repair_kneel = { loop = false, keep_place = true }  # goes down on one knee; backwards, stands up again
 repair = { keep_place = true }  # both hands work on a wheel
 
+# The skeleton and the clips come from the model `meshy-t2.5` of before. The look comes from the detailed
+# model of [provider], put on that skeleton by `scripts/bake_body.py`.
 [provider]
 name = "meshy"
 api = "image-to-3d and rigging"
-model = "meshy-t2.5"
-settings = { target_polycount = 3700, texture_model = "meshy-n1", pose_mode = "t-pose", skeleton_template = "mixamo", height_meters = 1.76 }
+model = "latest"
+settings = { texture_model = "meshy-7", pose_mode = "t-pose" }

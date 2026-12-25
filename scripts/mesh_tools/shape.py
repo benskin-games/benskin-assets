@@ -33,12 +33,13 @@ def load(source):
     return thing, mesh
 
 
-def check_shape(mesh, limit):
+def check_shape(mesh, limit, sheets=False):
+    """Counts the triangles. Only a mesh with sheets, such as leaves and cloth, may have open edges."""
     triangles = sum(len(face.verts) - 2 for face in mesh.faces)
     if triangles > limit:
         raise Rejected(f"{triangles} triangles, over the limit of {limit}")
     holes = sum(len(edge.link_faces) != 2 for edge in mesh.edges)
-    if holes:
+    if holes and not sheets:
         raise Rejected(f"a part has a hole: {holes} edges do not join two faces")
     return triangles
 

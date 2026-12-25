@@ -1,0 +1,13 @@
+# The zebu is `models/zebu.glb`, with fewer triangles.
+length_m = 6.09
+triangles = 10400
+light = 3000
+texture = 64
+texture_px = 64
+keep_colours = true  # one plain square for each shade
+
+[provider]
+name = "blender"
+api = "script"
+model = "5.2.6"
+settings = { shades = 64 }

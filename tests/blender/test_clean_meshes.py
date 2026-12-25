@@ -10,13 +10,16 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import bmesh
 import numpy as np
+from mathutils import Matrix
 
 sys.path.insert(0, str(Path(__file__).parent))
 # First: it puts the scripts on the path.
 from mesh_helpers import ROOT, chroma_of, edit, furthest_leak, read_png, run
 import clean_meshes as script
 from mesh_tools.colours import hex_to_srgb, sample, side_colour, to_lab
+from mesh_tools.light import keep_largest
 from mesh_tools.shape import Rejected, find_parts, find_sides, load
 
 RECIPE = "length_m = {length}\ntriangles = {triangles}\n"
@@ -212,6 +215,18 @@ class CleanMeshes(unittest.TestCase):
         recipe = self.root / "recipes/meshes/prop-bench.toml"
         recipe.write_text(recipe.read_text() + "light = 100\nlight_scraps = 9\n")
         self.assert_refused("the light copy has no piece of 9 m or more")
+
+    def test_a_light_copy_can_keep_only_the_largest_pieces(self):
+        def boxes(sides):
+            mesh = bmesh.new()
+            for number, side in enumerate(sides):
+                bmesh.ops.create_cube(mesh, size=side, matrix=Matrix.Translation((3 * number, 0, 0)))
+            return mesh
+
+        mesh = boxes([0.1, 2, 0.2, 1])
+        keep_largest(mesh, 12)
+        self.assertEqual(sorted(round(sum(face.calc_area() for face in part)) for part in find_parts(mesh)), [6, 24])
+        mesh.free()
 
     def test_refuses_a_mesh_without_a_recipe(self):
         (self.root / "recipes/meshes/prop-bench.toml").unlink()
