@@ -29,6 +29,7 @@ One TOML file in `recipes/meshes/` describes one mesh. It has the name of its co
 | `texture_px` | number | Optional. The largest texture that the game streams: a power of two from 64 to 2048 pixels |
 | `light` | number | Optional. The most triangles of a second file, `<model>-light.glb`, for the slowest phones. It is one object without a texture: that of `<model>.glb` fits it. When each face shows one plain colour, its smallest parts go first |
 | `light_scraps` | number | Optional. The light copy loses each piece that is shorter than this, in metres. The triangles go to the pieces that you see from far, not to rods and bolts |
+| `light_largest` | true or false | Optional. `true` keeps only the pieces with the most surface in the light copy, for a building whose picture shows a worn surface |
 | `keep_colours` | true or false | Optional. `true` keeps the colours of the texture that a person approved, such as rust and dirt |
 | `round` | true or false | Optional. `true` lets the light flow over each part whose faces all turn less than 80 degrees, such as a fruit. The other parts keep flat faces |
 | `coats` | list or table | Optional. Other colours for the same mesh: see [The coats of a mesh](#the-coats-of-a-mesh) |
@@ -450,19 +451,21 @@ and `building-unfinished` has nobody.
 
 Eight models after photos of ministries and public buildings in Yaoundé. None shows any writing or coat of arms.
 
-A long building comes in two files of at most 12,000 triangles: its body, and `<model>-detail` with its
-windows, posts and rails. Put the second at the place below, seen from the middle of the first, with `y` up.
+The texture of each shows worn concrete, rain streaks, moss, red dust and curtains behind the glass. Two
+photos from ambientCG, CC0, give the grain. The light copy keeps the texture and only the largest pieces:
+see `light_largest`.
 
-| Thing | Model | Longest side | Place of `-detail`, in metres |
-|---|---|---|---|
-| Tower with thirteen floors, 58 m high | `building-ministry-tower` | 22.8 m | |
-| Ministry with a folded roof | `building-ministry-slab` | 35.8 m | 0.003, -0.001, -0.042 |
-| Ministry between two blue towers | `building-ministry-slab-2` | 37.9 m | 0.004, 0, -0.094 |
-| Office behind blades of burnt clay | `building-ministry-office` | 26.2 m | 0.004, -0.003, -0.063 |
-| Old administration, with a roof of corrugated iron | `building-ministry-office-2` | 26.7 m | -0.005, -0.003, -0.059 |
-| Round council hall | `building-council-hall` | 23.2 m | |
-| Railings with one pillar, for one side of a gate | `building-railings` | 4.1 m | |
-| Middle of a roundabout, with three carved poles | `building-carved-poles` | 10 m | |
+| Thing | Model | Longest side on the ground |
+|---|---|---|
+| Tower with thirteen floors, 58 m high | `building-ministry-tower` | 22.8 m |
+| Ministry with a folded roof | `building-ministry-slab` | 35.8 m |
+| Ministry between two blue towers | `building-ministry-slab-2` | 37.9 m |
+| Office behind blades of burnt clay, with its yard | `building-ministry-office` | 26.8 m |
+| Old administration with a roof of corrugated iron, with its yard | `building-ministry-office-2` | 26.8 m |
+| Round council hall | `building-council-hall` | 23.2 m |
+| Middle of a roundabout, with three carved poles | `building-carved-poles` | 10 m |
+
+The yard of an office has railings along the road, an open gate and the booth of a guard.
 
 ### Places and sizes
 

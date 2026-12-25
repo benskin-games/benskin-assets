@@ -1,12 +1,11 @@
-length_m = 35.8
-triangles = 11900
-light = 2300
-texture = 64
-texture_px = 64
-keep_colours = true  # one plain square for each shade
+length_m = 35.802
+triangles = 22400
+light = 3000
+light_largest = true
+texture = 512
+keep_colours = true  # the texture shows worn concrete, rain streaks and dust
 
 [provider]
 name = "blender"
 api = "script"
 model = "5.2.6"
-settings = { shades = 64 }

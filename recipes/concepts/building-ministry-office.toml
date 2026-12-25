@@ -2,8 +2,8 @@ series = "building"
 status = "draft"
 version = 0
 
-subject = "An office of three floors behind curved blades of burnt clay. This is a picture of the model."
-style = "Low-poly 3D game concept art, flat colours, simple angular shapes, clean silhouette, no text, no logo."
+subject = "An office of three floors behind curved blades of burnt clay. In front, a yard with railings, an open gate and the booth of a guard. This is a picture of the model."
+style = "Stylised 3D game concept art, worn concrete and paint with rain streaks and red dust, clean silhouette, no text, no logo."
 colours = ["laterite", "laterite_dust", "laterite_wet", "wall_cream", "sky_night", "sky_day"]
 
 [provider]
@@ -13,4 +13,4 @@ model = "5.2.6"
 
 [licence]
 output = "CC-BY-4.0"
-references = []
+references = ["https://ambientcg.com/view?id=Concrete031 (CC0-1.0)", "https://ambientcg.com/view?id=PaintedPlaster017 (CC0-1.0)"]

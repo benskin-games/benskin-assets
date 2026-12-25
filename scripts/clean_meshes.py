@@ -85,7 +85,7 @@ def clean(source, target, recipe, expected, palette):
         save_original(coat_file(target, name), coat)
         save_small(coat_file(target, f"{name}-small"), small)
     if light:
-        triangles = f"{triangles} and {save_light(light, target, recipe['light'], recipe.get('light_scraps', 0), plain)}"
+        triangles = f"{triangles} and {save_light(light, target, recipe['light'], recipe.get('light_scraps', 0), plain, recipe.get('light_largest', False))}"
     sides = " x ".join(f"{side:.2f}" for side in size)
     return f"{triangles} triangles, {count} parts, {sides} m, {target.stat().st_size} bytes, texture over {span} m"
 
