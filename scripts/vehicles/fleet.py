@@ -2,13 +2,15 @@
 
 from functools import partial
 
-from vehicles import cars, tricycle, trucks, vans
+from vehicles import cars, handcart, tricycle, trucks, vans
 
 # Triangles of the fine model, the plain one and the light copy.
 CAR = (32_000, 8_000, 900)
 LARGE = (45_000, 10_500, 1_000)
 # The front of a bike has many small parts.
 TRICYCLE = (32_000, 5_000, 800)
+# It carries seven round things, and it has no engine.
+HANDCART = (36_000, 9_000, 1_600)
 
 FLEET = {
     "prop-car": (cars.saloon, CAR, ("blue", "cream", "green", "red")),
@@ -24,4 +26,5 @@ FLEET = {
     "prop-dump-truck": (trucks.dump_truck, LARGE, ("blue", "green", "red", "sand")),
     "prop-tanker": (trucks.tanker, LARGE, ("blue", "green")),
     "prop-tricycle": (tricycle.tricycle, TRICYCLE, ("blue", "green", "yellow")),
+    "handcart": (handcart.handcart, HANDCART, ()),
 }

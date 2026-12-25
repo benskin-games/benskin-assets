@@ -117,6 +117,21 @@ LOOKS["prop-tricycle"] = {
     "green": Look("foliage", rust=0.4, dust=0.9),
     "yellow": Look("ripe_plantain", rust=0.4, dust=0.9),
 }
+# Each thing on the cart has a cloth of its own, under the name of its group.
+LOOKS["handcart"] = {
+    None: Look(
+        "#6E7276",
+        dust=0.5,
+        words=[("RIZ 50 KG", "sack_one", "front", (-0.9, -0.212, 0.72), 0.036, "cloth_blue"), ("CACAO", "sack_two", "left", (-0.345, -0.38, 0.70), 0.050, "wall_cream"), ("SUCRE", "sack_top", "top", (0.25, 0, 1.34), 0.040, "wall_cream")],
+        bale_low="#C2A878",
+        bale_top="#DCCFB0",
+        sack_low="#2F6B45",
+        sack_mid="ripe_plantain",
+        sack_top="#3F8A57",
+        sack_one="#E9E2D0",
+        sack_two="#4C8F4A",
+    )
+}
 
 
 def save(path, pixels):

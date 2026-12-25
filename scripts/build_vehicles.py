@@ -30,10 +30,13 @@ SHADES, NEAR = 4, 0.30
 def gather(v):
     """All triangles: corners, normals, part, and what each one shows."""
     kit = v.kit
+    before = kit.mesh.faces.layers.int.new("before")
+    for i, face in enumerate(kit.mesh.faces):
+        face[before] = i
     bmesh.ops.triangulate(kit.mesh, faces=kit.mesh.faces[:])
     kit.mesh.normal_update()
     light = corner_normals(kit.mesh)
-    small = {"corners": [], "normals": [], "part": [], "look": []}
+    small = {"corners": [], "normals": [], "part": [], "look": [], "before": []}
     for face in kit.mesh.faces:
         if face.calc_area() < 1e-10:
             continue
@@ -41,6 +44,7 @@ def gather(v):
         small["normals"].append(light[face.index])
         small["part"].append(kit.names[face[kit.part]])
         small["look"].append(kit.looks[face[kit.look]])
+        small["before"].append(face[before])
     small["corners"] = np.array(small["corners"], np.float64).reshape(-1, 3, 3)
     small["normals"] = np.array(small["normals"], np.float64).reshape(-1, 3, 3)
     return v.triangles(), small
@@ -83,6 +87,17 @@ def around_the_wheels(small, keep, dark, turns):
     return dark
 
 
+def even(small, keep, dark):
+    """The triangles of one flat piece share one shade, or a row of them looks like the teeth of a saw."""
+    pieces = {}
+    for at, i in enumerate(keep):
+        pieces.setdefault(small["before"][i], []).append(at)
+    dark = dark.copy()
+    for piece in pieces.values():
+        dark[piece] = dark[piece].mean()
+    return dark
+
+
 class Squares:
     """The squares of plain colour, at the foot of the picture."""
 
@@ -121,7 +136,7 @@ def place(v, atlas, squares):
                 spots = atlas.spot(group, side_of(way / (np.linalg.norm(way) + 1e-12)), points[i])
             found.append((points[i], light[i], part, spots / SIZE))
     keep = np.flatnonzero(visible(small["corners"], small["normals"], tree))
-    shades = around_the_wheels(small, keep, darkness(small["corners"][keep], tree), v.turns)
+    shades = around_the_wheels(small, keep, even(small, keep, darkness(small["corners"][keep], tree)), v.turns)
     for i, dark in zip(keep, shades):
         spots = squares.spot(squares.at(*small["look"][i], dark)) + OFF
         found.append((small["corners"][i], small["normals"][i], small["part"][i], spots / SIZE))
