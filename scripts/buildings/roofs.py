@@ -36,7 +36,10 @@ class Gable:
 
 
 def sheets(s, slope, wide=0.84, courses=2, pitch=0.12, deep=0.017, steps=5, seed=1, look=looks.ZINC):
-    """Rows of corrugated sheets. The upper row lies over the lower one, and each sheet over the one before it."""
+    """Rows of corrugated sheets. The upper row lies over the lower one, and each sheet over the one before it.
+
+    With several looks, chance gives each sheet one of them.
+    """
     x0, x1 = slope.x
     count = max(1, round((x1 - x0) / wide))
     step, thick = (x1 - x0) / count, 0.005
@@ -64,7 +67,8 @@ def sheets(s, slope, wide=0.84, courses=2, pitch=0.12, deep=0.017, steps=5, seed
                 rows.append(
                     [slope.at(x, along, h + thick) for x, h in line] + [slope.at(x, along, h) for x, h in line[::-1]]
                 )
-            s.loft(rows, look, s.random.uniform(-6, 4))
+            own = s.random.choice(look) if isinstance(look, list) else look
+            s.loft(rows, own, s.random.uniform(-6, 4))
 
 
 def nails(s, slope, rows, every=0.42):
