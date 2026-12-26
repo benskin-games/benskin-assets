@@ -25,6 +25,16 @@ BUILDINGS = {
     "building-plank-house-2": ("plank_house", "second"),
     "building-earth-brick-house": ("earth_house", "build"),
     "building-earth-brick-house-2": ("earth_house", "second"),
+    "building-bank": ("bank", "build"),
+    "building-glass-office": ("glass_office", "build"),
+    "building-water-tower": ("water_tower", "build"),
+    "building-station-gate": ("station_gate", "build"),
+    "building-market-hall": ("market_hall", "build"),
+    "building-merchant-house": ("merchant", "build"),
+    "building-merchant-house-2": ("merchant", "second"),
+    "building-chief-hall": ("chief_hall", "build"),
+    "building-stilt-house": ("stilt_house", "build"),
+    "building-stilt-house-2": ("stilt_house", "second"),
 }
 
 

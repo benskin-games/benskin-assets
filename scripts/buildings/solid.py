@@ -120,7 +120,7 @@ class Solid:
         """A flat outline of (x, z) points between two values of y."""
         return self.loft([[(x, y, z) for x, z in outline] for y in depth], look, tone)
 
-    def wall(self, x, z, depth, look, holes=(), top=None, tone=0.0, round_=0.018):
+    def wall(self, x, z, depth, look, holes=(), top=None, tone=0.0, round_=0.018, steps=2):
         """A wall with real holes, `(x0, x1, z0, z1)` each. `top` gives the height at x, for a gable.
 
         The front edges of the holes and of the wall are rounded, as plaster is.
@@ -161,7 +161,7 @@ class Solid:
         bmesh.ops.delete(self.mesh, geom=[v for row in rows for v in row.values() if not v.link_faces], context="VERTS")
         self.close(faces, look, tone)
         rims = [e for face in front for e in face.edges if sum(f in front for f in e.link_faces) == 1]
-        made = bmesh.ops.bevel(self.mesh, geom=rims, offset=round_, segments=2, affect="EDGES", profile=0.5)
+        made = bmesh.ops.bevel(self.mesh, geom=rims, offset=round_, segments=steps, affect="EDGES", profile=0.5)
         self.paint(whole(made["verts"][0]), look, tone)
 
 
