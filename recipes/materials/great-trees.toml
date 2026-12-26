@@ -1,0 +1,12 @@
+# The one picture that a group of models wears: materials/great-trees-2048.png, -1024 and -256.
+about = "The bark and leaves of an old baobab, the foot of a kapok tree, a cocoa tree and a banana plant, painted by Meshy on detailed models and moved to light ones."
+pixels_per_metre = 79  # on the model in the middle, at 2048 pixels; from 31 to 89
+licence = "CC-BY-4.0"
+terms = ["https://www.meshy.ai/terms-of-use"]
+sources = ["https://www.meshy.ai"]
+
+# The first row and the number of rows of each band, at 2048 pixels, from the top. Nothing here repeats:
+# in each band, the skins of several models stand side by side, all of the same width.
+[bands]
+tree_old_baobab_tree_kapok_foot = [0, 1024]
+tree_cocoa_plant_banana = [1024, 1024]
