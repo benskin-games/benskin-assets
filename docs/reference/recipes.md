@@ -1030,7 +1030,7 @@ judge the shapes. `--light` only makes the light copies again, from the finished
 
 | File | Holds | Most triangles |
 |---|---|---|
-| `<name>-fine.glb` | Every small part, and a picture 4096 pixels wide | 75,000, and 100,000 with a yard |
+| `<name>-fine.glb` | Every small part, and a picture 4096 pixels wide | 75,000, and 100,000 with a yard or when longer or higher than 20 metres |
 | `<name>-fine-light.glb` | What shows from 45 metres away. It has no picture: the game gives it the one of the whole model | 20,000 |
 
 The picture holds the rust, the rain lines, the peeled paint and the earth.
@@ -1038,7 +1038,7 @@ The picture holds the rust, the rain lines, the peeled paint and the earth.
 A detailed building fills the same place as the plain one, within 20 cm. Its floors, its doors and its free
 ways are at the same places. The game makes its walls and its ways from the plain one.
 
-These seven have a name of their own, because each takes the place of several plain models or of a stretched one:
+These eight have a name of their own, because each takes the place of several plain models or of a stretched one:
 
 | Model | What it holds |
 |---|---|
@@ -1046,6 +1046,7 @@ These seven have a name of their own, because each takes the place of several pl
 | `building-villa-guarded` | The villa behind razor wire, with the booth of a guard |
 | `building-brick-villa`, `building-brick-villa-2` | The two brick houses with a veranda, their walls and their gates |
 | `building-terrace`, `building-terrace-2` | Two tables of a bar with their chairs, a parasol, and crates or a grill |
+| `building-stadium` | The stand of the stadium and its roof |
 | `building-yard-wall` | Two metres of wall. Use `--size 2048`, because it is small |
 
 The three `building-hill-house` models start 90 cm below the ground, at the foot of their foundation. The game
@@ -1077,7 +1078,11 @@ The grain comes from the colour pictures of two photos of ambientCG, under CC0:
 | A tap, cans for water, stools, a line of washing, and the doors and windows of rooms to rent | `yard.py` |
 | The things on the terrace of a bar | `terrace.py` |
 | Walls around a yard, gates and the booth of a guard | `walls.py` |
+| Walls and openings of a large building, which cost few triangles | `civic.py` |
+| Tanks, coolers, rails and flat roofs of a large building | `fittings.py` |
+| Posts and rails of round wood, ropes, straw and troughs | `poles.py` |
+| Halls of sheet steel, pipes, ladders with a cage, drums and vents | `works.py` |
 | A sign and its words | `signs.py` |
 | The colours | `looks.py` |
-| Rust, dirt, cracks and peeled paint | `wear.py` |
+| Rust, dirt, cracks and peeled paint, and the bricks of a large wall | `wear.py` |
 | What the light copy leaves out | `light.py` |

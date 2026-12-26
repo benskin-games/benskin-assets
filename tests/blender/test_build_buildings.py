@@ -17,6 +17,8 @@ from buildings.solid import Solid
 
 # The most triangles of a building, and of a house with the wall and the gate of its yard.
 MOST_TRIANGLES, MOST_WITH_A_YARD = 75_000, 100_000
+# A building with a side longer than this, in metres, has more windows and shops, but still one picture.
+LARGE, MOST_WHEN_LARGE = 20, 100_000
 # The same for a thing on the terrace of a bar.
 MOST_OF_A_THING = 12_000
 # What stands together in one detailed model: the plain models, where they are and how wide they are drawn.
@@ -35,6 +37,7 @@ TOGETHER = {
     "building-terrace-2": [("prop-parasol-green", 1.95, 0, 1), ("prop-grill", -2.2, -0.1, 1)],
     "building-brick-villa": yard("building-brick-hipped-house", "building-wall"),
     "building-brick-villa-2": yard("building-brick-hipped-house-2", "building-barbed-wall"),
+    "building-stadium": [("building-stadium-stand", 0, 0, 1), ("building-stadium-roof", 0, -0.36, 1)],
 }
 
 # The game puts blocks under the houses of the hill, down to this depth. A detailed one brings its own.
@@ -77,7 +80,9 @@ class Shapes(unittest.TestCase):
     def test_a_building_keeps_to_its_triangles(self):
         for name, mesh in self.solids.items():
             count = sum(len(face.verts) - 2 for face in mesh.faces)
-            most = MOST_WITH_A_YARD if len(TOGETHER.get(name, [])) > 1 else MOST_TRIANGLES
+            low, high = old_size(name)
+            most = MOST_WHEN_LARGE if max(high - low) > LARGE else MOST_TRIANGLES
+            most = MOST_WITH_A_YARD if len(TOGETHER.get(name, [])) > 1 else most
             most = MOST_OF_A_THING if name.startswith("prop-") else most
             self.assertLess(count, most, name)
 

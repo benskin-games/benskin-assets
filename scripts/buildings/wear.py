@@ -271,6 +271,42 @@ class Wear(Nodes):
         )
         return colour
 
+    def steel(self):
+        """Paint on steel: rust begins in the joints and at the edges, and the rain draws it down."""
+        colour = self.lit(self.base, self.math("MULTIPLY_ADD", self.noise(1.4, 6, 0.6), 0.45, 0.76))
+        flakes = self.plus(self.noise(4.5, 8, 0.70, shift=(5, 3, 8)), self.times(self.tight, 0.16))
+        flakes = self.plus(flakes, self.times(self.edge, 0.12))
+        rust = self.mix(self.noise(28, 4), RUST, OLD_RUST)
+        colour = self.mix(self.times(self.ramp(flakes, 0.585, 0.660), 0.45), colour, (0.24, 0.13, 0.07))
+        colour = self.mix(self.times(self.ramp(flakes, 0.665, 0.685), 0.92), colour, rust)
+        runs = self.times(self.drips, self.upright, self.ramp(self.noise(0.5, 4, shift=(2, 6, 4)), 0.44, 0.62))
+        colour = self.mix(self.times(runs, 0.42), colour, (0.20, 0.085, 0.040))
+        colour = self.mix(self.times(self.streaks, self.upright, 0.30), colour, SOOT)
+        return self.earth(colour, 0.35, 0.5)
+
+    def brick(self):
+        """Rows of fired bricks in mortar, for walls that are too large to build brick by brick."""
+        x, y, z = self.add("ShaderNodeSeparateXYZ", Vector=self.place).outputs
+        normal = self.add("ShaderNodeNewGeometry").outputs["True Normal"]
+        across = self.add("ShaderNodeSeparateXYZ", Vector=normal).outputs[0]
+        side = self.math("GREATER_THAN", self.math("ABSOLUTE", across), 0.7071)
+        along = self.plus(self.times(y, side), self.times(x, self.less(side)))
+        node = self.add(
+            "ShaderNodeTexBrick",
+            Vector=self.add("ShaderNodeCombineXYZ", X=along, Y=z, Z=0.0).outputs[0],
+            Color1=self.lit(self.base, 0.62),
+            Color2=self.lit(self.base, 1.25),
+            Mortar=(0.34, 0.28, 0.21),
+        )
+        for name, value in (("Scale", 1.0), ("Mortar Size", 0.009), ("Mortar Smooth", 0.3)):
+            node.inputs[name].default_value = value
+        node.inputs["Brick Width"].default_value, node.inputs["Row Height"].default_value = 0.30, 0.10
+        grain = self.math("MULTIPLY_ADD", self.photo("Concrete031", 0.6), 0.5, 0.5)
+        colour = self.lit(node.outputs["Color"], grain)
+        rain = self.plus(self.times(self.streaks, 0.6), self.times(self.wide, 0.5))
+        colour = self.mix(self.times(rain, self.upright, 0.55), colour, SOOT)
+        return self.earth(colour, 0.6, 0.7)
+
     def cloth(self):
         """Printed cotton: rings and dots, in the colour of the cloth, white and ochre."""
         x, y, z = self.add("ShaderNodeSeparateXYZ", Vector=self.place).outputs
