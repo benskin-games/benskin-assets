@@ -184,7 +184,7 @@ def clean(source, target, recipe):
     fingers = []
     if "fine" in recipe:
         fine = load_fine(source, skeleton)
-        if not has_fingers(skeleton):
+        if recipe.get("skeleton", "person") == "person" and not has_fingers(skeleton):
             hands = add_fingers(skeleton, [body, fine], fine)
             write_clips(skeleton, {name: close_hands(skeleton, hands, name, poses) for name, poses in clips.items()})
             fingers = finger_bones()

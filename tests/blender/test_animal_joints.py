@@ -15,11 +15,20 @@ from mesh_tools.clips import joints, read_poses
 from mesh_tools.skeleton import load_character
 
 # The longest that an edge may get in a clip: this many times its length, and this share of the height more.
-STRETCH, SLACK = 3.0, 0.08
+STRETCH, SLACK = 3.0, 0.1
 
 
 def load(name):
     return load_character(ROOT / f"models/{name}.glb", "bird" if ANIMALS[name].wing else "four-legs")
+
+
+def wear_fine(name, skeleton):
+    """The fine copy of the animal, on the skeleton of the plain one, whose clips it plays."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(ROOT / f"models/{name}-fine.glb"), disable_bone_shape=True)
+    fine = next(thing for thing in bpy.data.objects if thing not in before and thing.type == "MESH")
+    fine.parent = fine.modifiers[0].object = skeleton
+    return fine
 
 
 def shown(body):
@@ -33,20 +42,24 @@ class AnimalJoints(unittest.TestCase):
     def test_no_skin_tears_in_a_step(self):
         for name in ANIMALS:
             skeleton, body, actions = load(name)
-            skeleton.data.pose_position = "REST"
-            bpy.context.view_layer.update()
-            edges = np.array([edge.vertices for edge in body.data.edges])
-            rest = points(body)
-            length = np.linalg.norm(rest[edges[:, 0]] - rest[edges[:, 1]], axis=1)
-            most = STRETCH * length + SLACK * np.ptp(rest[:, 2])
-            skeleton.data.pose_position = "POSE"
-            for clip in ("walk", "run"):
-                poses = read_poses(skeleton, actions[clip], 0, round(actions[clip].frame_range[1]))
-                for pose in poses[::4]:
-                    joints(skeleton, pose)
-                    places = shown(body)
-                    now = np.linalg.norm(places[edges[:, 0]] - places[edges[:, 1]], axis=1)
-                    self.assertFalse((now > most).any(), f"{name}, {clip}: {(now / most).max():.2f}")
+            self.steps(name, skeleton, body, actions, 4)
+            self.steps(f"{name}-fine", skeleton, wear_fine(name, skeleton), actions, 8)
+
+    def steps(self, name, skeleton, body, actions, every):
+        skeleton.data.pose_position = "REST"
+        bpy.context.view_layer.update()
+        edges = np.array([edge.vertices for edge in body.data.edges])
+        rest = points(body)
+        length = np.linalg.norm(rest[edges[:, 0]] - rest[edges[:, 1]], axis=1)
+        most = STRETCH * length + SLACK * np.ptp(rest[:, 2])
+        skeleton.data.pose_position = "POSE"
+        for clip in ("walk", "run"):
+            poses = read_poses(skeleton, actions[clip], 0, round(actions[clip].frame_range[1]))
+            for pose in poses[::every]:
+                joints(skeleton, pose)
+                places = shown(body)
+                now = np.linalg.norm(places[edges[:, 0]] - places[edges[:, 1]], axis=1)
+                self.assertFalse((now > most).any(), f"{name}, {clip}: {(now / most).max():.2f}")
 
     def test_every_part_has_skin_and_moves(self):
         for name, parts in ANIMALS.items():

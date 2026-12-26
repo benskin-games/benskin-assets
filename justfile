@@ -49,6 +49,7 @@ mesh-tests:
     {{ blender }} tests/blender/test_gestures.py
     {{ blender }} tests/blender/test_stance.py
     {{ blender }} tests/blender/test_animals_at_water.py
+    {{ blender }} tests/blender/test_animal_joints.py
     {{ blender }} tests/blender/test_break_meshes.py
     {{ blender }} tests/blender/test_small_files.py
     {{ blender }} tests/blender/test_shared_material.py

@@ -322,6 +322,8 @@ def weigh(body, skeleton, ears, parts):
             keeps[(places[:, 2] > high) & (np.abs(places[:, 0]) < middle)] = 0
         give_back(body, ear if isinstance(ear, str) else f"ear.{side}", keeps, "head")
     if parts.wing:
+        for side, sign in zip("LR", (1, -1)):
+            give_back(body, f"wing.{side}", step(-0.05, 0.05, sign * places[:, 0] / np.ptp(places[:, 0])), "hips")
         keep_feet_apart(body)
     only(body)
     tidy_weights(body)

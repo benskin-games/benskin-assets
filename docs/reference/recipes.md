@@ -265,6 +265,25 @@ A service that makes a shape from a picture of an old animal copies its flat fac
 `scripts/round_animal.py -- BEFORE.glb SHAPE.glb AFTER.glb` smooths them away and keeps the pose. Then
 the service paints the round shape, and `bake_body.py` does the rest.
 
+### The joints of the animals
+
+`scripts/animal_joints.py -- BEFORE.glb AFTER.glb` gives an animal the joints that Meshy leaves out, and shares its
+skin among all bones again, so that no thigh tears. Run it once, on a body that `bake_body.py` made.
+`scripts/mesh_tools/animal_parts.py` says where the parts of each animal are.
+
+| Part | Who has it | When it moves |
+|---|---|---|
+| `lid.L`, `lid.R` | All | A blink, in every clip where the animal stands or lies |
+| `jaw` | Animals with four legs | It chews in `idle` and `carried`, and swallows in `drink`. The dog and the cat only swallow |
+| Ears | Animals with four legs | They turn one at a time, and lie back in `run` |
+| `wing.L`, `wing.R` | Birds | They open in `run`, and settle once in `idle` |
+| `toe1.L` and `claw1.L`, up to 4 on each foot | Birds | They close while the foot is off the ground |
+
+The clip `idle` of an animal with four legs is 6.7 seconds long, with one look to each side.
+
+Then `scripts/finer_body.py -- BODY.glb DETAILED.glb AFTER.glb --triangles 18000 --kind animal` makes the fine
+copy `models/<model>-fine.glb` for strong computers. Make it again after each change of the body.
+
 ### The open stance
 
 Men in Cameroon rarely stand or walk with their feet together, but the clips of Meshy do. `just meshes`

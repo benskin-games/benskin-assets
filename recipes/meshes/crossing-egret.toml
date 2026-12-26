@@ -2,6 +2,7 @@
 skeleton = "bird"
 height_m = 0.62
 triangles = 1500
+fine = 8000
 light = 450
 texture = 256
 
@@ -13,6 +14,7 @@ peck = {}
 
 # The skeleton and the clips come from the model `meshy-t2.5` of before. The look comes from the detailed
 # model of [provider], put on that skeleton by `scripts/bake_body.py`.
+# `scripts/animal_joints.py` added the joints, and `scripts/finer_body.py` made the fine copy.
 [provider]
 name = "meshy"
 api = "image-to-3d"
