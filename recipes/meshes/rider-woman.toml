@@ -1,5 +1,7 @@
 height_m = 1.70
 triangles = 6000
+fine = 24000
+earrings = "hoops"
 light = 2800
 texture = 512
 coats = ["red", "blue", "green"]  # other clothes and skin tones on the same mesh

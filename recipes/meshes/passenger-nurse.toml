@@ -1,5 +1,6 @@
 height_m = 1.66
 triangles = 6000
+fine = 24000
 light = 2800
 texture = 512
 

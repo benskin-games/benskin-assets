@@ -1,6 +1,8 @@
 height_m = 1.78
 stance = "open"
 triangles = 6000
+fine = 24000
+hair = "short"
 light = 2800
 texture = 512
 coats = ["charcoal", "sand", "wine"]  # other clothes and skin tones on the same mesh

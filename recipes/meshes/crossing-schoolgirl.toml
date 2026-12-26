@@ -1,6 +1,9 @@
 # From the concept `crossing-pupils`, without what the hands hold.
 height_m = 1.60
 triangles = 6000
+fine = 24000
+hair = "short"
+earrings = "studs"
 light = 2800
 texture = 512
 coats = ["navy", "wine", "green"]  # other clothes and skin tones on the same mesh
