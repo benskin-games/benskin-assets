@@ -11,6 +11,8 @@ from .wear import material
 
 # The most triangles of a light copy. The whole model shows up to 45 metres away.
 MOST_WHEN_LIGHT = 9_000
+# The same for a thing of the street, such as a chair.
+MOST_WHEN_SMALL = 900
 
 
 def ways_of(mesh):
@@ -95,7 +97,8 @@ def finish(solid, name, folder, pixels, plain):
         thing.data.attributes.remove(thing.data.attributes[attribute])
     write(thing, folder / f"{name}-fine.glb")
     # The game takes the picture from the whole model.
-    write(light_copy(thing, MOST_WHEN_LIGHT), folder / f"{name}-fine-light.glb", export_image_format="NONE")
+    most = MOST_WHEN_SMALL if name.startswith("prop-") else MOST_WHEN_LIGHT
+    write(light_copy(thing, most), folder / f"{name}-fine-light.glb", export_image_format="NONE")
 
 
 def write(thing, path, **options):
