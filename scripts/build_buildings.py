@@ -1,0 +1,30 @@
+"""Builds the detailed buildings from shapes. Runs inside Blender.
+
+`blender -b -P scripts/build_buildings.py -- --out DIR [--size 4096] [--plain] NAME...`
+"""
+
+import argparse
+import importlib
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from buildings import BUILDINGS, surface
+from buildings.solid import Solid
+
+
+def main():
+    options = argparse.ArgumentParser()
+    options.add_argument("names", nargs="*", default=list(BUILDINGS))
+    options.add_argument("--out", type=Path, required=True)
+    options.add_argument("--size", type=int, default=4096)
+    options.add_argument("--plain", action="store_true", help="colours only, for a quick look at the shapes")
+    chosen = options.parse_args(sys.argv[sys.argv.index("--") + 1 :])
+    chosen.out.mkdir(parents=True, exist_ok=True)
+    for name in chosen.names:
+        solid = Solid()
+        importlib.import_module(f"buildings.{BUILDINGS[name]}").build(solid)
+        surface.finish(solid, name, chosen.out, chosen.size, chosen.plain)
+
+
+main()

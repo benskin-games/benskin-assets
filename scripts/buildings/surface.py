@@ -1,0 +1,94 @@
+"""Finishes a building: rounds its light, paints its picture and writes the file."""
+
+import bmesh
+import bpy
+import numpy as np
+
+from .layout import groups, lay_out
+from .solid import MATERIALS
+from .wear import material
+
+
+def ways_of(mesh):
+    """The long way of each part, for the grain of wood and the run of rain."""
+    points = np.array([v.co for v in mesh.vertices])
+    part = groups(len(points), [(e.vertices[0], e.vertices[1]) for e in mesh.edges])
+    found = np.zeros((len(points), 3))
+    by_part = np.argsort(part, kind="stable")
+    for verts in np.split(by_part, np.nonzero(np.diff(part[by_part]))[0] + 1):
+        spread = points[verts] - points[verts].mean(0)
+        found[verts] = np.linalg.eigh(spread.T @ spread)[1][:, -1]
+    return found
+
+
+def to_thing(solid, name):
+    mesh = bpy.data.meshes.new(name)
+    bmesh.ops.triangulate(solid.mesh, faces=solid.mesh.faces[:])
+    flat = [face for face in solid.mesh.faces if face.calc_area() < 1e-9]
+    bmesh.ops.delete(solid.mesh, geom=flat, context="FACES_ONLY")
+    solid.mesh.to_mesh(mesh)
+    thing = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(thing)
+    mesh.polygons.foreach_set("use_smooth", np.ones(len(mesh.polygons), bool))
+    mesh.set_sharp_from_angle(angle=0.75)
+    points = np.array([v.co for v in mesh.vertices])
+    print("BUILT", name, len(mesh.polygons), "triangles, from", points.min(0).round(2), "to", points.max(0).round(2))
+    return thing
+
+
+def shown(name, image=None):
+    """The material of the file: the picture, or the plain colours of the faces."""
+    made = bpy.data.materials.new(name)
+    made.use_nodes = True
+    nodes, links = made.node_tree.nodes, made.node_tree.links
+    main = nodes["Principled BSDF"]
+    main.inputs["Roughness"].default_value = 0.9
+    if image:
+        source = nodes.new("ShaderNodeTexImage")
+        source.image = image
+    else:
+        source = nodes.new("ShaderNodeAttribute")
+        source.attribute_name = "colour"
+    links.new(source.outputs["Color"], main.inputs["Base Color"])
+    return made
+
+
+def bake(thing, name, folder, pixels):
+    mesh = thing.data
+    along = mesh.attributes.new("along", "FLOAT_VECTOR", "POINT")
+    along.data.foreach_set("vector", ways_of(mesh).astype(np.float32).ravel())
+    lay_out(thing, pixels)
+    image = bpy.data.images.new(name, pixels, pixels, alpha=False)
+    kinds = np.empty(len(mesh.polygons), np.int32)
+    mesh.attributes["material"].data.foreach_get("value", kinds)
+    used = sorted(set(kinds.tolist()))
+    for kind in used:
+        mesh.materials.append(material(MATERIALS[kind], image))
+    mesh.polygons.foreach_set("material_index", np.searchsorted(used, kinds).astype(np.int32))
+    scene = bpy.context.scene
+    scene.render.engine, scene.cycles.device, scene.cycles.samples = "CYCLES", "CPU", 6
+    scene.cycles.use_denoising = False
+    scene.render.bake.margin, scene.render.bake.margin_type = 2, "EXTEND"
+    bpy.ops.object.bake(type="EMIT", uv_layer="picture")
+    image.filepath_raw, image.file_format = str(folder / f"{name}-fine.png"), "PNG"
+    image.save()
+    image.pack()
+    mesh.materials.clear()
+    mesh.polygons.foreach_set("material_index", np.zeros(len(kinds), np.int32))
+    mesh.materials.append(shown(name, image))
+
+
+def finish(solid, name, folder, pixels, plain):
+    for thing in list(bpy.context.scene.objects):
+        bpy.data.objects.remove(thing)
+    thing = to_thing(solid, name)
+    if plain:
+        thing.data.materials.append(shown(name))
+        bpy.ops.wm.save_as_mainfile(filepath=str(folder / f"{name}.blend"))
+        return
+    bake(thing, name, folder, pixels)
+    for attribute in ("colour", "material", "own", "along"):
+        thing.data.attributes.remove(thing.data.attributes[attribute])
+    bpy.ops.object.select_all(action="DESELECT")
+    thing.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=str(folder / f"{name}-fine.glb"), use_selection=True, export_apply=True)

@@ -894,3 +894,32 @@ To change a vehicle:
 | The tricycle | `tricycle.py`, with the front of the player's bike |
 | A colour, a slogan, or how much rust and dust | `looks.py` |
 | The coats that exist, and the most triangles | `fleet.py` |
+
+## The buildings built from shapes
+
+`scripts/build_buildings.py` builds detailed buildings from the shapes in `scripts/buildings/`. No service
+made them, so they cost no credits. Only strong computers show them. All others keep the plain
+model `models/<name>.glb`.
+
+The script writes `<name>-fine.glb` and its picture, 4096 pixels wide, to the folder after `--out`. `--plain`
+gives colours without wear in seconds, to judge the shapes. The picture holds the rust, the rain
+lines, the peeled paint and the earth.
+
+A detailed building fills the same place as the plain one, within 20 cm. Its floors, its doors and its free
+ways are at the same places. The game makes its walls and its ways from the plain one. It has 75,000 triangles
+at most.
+
+The grain comes from the colour pictures of two photos of ambientCG, under CC0:
+[Concrete031](https://ambientcg.com/view?id=Concrete031) and
+[PaintedPlaster017](https://ambientcg.com/view?id=PaintedPlaster017). Download each as 1K JPG and unpack it into
+`output/photos/<its name>/`, which git ignores.
+
+| Change | File |
+|---|---|
+| A building | Its own file, such as `veranda.py`, named in `__init__.py` |
+| Windows, doors, shutters and bars | `openings.py` |
+| Corrugated sheets, timber and gutters | `roofs.py` |
+| Small things, such as a lamp, a meter or a plant | `things.py` |
+| A sign and its words | `signs.py` |
+| The colours | `looks.py` |
+| Rust, dirt, cracks and peeled paint | `wear.py` |
