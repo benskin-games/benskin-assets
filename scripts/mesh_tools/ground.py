@@ -13,6 +13,9 @@ SOLE = 0.04
 CARRIES = 0.08
 # The way of the hips is evened over this share of the loop.
 EVEN = 1 / 3
+# In these clips, the hands hold a thing that stays at its height.
+HOLDS = {"push"}
+ARM = ("Arm", "ForeArm", "Hand")
 # A foot this much higher than the one that carries is no longer pulled to the ground, in metres.
 PULLED = 0.04
 # A foot never turns by more than this. More means that the clip lifts the heel on purpose.
@@ -122,6 +125,7 @@ def stand_on_the_ground(skeleton, body, poses, name):
     poses = [dict(pose) for pose in poses]
     feet = {side: Foot(skeleton, body, side) for side in SIDES}
     before, back = heights(skeleton, feet, poses)
+    hands = hold(skeleton, poses) if name in HOLDS else []
     stands, runs = KINDS[name] == STAND, KINDS[name] == RUN
     carries = np.ones_like(before, bool) if stands else carrying(before, back, runs)
     # A foot lies flat while it carries alone.
@@ -135,6 +139,8 @@ def stand_on_the_ground(skeleton, body, poses, name):
         hips, ways = go_on_the_ground(low, carries)
         lower_the_hips(skeleton, poses, hips)
     lengthen_the_legs(skeleton, poses, ways)
+    if hands:
+        hold(skeleton, poses, hands)
     print(f"  {name}: the soles were up to {before.min(axis=1).max():.3f} m above the ground, each foot moves by up to {abs(ways).max():.3f} m")
     return poses
 
@@ -144,6 +150,19 @@ def lower_the_hips(skeleton, poses, down):
     turn = skeleton.pose.bones[root].bone.matrix_local.to_quaternion().inverted()
     for pose, way in zip(poses, down):
         pose[root] = (pose[root][0] - turn @ (UP * way), pose[root][1])
+
+
+def hold(skeleton, poses, places=None):
+    """Lists where both hands are in each pose. With such a list, it puts the hands back there."""
+    found = []
+    for number, pose in enumerate(poses):
+        show(skeleton, pose)
+        arms = [Leg(skeleton, side, ARM) for side in SIDES]
+        found.append([arm.ankle for arm in arms])
+        for arm, place in zip(arms, places[number] if places else []):
+            for bone, turn in arm.turns_in_clip(arm.reach(place, 0)).items():
+                pose[bone] = (pose[bone][0], turn)
+    return found
 
 
 def lengthen_the_legs(skeleton, poses, ways):

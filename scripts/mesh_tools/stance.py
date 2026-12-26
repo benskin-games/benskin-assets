@@ -53,10 +53,10 @@ def bend(hip, target, thigh, shin, ahead, reach):
 
 
 class Leg:
-    """One leg in one pose, in the space of the skeleton."""
+    """One leg in one pose, in the space of the skeleton. With the parts of an arm, `reach` moves a hand too."""
 
-    def __init__(self, skeleton, side):
-        self.names = [bone_of(side + part) for part in ("UpLeg", "Leg", "Foot")]
+    def __init__(self, skeleton, side, parts=("UpLeg", "Leg", "Foot")):
+        self.names = [bone_of(side + part) for part in parts]
         bones = [skeleton.pose.bones[name] for name in self.names]
         self.hip, self.knee, self.ankle = (bone.head.copy() for bone in bones)
         self.turns = [bone.matrix.to_quaternion() for bone in bones]
