@@ -39,7 +39,8 @@ def wheel(v, name, at, radius, wide, side, rim=0.62, holes=8, colour="sheet_meta
             face = [(half * 0.42, r * 0.70), (half * 0.40, r * 0.42), (half * 0.56, r * 0.34), (half * 0.62, r * 0.26), (half * 0.80, r * 0.22), (half * 0.84, 0.001)]
         dish += face
         if not v.is_fine:
-            dish = [dish[0], dish[2], dish[4], *face]
+            # The flat lid of the last ring stands for the low cone in the middle.
+            dish = [dish[0], dish[2], dish[4], *(face if v.whole else face[:-1])]
         shades = {0: 0.9, 1: 1.1, 2: 1.0, 3: 0.8, 4: 0.7} if v.is_fine else {0: 0.9, 1: 1.0, 2: 0.8, 3: 0.9}
         kit.lathe(at, out, dish, colour, sides=v.pick(10, 24, 36), look=lambda i, j: (colour, shades.get(i, 1.0) if i >= 0 else 1.0))
         # Dark holes and nuts lie on the dish.
@@ -51,7 +52,12 @@ def wheel(v, name, at, radius, wide, side, rim=0.62, holes=8, colour="sheet_meta
             size = r * (0.085 if kind != "cap" else 0.05)
             middle = way * r * (0.60 if kind != "cap" else 0.64)
             ring = [middle + way * x * size * 1.2 + along * y * size * (1.0 if kind != "cap" else 1.9) for x, y in circle(v.pick(4, 6, 10))]
-            kit.loft([[Vector(at) + p + out * (height(dish, p.length) + d) for p in ring] for d in (-0.008, 0.0025)], "charcoal", 0.8)
+            inner, outer = ([Vector(at) + p + out * (height(dish, p.length) + d) for p in ring] for d in (-0.008, 0.0025))
+            if v.is_fine or v.whole:
+                kit.loft([inner, outer], "charcoal", 0.8)
+            else:
+                # Nobody sees an edge of 2 mm.
+                kit.sheet(outer, out, "charcoal", 0.8)
         if kind != "cap" and v.is_fine:
             count = 5 if kind == "steel" else 8
             for nut in range(count):

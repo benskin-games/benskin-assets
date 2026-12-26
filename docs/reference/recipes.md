@@ -870,6 +870,9 @@ them, so they cost no credits:
 All files of a vehicle share the layout of their picture, so each coat fits all three. The picture comes from
 the fine model: the plain one shows the gaps of its doors, its handles and its lamps without triangles.
 
+The plain model leaves out each triangle whose absence moves its skin by less than 3 mm (`fewer` in
+`scripts/vehicles/model.py`). A phone draws two or three of these models at once in a busy street.
+
 | Part | Is |
 |---|---|
 | `body` | All but the parts below |
