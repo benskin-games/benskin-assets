@@ -60,6 +60,7 @@ GREY_STONE = (mixed(asphalt=0.66, wall_cream=0.22, laterite_wet=0.12), "concrete
 PALE_STONE = (mixed(asphalt=0.36, wall_cream=0.40, laterite_dust=0.24), "concrete")
 RED_STONE = (mixed(laterite=0.44, laterite_wet=0.26, asphalt=0.30), "concrete")
 GREEN_BOARD = (mixed(foliage=0.74, charcoal=0.14, wall_cream=0.12), "paint")
+BRICK = (mixed(laterite=0.60, bike_red=0.14, laterite_wet=0.26), "brick")
 BLOCKS = (mixed(asphalt=0.46, wall_cream=0.38, laterite_dust=0.16), "blocks")
 SKY_PAINT = (mixed(sky_day=0.72, cloth_blue=0.16, wall_cream=0.12), "paint")
 RUST_PAINT = (mixed(laterite=0.74, ripe_plantain=0.16, laterite_wet=0.10), "paint")
