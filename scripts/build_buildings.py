@@ -1,8 +1,9 @@
 """Builds the detailed buildings from shapes. Runs inside Blender.
 
-`blender -b -P scripts/build_buildings.py -- --out DIR [--size 4096] [--plain | --light] NAME...`
+`blender -b -P scripts/build_buildings.py -- --out DIR [--size 4096] [--plain | --light | --apart] NAME...`
 
-Writes `NAME-fine.glb` with its picture, and `NAME-fine-light.glb`, the light copy for afar.
+Writes `NAME-fine.glb` with a small picture, `NAME-fine.jpg` with the large one, and `NAME-fine-light.glb`, the
+light copy for afar.
 """
 
 import argparse
@@ -21,9 +22,13 @@ def main():
     options.add_argument("--size", type=int, default=4096)
     options.add_argument("--plain", action="store_true", help="colours only, for a quick look at the shapes")
     options.add_argument("--light", action="store_true", help="only the light copies, from the files in models/")
+    options.add_argument("--apart", action="store_true", help="only takes the large pictures out of the files in --out")
     chosen = options.parse_args(sys.argv[sys.argv.index("--") + 1 :])
     chosen.out.mkdir(parents=True, exist_ok=True)
     for name in chosen.names:
+        if chosen.apart:
+            surface.apart(chosen.out / f"{name}-fine.glb")
+            continue
         if chosen.light:
             surface.lighten_again(name, chosen.out)
             continue

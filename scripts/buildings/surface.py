@@ -6,6 +6,7 @@ import bmesh
 import bpy
 import numpy as np
 
+from .apart import apart
 from .layout import groups, lay_out
 from .light import light_copy
 from .solid import MATERIALS
@@ -99,6 +100,7 @@ def finish(solid, name, folder, pixels, plain):
     for attribute in ("colour", "material", "own", "along"):
         thing.data.attributes.remove(thing.data.attributes[attribute])
     write(thing, folder / f"{name}-fine.glb")
+    apart(folder / f"{name}-fine.glb")
     lighten(thing, name, folder)
 
 

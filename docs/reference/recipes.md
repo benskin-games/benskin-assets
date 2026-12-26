@@ -1025,12 +1025,14 @@ To change a vehicle:
 made them, so they cost no credits. Only strong computers show them. All others keep the plain
 model `models/<name>.glb`.
 
-The script writes two files to the folder after `--out`. `--plain` gives colours without wear in seconds, to
+The script writes three files to the folder after `--out`. `--plain` gives colours without wear in seconds, to
 judge the shapes. `--light` only makes the light copies again, from the finished files in `models/`.
+`--apart` takes the large pictures out of models that were built before they had files of their own.
 
 | File | Holds | Most triangles |
 |---|---|---|
-| `<name>-fine.glb` | Every small part, and a picture 4096 pixels wide | 75,000, and 100,000 with a yard |
+| `<name>-fine.glb` | Every small part, and a picture 1024 pixels wide that shows until the large one is there | 75,000, and 100,000 with a yard |
+| `<name>-fine.jpg` | The picture 4096 pixels wide. The game loads a few of them at a time | |
 | `<name>-fine-light.glb` | What shows from 45 metres away. It has no picture: the game gives it the one of the whole model | 20,000 |
 
 The picture holds the rust, the rain lines, the peeled paint and the earth.
