@@ -18,6 +18,7 @@ from clean_meshes import TEXTURE_LIMIT
 from mesh_tools.clips import clean_clip, write_clips
 from mesh_tools.colours import to_lab, to_srgb
 from mesh_tools.fewer import lighten
+from mesh_tools.fingers import add_fingers, close_hands, finger_bones, has_fingers
 from mesh_tools.shape import Rejected
 from mesh_tools.skeleton import MOST_BONES, load_character
 from mesh_tools.stance import SIDES, open_stance, shoe_direction
@@ -37,11 +38,11 @@ from small_files import shrink_glb
 TOLERANCE = 0.01
 
 
-def check_body(skeleton, body, recipe):
+def check_body(skeleton, body, recipe, limit="triangles"):
     """Checks the limits of the recipe in the pose of the skeleton, without a clip."""
     triangles = sum(len(face.vertices) - 2 for face in body.data.polygons)
-    if triangles > recipe["triangles"]:
-        raise Rejected(f"{triangles} triangles, over the limit of {recipe['triangles']}")
+    if triangles > recipe[limit]:
+        raise Rejected(f"{triangles} triangles, over the limit of {recipe[limit]}")
     for vert in body.data.vertices:
         weights = [group.weight for group in vert.groups if group.weight > 0]
         if not 1 <= len(weights) <= MOST_BONES:
@@ -91,6 +92,29 @@ def light_copy(target):
     return target.with_name(f"{target.stem}-light.glb")
 
 
+def fine_copy(target):
+    """The same character with more triangles, for strong computers."""
+    return target.with_name(f"{target.stem}-fine.glb")
+
+
+def load_fine(source, skeleton):
+    """Brings the fine body of `finer_body.py` onto the skeleton of the plain one."""
+    path = fine_copy(source)
+    if not path.is_file():
+        raise Rejected(f"the recipe has fine, and {path.name} is missing")
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(path), disable_bone_shape=True)
+    fresh = [thing for thing in bpy.data.objects if thing not in before]
+    fine = next(thing for thing in fresh if thing.type == "MESH")
+    fine.parent = skeleton
+    fine.modifiers[0].object = skeleton
+    for thing in fresh:
+        if thing is not fine:
+            bpy.data.objects.remove(thing)
+    fine.data.materials.clear()
+    return fine
+
+
 def small_coat(target, coat):
     """The texture of a coat at the size of the one that the clean mesh shows, for a game that does not stream."""
     return target.with_name(f"{target.stem}-{coat}-small.png")
@@ -101,15 +125,21 @@ def small_texture(target):
     return target.with_name(f"{target.stem}-small.png")
 
 
-def export(target, texture):
+def export(target, skeleton, body, texture=None, last_bones=()):
+    """Writes one body on its skeleton. Without a texture, the file holds the shape alone, without its clips."""
+    bpy.ops.object.select_all(action="DESELECT")
+    for thing in (skeleton, body):
+        thing.select_set(True)
     bpy.ops.export_scene.gltf(
         filepath=str(target),
         export_format="GLB",
+        use_selection=True,
         export_extras=True,
+        export_animations=texture is not None,
         export_animation_mode="NLA_TRACKS",
         export_optimize_animation_size=True,
     )
-    shrink_glb(target, texture.name)
+    shrink_glb(target, texture and texture.name, last_bones)
 
 
 def clean(source, target, recipe):
@@ -137,21 +167,35 @@ def clean(source, target, recipe):
         clips[name] = clean_clip(skeleton, name, actions[name], wanted)
         if shoes:
             clips[name] = open_stance(skeleton, clips[name], name, shoes)
-    write_clips(skeleton, clips)
-
     body.name = body.data.name = source.stem
     skeleton.name = skeleton.data.name = f"{source.stem}-skeleton"
     # The game reads it to choose the size that it streams.
     body["texture_span_m"] = span
     target.parent.mkdir(parents=True, exist_ok=True)
-    export(target, small_texture(target))
+    write_clips(skeleton, clips)
+    if "light" in recipe:
+        # The light copy has no fingers with bones: a phone has no time for them.
+        whole = body.data
+        body.data = whole.copy()
+        triangles = f"{triangles} and {lighten(body, recipe['light'])}"
+        export(light_copy(target), skeleton, body, small_texture(target))
+        body.data = whole
+        body.data.name = source.stem
+    fingers = []
+    if "fine" in recipe:
+        fine = load_fine(source, skeleton)
+        if not has_fingers(skeleton):
+            hands = add_fingers(skeleton, [body, fine], fine)
+            write_clips(skeleton, {name: close_hands(skeleton, hands, name, poses) for name, poses in clips.items()})
+            fingers = finger_bones()
+        triangles = f"{check_body(skeleton, fine, recipe, 'fine')}, {triangles}"
+        export(fine_copy(target), skeleton, fine, last_bones=fingers)
+        bpy.data.objects.remove(fine)
+    export(target, skeleton, body, small_texture(target), fingers)
     for path, original in zip([target.with_suffix(".png"), *(target.with_name(coat.name) for coat in coats.values())], originals):
         save_original(path, original)
     for path, texture in zip([small_texture(target), *(small_coat(target, name) for name in coats)], small):
         save_small(path, texture)
-    if "light" in recipe:
-        triangles = f"{triangles} and {lighten(body, recipe['light'])}"
-        export(light_copy(target), small_texture(target))
     return f"{triangles} triangles, {len(clips)} clips, {len(coats)} more coat(s), {target.stat().st_size} bytes, texture over {span} m"
 
 
@@ -168,7 +212,7 @@ def main():
         source, target = (options.root / folder / f"{path.stem}.glb" for folder in ("models", "models/clean"))
         coats = [target.with_name(f"{path.stem}-{coat}.png") for coat in recipe.get("coats", [])]
         coats += [small_coat(target, coat) for coat in recipe.get("coats", [])]
-        for old in (target, light_copy(target), target.with_suffix(".png"), small_texture(target), *coats):
+        for old in (target, light_copy(target), fine_copy(target), target.with_suffix(".png"), small_texture(target), *coats):
             old.unlink(missing_ok=True)
         try:
             print(f"{source.name}: {clean(source, target, recipe)}")

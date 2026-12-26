@@ -84,11 +84,35 @@ def share_texture(description, binary, name):
     return left
 
 
-def shrink_glb(path, texture):
-    """Makes one GLB small. Its texture is then the file `texture`, in the same folder."""
+def shrink_glb(path, texture=None, last_bones=()):
+    """Makes one GLB small. Its texture is then the file `texture`, in the same folder.
+
+    The bones of `last_bones` come last in its skeleton. So a file without them shares the numbers of all others.
+    """
     description, binary = read_glb(path)
     round_numbers(description, binary)
-    write_glb(path, description, share_texture(description, binary, texture))
+    put_last(description, binary, set(last_bones))
+    write_glb(path, description, share_texture(description, binary, texture) if texture else binary)
+
+
+def put_last(description, binary, names):
+    """Moves these bones to the end of the skeleton, with all that names a bone by its number."""
+    if not names:
+        return
+    (skin,) = description["skins"]
+    order = sorted(range(len(skin["joints"])), key=lambda at: description["nodes"][skin["joints"][at]]["name"] in names)
+    skin["joints"] = [skin["joints"][at] for at in order]
+    rests = numbers(description, binary, skin["inverseBindMatrices"])
+    rests[:] = rests[order]
+    now = np.argsort(order)
+    for mesh in description["meshes"]:
+        for part in mesh["primitives"]:
+            accessor = description["accessors"][part["attributes"]["JOINTS_0"]]
+            view = description["bufferViews"][accessor["bufferView"]]
+            start = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+            kind = {5121: np.uint8, 5123: np.uint16}[accessor["componentType"]]
+            joints = np.frombuffer(binary, kind, accessor["count"] * 4, start)
+            joints[:] = now[joints]
 
 
 def choose_colours(lab, count=COLOURS):
