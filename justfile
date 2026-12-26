@@ -55,6 +55,9 @@ mesh-tests:
     {{ blender }} tests/blender/test_stance.py
     {{ blender }} tests/blender/test_feet.py
     {{ blender }} tests/blender/test_animals_at_water.py
+    {{ blender }} tests/blender/test_animal_joints.py
+    {{ blender }} tests/blender/test_fit_animal.py
+    {{ blender }} tests/blender/test_comb_hair.py
     {{ blender }} tests/blender/test_break_meshes.py
     {{ blender }} tests/blender/test_small_files.py
     {{ blender }} tests/blender/test_shared_material.py

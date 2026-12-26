@@ -184,6 +184,17 @@ class Wear(Nodes):
         colour = self.mix(self.times(self.streaks, self.upright, 0.45), colour, SOOT)
         return self.earth(colour, 0.35, 0.7)
 
+    def blocks(self):
+        """Concrete blocks with their joints, for the sides of a wall where the blocks are not shapes of their own."""
+        x, y, z = self.add("ShaderNodeSeparateXYZ", Vector=self.place).outputs
+        flat = self.add("ShaderNodeCombineXYZ", X=self.plus(x, y), Y=z).outputs[0]
+        rows = self.add("ShaderNodeTexBrick", Vector=flat, Scale=1.0, Color1=(1.1,) * 3, Color2=(0.8,) * 3)
+        for name, value in (("Mortar", (0.45,) * 3), ("Mortar Size", 0.009), ("Mortar Smooth", 0.4)):
+            self.put(rows.inputs[name], value)
+        self.put(rows.inputs["Brick Width"], 0.40)
+        self.put(rows.inputs["Row Height"], 0.20)
+        return self.mix(self.upright, self.concrete(), self.mix(1.0, self.concrete(), rows.outputs[0], "MULTIPLY"))
+
     def sheet(self):
         """Zinc: grey crystals, white bloom, rust from the edges, the nails and the overlaps."""
         crystals = self.math("MULTIPLY_ADD", self.cells(85), 0.55, 0.74)
@@ -311,6 +322,14 @@ class Wear(Nodes):
         colour = self.mix(self.times(stripes, 0.6), colour, (0.35, 0.10, 0.07))
         weave = self.math("MULTIPLY_ADD", self.noise(260, 2), 0.35, 0.82)
         return self.mix(self.times(self.tight, 0.6), self.lit(colour, weave), SOOT)
+
+    def canvas(self):
+        """Cloth of one colour that the sun has bleached and the dust has marked."""
+        bleached = self.ramp(self.noise(1.6, 5, 0.6), 0.40, 0.66)
+        colour = self.mix(self.times(bleached, 0.30), self.base, (0.62, 0.55, 0.46))
+        colour = self.lit(colour, self.math("MULTIPLY_ADD", self.noise(240, 2), 0.30, 0.85))
+        dust = self.times(self.ramp(self.noise(4.5, 7, 0.7, shift=(2, 6, 3)), 0.50, 0.74), 0.40)
+        return self.mix(dust, colour, (0.34, 0.22, 0.13))
 
     def glass(self):
         sky = self.ramp(self.noise(1.2, 3, stretch=(1, 1, 2)), 0.40, 0.62)

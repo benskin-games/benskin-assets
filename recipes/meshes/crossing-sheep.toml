@@ -3,6 +3,7 @@
 skeleton = "four-legs"
 height_m = 0.865
 triangles = 4500
+fine = 18000
 light = 1050
 texture = 512
 
@@ -13,6 +14,7 @@ run = {}
 
 # The skeleton and the clips come from the model `meshy-t2.5` of before. The look comes from the detailed
 # model of [provider], put on that skeleton by `scripts/bake_body.py`.
+# `scripts/animal_joints.py` added the joints, and `scripts/finer_body.py` made the fine copy.
 [provider]
 name = "meshy"
 api = "image-to-3d, rigging and animations"

@@ -22,6 +22,8 @@ MATERIALS = (
     "cloth",
     "plain",
     "earth",
+    "blocks",
+    "canvas",
     "steel",
     "brick",
 )
@@ -173,6 +175,8 @@ class Solid:
         faces += front
         bmesh.ops.delete(self.mesh, geom=[v for row in rows for v in row.values() if not v.link_faces], context="VERTS")
         self.close(faces, look, tone)
+        if not round_:
+            return
         rims = [e for face in front for e in face.edges if sum(f in front for f in e.link_faces) == 1]
         made = bmesh.ops.bevel(self.mesh, geom=rims, offset=round_, segments=steps, affect="EDGES", profile=0.5)
         self.paint(whole(made["verts"][0]), look, tone)

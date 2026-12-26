@@ -23,7 +23,7 @@ SIZE = 2048
 # How far the detailed surface may be from the light one, in shares of the height.
 REACH = 0.006
 # The bones of the face and the hands, and how much sharper they are than the rest.
-FINE_BONES = ("Head", "Hand", "head")
+FINE_BONES = ("Head", "Hand", "head", "jaw", "lid.L", "lid.R")
 SHARPER = {"person": 1.7, "animal": 1.4}
 # The share of the triangles that they keep, and how many times to try for it.
 FINE_SHARE, TRIES = {"person": 0.4, "animal": 0.3}, 7
@@ -64,13 +64,19 @@ def points(thing):
 
 
 def stand_like(body, model):
-    """Gives the body the height, the middle and the ground of the model, and joins its corners."""
+    """Gives the body the height, the middle and the ground of the model."""
     here, there = points(body), points(model)
     scale = np.ptp(there[:, 2]) / np.ptp(here[:, 2])
     middle = [(cloud.min(axis=0) + cloud.max(axis=0)) / 2 for cloud in (here, there)]
     moved = (here - [*middle[0][:2], here[:, 2].min()]) * scale + [*middle[1][:2], there[:, 2].min()]
     body.matrix_world.identity()
     body.data.vertices.foreach_set("co", moved.astype(np.float32).ravel())
+
+
+def join_corners(body):
+    """Makes one skin of a file that has a point for each side of a seam."""
+    body.data.transform(body.matrix_world)
+    body.matrix_world.identity()
     only(body)
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
@@ -359,6 +365,8 @@ def main():
     options.add_argument("after", type=Path)
     options.add_argument("--triangles", type=int, default=6000)
     options.add_argument("--kind", choices=SHARPER, default="person")
+    options.add_argument("--shape", type=Path, help="takes the shape from this file, such as one of comb_hair.py")
+    options.add_argument("--here", action="store_true", help="DETAILED already stands in its place, see fit_animal.py")
     options = options.parse_args(sys.argv[sys.argv.index("--") + 1 :])
     bpy.ops.wm.read_factory_settings(use_empty=True)
     # The clips have 30 poses in a second.
@@ -367,10 +375,17 @@ def main():
     skeleton.data.pose_position = "REST"
     bpy.context.view_layer.update()
     detailed, _ = load(options.detailed)
-    stand_like(detailed, old)
-    body = detailed.copy()
-    body.data = detailed.data.copy()
+    if not options.here:
+        stand_like(detailed, old)
+    join_corners(detailed)
+    shape = load(options.shape)[0] if options.shape else detailed
+    if options.shape:
+        join_corners(shape)
+    body = shape.copy()
+    body.data = shape.data.copy()
     bpy.context.collection.objects.link(body)
+    if options.shape:
+        bpy.data.objects.remove(shape)
     follow(body, old)
     lighter(body, options.triangles, options.kind)
     tidy_weights(body)
