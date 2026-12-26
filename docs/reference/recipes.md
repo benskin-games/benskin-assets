@@ -1026,12 +1026,12 @@ made them, so they cost no credits. Only strong computers show them. All others 
 model `models/<name>.glb`.
 
 The script writes two files to the folder after `--out`. `--plain` gives colours without wear in seconds, to
-judge the shapes.
+judge the shapes. `--light` only makes the light copies again, from the finished files in `models/`.
 
 | File | Holds | Most triangles |
 |---|---|---|
 | `<name>-fine.glb` | Every small part, and a picture 4096 pixels wide | 75,000, and 100,000 with a yard |
-| `<name>-fine-light.glb` | What shows from 45 metres away. It has no picture: the game gives it the one of the whole model | 9,000 |
+| `<name>-fine-light.glb` | What shows from 45 metres away. It has no picture: the game gives it the one of the whole model | 20,000 |
 
 The picture holds the rust, the rain lines, the peeled paint and the earth.
 
@@ -1047,6 +1047,9 @@ These seven have a name of their own, because each takes the place of several pl
 | `building-brick-villa`, `building-brick-villa-2` | The two brick houses with a veranda, their walls and their gates |
 | `building-terrace`, `building-terrace-2` | Two tables of a bar with their chairs, a parasol, and crates or a grill |
 | `building-yard-wall` | Two metres of wall. Use `--size 2048`, because it is small |
+
+The three `building-hill-house` models start 90 cm below the ground, at the foot of their foundation. The game
+puts them that much lower, so that their stones show where the hill falls away.
 
 The things on the terrace of a bar are models of their own. A hit sends them flying one by one. They are
 `prop-plastic-table`, `prop-chair-red`, `prop-chair-blue`, `prop-chair-white`, `prop-parasol-red`,
@@ -1065,6 +1068,7 @@ The grain comes from the colour pictures of two photos of ambientCG, under CC0:
 | Windows, doors, shutters and bars | `openings.py` |
 | Corrugated sheets, hipped roofs, timber and gutters | `roofs.py` |
 | Walls of boards, upright planks or earth bricks, and doors of planks | `courses.py` |
+| Walls of natural stones, stairs of concrete and rails of pipes | `masonry.py` |
 | Small things, such as a lamp, a meter or a plant | `things.py` |
 | Chairs, blocks, bricks and firewood | `furniture.py` |
 | What a shop sells | `goods.py` |
