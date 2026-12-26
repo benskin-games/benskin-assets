@@ -906,13 +906,22 @@ judge the shapes.
 
 | File | Holds | Most triangles |
 |---|---|---|
-| `<name>-fine.glb` | Every small part, and a picture 4096 pixels wide | 75,000 |
+| `<name>-fine.glb` | Every small part, and a picture 4096 pixels wide | 75,000, and 100,000 with a yard |
 | `<name>-fine-light.glb` | What shows from 45 metres away. It has no picture: the game gives it the one of the whole model | 9,000 |
 
 The picture holds the rust, the rain lines, the peeled paint and the earth.
 
 A detailed building fills the same place as the plain one, within 20 cm. Its floors, its doors and its free
 ways are at the same places. The game makes its walls and its ways from the plain one.
+
+These five have a name of their own, because each takes the place of several plain models or of a stretched one:
+
+| Model | What it holds |
+|---|---|
+| `building-villa-yard` | The villa, the wall of its yard and the gate |
+| `building-villa-guarded` | The villa behind razor wire, with the booth of a guard |
+| `building-brick-villa`, `building-brick-villa-2` | The two brick houses with a veranda, their walls and their gates |
+| `building-yard-wall` | Two metres of wall. Use `--size 2048`, because it is small |
 
 The grain comes from the colour pictures of two photos of ambientCG, under CC0:
 [Concrete031](https://ambientcg.com/view?id=Concrete031) and
@@ -929,6 +938,7 @@ The grain comes from the colour pictures of two photos of ambientCG, under CC0:
 | Chairs, blocks, bricks and firewood | `furniture.py` |
 | What a shop sells | `goods.py` |
 | Pots, plates and food | `cooking.py` |
+| Walls around a yard, gates and the booth of a guard | `walls.py` |
 | A sign and its words | `signs.py` |
 | The colours | `looks.py` |
 | Rust, dirt, cracks and peeled paint | `wear.py` |

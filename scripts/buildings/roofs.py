@@ -35,7 +35,7 @@ class Gable:
         return low + (self.top - low) * abs(y - out) / abs(self.ridge - out) - 0.03
 
 
-def sheets(s, slope, wide=0.84, courses=2, pitch=0.12, deep=0.017, steps=5, seed=1):
+def sheets(s, slope, wide=0.84, courses=2, pitch=0.12, deep=0.017, steps=5, seed=1, look=looks.ZINC):
     """Rows of corrugated sheets. The upper row lies over the lower one, and each sheet over the one before it."""
     x0, x1 = slope.x
     count = max(1, round((x1 - x0) / wide))
@@ -64,7 +64,7 @@ def sheets(s, slope, wide=0.84, courses=2, pitch=0.12, deep=0.017, steps=5, seed
                 rows.append(
                     [slope.at(x, along, h + thick) for x, h in line] + [slope.at(x, along, h) for x, h in line[::-1]]
                 )
-            s.loft(rows, looks.ZINC, s.random.uniform(-6, 4))
+            s.loft(rows, look, s.random.uniform(-6, 4))
 
 
 def nails(s, slope, rows, every=0.42):
@@ -242,7 +242,7 @@ class Hipped:
             yield quarter * math.pi / 2, slope, reach
 
 
-def hipped(s, roof, wide=0.84, pitch=0.12, deep=0.017, steps=4, overlap=2.6):
+def hipped(s, roof, wide=0.84, pitch=0.12, deep=0.017, steps=4, overlap=2.6, look=looks.ZINC):
     """The sheets of a hipped roof, cut along the hips, with their nails and the bent sheets over the edges."""
     for turn, slope, reach in roof.sides():
         with s.at(moved(turn=turn)):
@@ -256,11 +256,14 @@ def hipped(s, roof, wide=0.84, pitch=0.12, deep=0.017, steps=4, overlap=2.6):
                     for j in range(waves * steps + 1)
                 ]
                 top = max(reach(x) for x in xs)
-                cuts = [(0.0, min(top, overlap))] + ([(overlap - 0.16, top)] if top > overlap else [])
+                rows = max(1, math.ceil(top / overlap))
+                cuts = [(max(0.0, overlap * n - 0.16), min(top, overlap * (n + 1))) for n in range(rows)]
                 for course, (a, b) in enumerate(cuts):
                     line = [j for j, x in enumerate(xs) if reach(x) > a + 0.02]
                     if len(line) > 2 * steps:
-                        cut_sheet(s, slope, [(xs[j], j, reach(xs[j])) for j in line], a, b, course, i, steps, deep)
+                        cut_sheet(
+                            s, slope, [(xs[j], j, reach(xs[j])) for j in line], a, b, course, i, steps, deep, look
+                        )
             for along in (0.14, slope.long * 0.52):
                 for i in range(int((slope.x[1] - slope.x[0]) / 0.42)):
                     x = slope.x[0] + 0.21 + 0.42 * i
@@ -270,12 +273,12 @@ def hipped(s, roof, wide=0.84, pitch=0.12, deep=0.017, steps=4, overlap=2.6):
     for way in (-1, 1):
         for side in (-1, 1):
             foot = Vector((way * roof.half[0], side * roof.half[1], roof.low + 0.020))
-            cap(s, foot, apex + Vector((way * end, 0, 0)), roof.pitch / math.sqrt(2))
+            cap(s, foot, apex + Vector((way * end, 0, 0)), roof.pitch / math.sqrt(2), look=look)
     if end > 0.1:
-        cap(s, apex - Vector((end + 0.1, 0, -0.012)), apex + Vector((end + 0.1, 0, 0.012)), roof.pitch)
+        cap(s, apex - Vector((end + 0.1, 0, -0.012)), apex + Vector((end + 0.1, 0, 0.012)), roof.pitch, look=look)
 
 
-def cut_sheet(s, slope, line, a, b, course, number, steps, deep, thick=0.005):
+def cut_sheet(s, slope, line, a, b, course, number, steps, deep, look, thick=0.005):
     """One sheet between two lengths of its slope. `line` holds x, the number of the point and where the hip is."""
     lift = 0.010 * course + 0.004 * (number % 2)
     slip = s.random.uniform(-0.025, 0.025) if course == 0 else 0.0
@@ -286,10 +289,10 @@ def cut_sheet(s, slope, line, a, b, course, number, steps, deep, thick=0.005):
             along = a + slip * (1 - t) + (max(min(b, most), a + 0.02) - a) * t
             points.append((x, along, deep * math.cos(2 * math.pi * j / steps) + lift))
         rows.append([slope.at(x, c, h + thick) for x, c, h in points] + [slope.at(x, c, h) for x, c, h in points[::-1]])
-    s.loft(rows, looks.ZINC, s.random.uniform(-6, 4))
+    s.loft(rows, look, s.random.uniform(-6, 4))
 
 
-def cap(s, a, b, fall, reach=0.17, piece=1.9):
+def cap(s, a, b, fall, reach=0.17, piece=1.9, look=looks.ZINC):
     """Bent sheets over a hip or a ridge from a to b, in pieces that lie over each other."""
     way = (b - a).normalized()
     across = Vector((way.y, -way.x, 0)).normalized()
@@ -306,9 +309,7 @@ def cap(s, a, b, fall, reach=0.17, piece=1.9):
             (reach, -reach * fall),
         ]
         skin = line + [(e, h - 0.006) for e, h in line[::-1]]
-        s.loft(
-            [[p + across * e + Vector((0, 0, h + lift)) for e, h in skin] for p in ends], looks.ZINC, -7 + 6 * (i % 2)
-        )
+        s.loft([[p + across * e + Vector((0, 0, h + lift)) for e, h in skin] for p in ends], look, -7 + 6 * (i % 2))
 
 
 def soffit(s, half_x, half_y, inner, z, board=0.15):

@@ -15,17 +15,36 @@ from buildings import BUILDINGS, build, surface
 from buildings.light import light_copy
 from buildings.solid import Solid
 
-MOST_TRIANGLES = 75_000
+# The most triangles of a building, and of a house with the wall and the gate of its yard.
+MOST_TRIANGLES, MOST_WITH_A_YARD = 75_000, 100_000
+# What stands together in one detailed model: the plain models, where they are and how wide they are drawn.
+FENCE = 5.9
+
+
+def yard(house, wall):
+    return [(house, 0, 1.1, 1), *((wall, x, -FENCE, 1) for x in (-4.3, 4.3)), ("building-gate", 0, -FENCE, 1)]
+
+
+TOGETHER = {
+    "building-yard-wall": [("building-wall", 0, 0, 0.5)],
+    "building-villa-yard": yard("building-villa", "building-wall"),
+    "building-villa-guarded": yard("building-villa", "building-barbed-wall"),
+    "building-brick-villa": yard("building-brick-hipped-house", "building-wall"),
+    "building-brick-villa-2": yard("building-brick-hipped-house-2", "building-barbed-wall"),
+}
 
 
 def old_size(name):
     """The lowest and the highest corner of the plain model that the detailed one replaces."""
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=str(ROOT / f"models/{name}.glb"))
-    points = [
-        thing.matrix_world @ v.co for thing in bpy.data.objects if thing.type == "MESH" for v in thing.data.vertices
-    ]
-    return np.min(points, 0), np.max(points, 0)
+    corners = []
+    for model, x, y, wide in TOGETHER.get(name, [(name, 0, 0, 1)]):
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        bpy.ops.import_scene.gltf(filepath=str(ROOT / f"models/{model}.glb"))
+        points = [
+            thing.matrix_world @ v.co for thing in bpy.data.objects if thing.type == "MESH" for v in thing.data.vertices
+        ]
+        corners += [np.array(end) * (wide, 1, 1) + (x, y, 0) for end in (np.min(points, 0), np.max(points, 0))]
+    return np.min(corners, 0), np.max(corners, 0)
 
 
 class Shapes(unittest.TestCase):
@@ -51,7 +70,8 @@ class Shapes(unittest.TestCase):
     def test_a_building_keeps_to_its_triangles(self):
         for name, mesh in self.solids.items():
             count = sum(len(face.verts) - 2 for face in mesh.faces)
-            self.assertLess(count, MOST_TRIANGLES, name)
+            most = MOST_WITH_A_YARD if len(TOGETHER.get(name, [])) > 1 else MOST_TRIANGLES
+            self.assertLess(count, most, name)
 
     def test_no_shape_has_a_hole(self):
         for name, mesh in self.solids.items():

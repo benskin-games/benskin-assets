@@ -28,16 +28,16 @@ def pack(s, x, y, z, w, deep, h, look, band=looks.WHITE):
     s.box((x - w * 0.30, x + w * 0.30), (front - 0.0015, front + 0.004), (z + h * 0.16, z + h * 0.24), band, 0, 0)
 
 
-def bottle(s, x, y, z, r=0.034, h=0.27, look=looks.YELLOW, cap=looks.RED):
+def bottle(s, x, y, z, r=0.034, h=0.27, look=looks.YELLOW, cap=looks.RED, sides=14):
     with s.at(moved(x, y, z)):
         s.turned(
             [(r * 0.9, 0), (r, 0.008), (r, h * 0.60), (r * 0.9, h * 0.68), (r * 0.40, h * 0.86), (r * 0.38, h * 0.93)],
             look,
             0,
-            14,
+            sides,
         )
-        s.turned([(r * 0.47, h * 0.91), (r * 0.47, h * 0.995), (r * 0.40, h)], cap, 0, 10)
-        s.turned([(r * 1.02, h * 0.18), (r * 1.02, h * 0.50)], looks.WHITE if look != looks.WHITE else cap, 0, 14)
+        s.turned([(r * 0.47, h * 0.91), (r * 0.47, h * 0.995), (r * 0.40, h)], cap, 0, min(sides, 10))
+        s.turned([(r * 1.02, h * 0.18), (r * 1.02, h * 0.50)], looks.WHITE if look != looks.WHITE else cap, 0, sides)
 
 
 def jar(s, x, y, z, look, r=0.10, h=0.25, lid=looks.RED):
@@ -108,13 +108,17 @@ def sachets(s, x, y, top, count=7, look=looks.RED):
         )
 
 
-def fruit(s, x, y, z, r, look):
+def fruit(s, x, y, z, r, look, sides=10):
+    """One round fruit. A stall with hundreds of them gives each fewer sides."""
     with s.at(moved(x, y, z + r)):
-        turns = [math.pi * i / 6 for i in range(7)]
-        s.turned([(max(r * math.sin(a), r * 0.06), -r * math.cos(a)) for a in turns], look, s.random.uniform(-9, 9), 10)
+        rows = round(sides * 0.6)
+        turns = [math.pi * i / rows for i in range(rows + 1)]
+        s.turned(
+            [(max(r * math.sin(a), r * 0.06), -r * math.cos(a)) for a in turns], look, s.random.uniform(-9, 9), sides
+        )
 
 
-def box_of_fruit(s, x, y, z, look, w=0.52, deep=0.36, turn=0.0):
+def box_of_fruit(s, x, y, z, look, w=0.52, deep=0.36, turn=0.0, sides=10):
     """A wooden box of slats, heaped with fruit."""
     with s.at(moved(x, y, z, turn=turn)):
         for c in (0.0, 0.085, 0.17):
@@ -142,7 +146,7 @@ def box_of_fruit(s, x, y, z, look, w=0.52, deep=0.36, turn=0.0):
             for i in range(m * n):
                 a = (i % m - (m - 1) / 2) * 2.02 * r + s.random.uniform(-0.004, 0.004)
                 b = (i // m - (n - 1) / 2) * 2.02 * r + s.random.uniform(-0.004, 0.004)
-                fruit(s, a, b, 0.13 + level * 1.45 * r, r * s.random.uniform(0.93, 1.05), look)
+                fruit(s, a, b, 0.13 + level * 1.45 * r, r * s.random.uniform(0.93, 1.05), look, sides)
 
 
 def scale(s, x, y, z):
