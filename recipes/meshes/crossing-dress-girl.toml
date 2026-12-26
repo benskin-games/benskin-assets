@@ -1,6 +1,9 @@
 # From the concept `crossing-children-playing`, without what the hands hold.
 height_m = 1.32
 triangles = 6000
+fine = 24000
+hair = "coils"
+earrings = "studs"
 light = 2800
 texture = 512
 coats = ["school", "red", "pagne"]  # other clothes and skin tones on the same mesh

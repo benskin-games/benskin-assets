@@ -1,5 +1,6 @@
 height_m = 1.68
 triangles = 6000
+fine = 24000
 light = 2800
 texture = 512
 coats = ["gendarme", "intervention", "municipal"]  # other forces, in the same clothes

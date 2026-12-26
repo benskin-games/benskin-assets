@@ -1,6 +1,7 @@
 height_m = 1.75
 stance = "open"
 triangles = 3500
+fine = 29000  # he has no detailed model: scripts/rounder_body.py makes his fine copy
 texture = 512
 texture_px = 1024  # he is always on the screen
 

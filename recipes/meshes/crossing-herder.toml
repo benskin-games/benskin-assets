@@ -2,6 +2,7 @@
 height_m = 1.76
 stance = "open"
 triangles = 6000
+fine = 24000
 light = 2800
 texture = 512
 coats = ["white", "earth", "green"]  # other clothes and skin tones on the same mesh
