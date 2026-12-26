@@ -359,6 +359,18 @@ The clip `idle` of an animal with four legs is 6.7 seconds long, with one look t
 Then `scripts/finer_body.py -- BODY.glb DETAILED.glb AFTER.glb --triangles 30000 --kind animal` makes the fine
 copy `models/<model>-fine.glb` for strong computers. Make it again after each change of the body.
 
+### The arms and the clothes
+
+Meshy makes a clip for a thin body, so the hands of someone in a wide robe go into it. `just meshes`
+looks at each pose and swings the upper arm out, just until the arm and the hand are 1.2 cm outside the
+cloth. The arm swings gently, never by more than 40 degrees. The run prints the widest swing of each clip.
+
+Some hands stay where they are. In `steer`, `steer_bent`, `push` and `repair` they hold a thing that does
+not move with them. In `pay` they reach into a pocket.
+
+In `ride` the hands rest on the thighs. An arm that swings out would leave the legs, so the run looks for a
+place on the thigh where the hand is free. It turns the shoulder and bends the elbow for that.
+
 ### The open stance
 
 Men in Cameroon rarely stand or walk with their feet together, but the clips of Meshy do. `just meshes`
@@ -943,6 +955,21 @@ trader and the businesswoman wear a skirt, so they sit sideways with both legs o
 
 The origin of a passenger is on the ground, 0.60 m behind the origin of the bike.
 
+`scripts/mesh_tools/seat.py` moves each passenger 9 to 13 cm closer to the driver than the old clips did. It
+puts the soles flat on the step beside the rear wheel of `player-bike`, and the knees point ahead. Someone
+who sits sideways has both feet on the left step.
+
+## The feet on the ground
+
+In the old clips of a walk or a run, the heel stayed 3 to 8 cm above the ground. `scripts/mesh_tools/ground.py`
+repairs it in each clip where a person stands, walks or runs:
+
+1. It finds the foot that carries. That foot goes backwards, because the clip stays in place.
+2. It turns each foot by the same amount in every pose, so that the sole lies flat while the foot carries.
+3. It lowers the hips evenly, and bends or stretches the legs for the rest.
+
+So one sole is on the ground at each moment of a walk. In a run, both feet can still be in the air.
+
 In the clip `wave`, the passenger stands at the side of the road and calls a moto with the right hand.
 
 ## The vehicles built from shapes
@@ -963,6 +990,9 @@ them, so they cost no credits:
 
 All files of a vehicle share the layout of their picture, so each coat fits all three. The picture comes from
 the fine model: the plain one shows the gaps of its doors, its handles and its lamps without triangles.
+
+The plain model leaves out each triangle whose absence moves its skin by less than 3 mm (`fewer` in
+`scripts/vehicles/model.py`). A phone draws two or three of these models at once in a busy street.
 
 | Part | Is |
 |---|---|
@@ -988,3 +1018,52 @@ To change a vehicle:
 | The tricycle | `tricycle.py`, with the front of the player's bike |
 | A colour, a slogan, or how much rust and dust | `looks.py` |
 | The coats that exist, and the most triangles | `fleet.py` |
+
+## The buildings built from shapes
+
+`scripts/build_buildings.py` builds detailed buildings from the shapes in `scripts/buildings/`. No service
+made them, so they cost no credits. Only strong computers show them. All others keep the plain
+model `models/<name>.glb`.
+
+The script writes two files to the folder after `--out`. `--plain` gives colours without wear in seconds, to
+judge the shapes.
+
+| File | Holds | Most triangles |
+|---|---|---|
+| `<name>-fine.glb` | Every small part, and a picture 4096 pixels wide | 75,000, and 100,000 with a yard |
+| `<name>-fine-light.glb` | What shows from 45 metres away. It has no picture: the game gives it the one of the whole model | 9,000 |
+
+The picture holds the rust, the rain lines, the peeled paint and the earth.
+
+A detailed building fills the same place as the plain one, within 20 cm. Its floors, its doors and its free
+ways are at the same places. The game makes its walls and its ways from the plain one.
+
+These five have a name of their own, because each takes the place of several plain models or of a stretched one:
+
+| Model | What it holds |
+|---|---|
+| `building-villa-yard` | The villa, the wall of its yard and the gate |
+| `building-villa-guarded` | The villa behind razor wire, with the booth of a guard |
+| `building-brick-villa`, `building-brick-villa-2` | The two brick houses with a veranda, their walls and their gates |
+| `building-yard-wall` | Two metres of wall. Use `--size 2048`, because it is small |
+
+The grain comes from the colour pictures of two photos of ambientCG, under CC0:
+[Concrete031](https://ambientcg.com/view?id=Concrete031) and
+[PaintedPlaster017](https://ambientcg.com/view?id=PaintedPlaster017). Download each as 1K JPG and unpack it into
+`output/photos/<its name>/`, which git ignores.
+
+| Change | File |
+|---|---|
+| A building | Its own file, such as `veranda.py`, named in `__init__.py` |
+| Windows, doors, shutters and bars | `openings.py` |
+| Corrugated sheets, hipped roofs, timber and gutters | `roofs.py` |
+| Walls of boards, upright planks or earth bricks, and doors of planks | `courses.py` |
+| Small things, such as a lamp, a meter or a plant | `things.py` |
+| Chairs, blocks, bricks and firewood | `furniture.py` |
+| What a shop sells | `goods.py` |
+| Pots, plates and food | `cooking.py` |
+| Walls around a yard, gates and the booth of a guard | `walls.py` |
+| A sign and its words | `signs.py` |
+| The colours | `looks.py` |
+| Rust, dirt, cracks and peeled paint | `wear.py` |
+| What the light copy leaves out | `light.py` |

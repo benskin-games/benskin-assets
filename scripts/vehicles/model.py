@@ -19,6 +19,9 @@ PLAIN = {"dark": ("charcoal", 0.55), "inner": ("paint", 0.72)}
 HEADLAMP, TAIL_LAMP = "headlamp_glass", "tail_lamp"
 # An edge that turns less than this looks round.
 ROUND = math.radians(40)
+# The plain model goes without the triangles that move its skin by less than this, in metres. Its light and its
+# picture come from the whole skin. It finds the fewest triangles in so many tries.
+NEAR, TRIES = 0.003, 8
 
 
 class Skin:
@@ -63,10 +66,11 @@ def solve(one, two, operation):
 
 
 class Vehicle:
-    """Collects the skins and the details. `detail` is 2 for the fine model, 1 for the plain one and 0 for the light copy."""
+    """Collects the skins and the details. `detail` is 2 for the fine model, 1 for the plain one and 0 for the light copy.
+    The plain one leaves out the triangles that nobody misses, except when it is `whole`."""
 
-    def __init__(self, detail):
-        self.detail = detail
+    def __init__(self, detail, whole=False):
+        self.detail, self.whole = detail, whole
         self.kit = Kit(light=detail < 2)
         if detail == 1:
             # The kit counts for the light copy of a bike. A wheel of a car is larger and needs more sides.
@@ -149,8 +153,65 @@ class Vehicle:
         found = []
         for skin in self.skins:
             for mesh, shell, part in [(skin.mesh, skin.whole, "body"), *skin.layers]:
+                if self.detail == 1 and not self.whole:
+                    mesh = fewer(mesh)
                 found.append((*read(mesh, shell), skin.group, part))
         return found
+
+
+def fewer(mesh):
+    """The same skin with as few triangles as it can have while it stays where it was, up to `NEAR`."""
+    bmesh.ops.remove_doubles(mesh, verts=mesh.verts, dist=2e-5)
+    bmesh.ops.dissolve_degenerate(mesh, edges=mesh.edges, dist=2e-5)
+    bmesh.ops.triangulate(mesh, faces=mesh.faces[:])
+    best, low, high = mesh, 0.0, 1.0
+    for _ in range(TRIES):
+        share = (low + high) / 2
+        tried = decimated(mesh, share)
+        if apart(mesh, tried) > NEAR or apart(tried, mesh) > NEAR:
+            low = share
+        else:
+            best, high = tried, share
+    return best
+
+
+def decimated(mesh, share):
+    """This share of the triangles is left, the same on the left side and on the right one."""
+    data = bpy.data.meshes.new("shape")
+    mesh.to_mesh(data)
+    for kind in KINDS:
+        data.materials.append(bpy.data.materials.get(kind) or bpy.data.materials.new(kind))
+    thing = bpy.data.objects.new("shape", data)
+    bpy.context.collection.objects.link(thing)
+    change = thing.modifiers.new("fewer", "DECIMATE")
+    change.ratio, change.use_symmetry, change.symmetry_axis = share, True, "Y"
+    result = bmesh.new()
+    done = thing.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    result.from_mesh(done.to_mesh())
+    done.to_mesh_clear()
+    bpy.data.objects.remove(thing)
+    bpy.data.meshes.remove(data)
+    return result
+
+
+def apart(one, two):
+    """How far one mesh gets from the other. Each kind must stay on its own kind."""
+    worst = 0.0
+    for kind in {face.material_index for face in one.faces}:
+        points, order = [], []
+        for face in two.faces:
+            if face.material_index == kind:
+                order.append(range(len(points), len(points) + len(face.verts)))
+                points += [vert.co for vert in face.verts]
+        if not order:
+            return math.inf
+        tree = BVHTree.FromPolygons(points, order)
+        for face in one.faces:
+            if face.material_index == kind:
+                spots = [vert.co for vert in face.verts]
+                spots += [face.calc_center_median(), *(edge.verts[0].co.lerp(edge.verts[1].co, 0.5) for edge in face.edges)]
+                worst = max(worst, *(tree.find_nearest(spot)[3] for spot in spots))
+    return worst
 
 
 def patch(shell, outline, is_front, columns, kind):

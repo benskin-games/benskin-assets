@@ -15,11 +15,14 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
 from clean_meshes import TEXTURE_LIMIT
+from mesh_tools.arms import Arms, clear_arms
 from mesh_tools.clips import clean_clip, write_clips
 from mesh_tools.colours import to_lab, to_srgb
 from mesh_tools.fewer import lighten
 from mesh_tools.fingers import add_fingers, close_hands, finger_bones, has_fingers
+from mesh_tools.ground import stand_on_the_ground
 from mesh_tools.hair import add_earrings, add_hair
+from mesh_tools.seat import take_the_seat
 from mesh_tools.shape import Rejected
 from mesh_tools.skeleton import MOST_BONES, load_character
 from mesh_tools.stance import SIDES, open_stance, shoe_direction
@@ -172,6 +175,7 @@ def clean(source, target, recipe):
     stance = recipe.get("stance", "as-made")
     if stance not in ("as-made", "open"):
         raise Rejected(f"no stance is called {stance}: choose as-made or open")
+    arms = Arms(skeleton, body) if kind == "person" else None
     shoes = {side: shoe_direction(body, side) for side in SIDES} if stance == "open" else None
     clips = {}
     for name, wanted in sorted(recipe["clips"].items()):
@@ -180,6 +184,12 @@ def clean(source, target, recipe):
         clips[name] = clean_clip(skeleton, name, actions[name], wanted)
         if shoes:
             clips[name] = open_stance(skeleton, clips[name], name, shoes)
+        if arms:
+            clips[name] = stand_on_the_ground(skeleton, body, clips[name], name)
+            clips[name] = take_the_seat(skeleton, body, clips[name], name)
+            clips[name], swing = clear_arms(arms, clips[name], name, wanted.get("loop", True))
+            if swing:
+                print(f"  {name}: the arms move by {swing:.0f} degrees, away from the clothes")
     body.name = body.data.name = source.stem
     skeleton.name = skeleton.data.name = f"{source.stem}-skeleton"
     # The game reads it to choose the size that it streams.

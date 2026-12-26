@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
@@ -19,7 +20,7 @@ from mesh_helpers import ROOT
 sys.path.insert(0, str(ROOT / "scripts"))
 from vehicles.fleet import FLEET
 from vehicles.looks import LOOKS
-from vehicles.model import HEADLAMP, TAIL_LAMP, Vehicle
+from vehicles.model import HEADLAMP, NEAR, TAIL_LAMP, Vehicle, apart, fewer
 
 WHEELS = {f"wheel_{end}_{side}" for end in ("front", "rear") for side in ("left", "right")}
 BUILT = "prop-tricycle"
@@ -109,6 +110,30 @@ class Shapes(unittest.TestCase):
     def test_every_coat_has_its_colours(self):
         for name, (_, _, coats) in FLEET.items():
             self.assertEqual(LOOKS[name].keys(), {None, *coats}, name)
+
+
+class FewerTriangles(unittest.TestCase):
+    """The plain model of a vehicle goes without the triangles that nobody misses."""
+
+    def test_a_skin_loses_many_triangles_and_stays_where_it_was(self):
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        vehicle = Vehicle(1)
+        FLEET["prop-car"][0](vehicle)
+        for skin in vehicle.skins:
+            less = fewer(skin.mesh)
+            # The skin holds triangles only since then.
+            self.assertLess(len(less.faces), 0.65 * len(skin.mesh.faces))
+            self.assertLessEqual(max(apart(skin.mesh, less), apart(less, skin.mesh)), NEAR)
+
+    def test_a_colour_that_moves_counts_as_far(self):
+        one = bmesh.new()
+        bmesh.ops.create_grid(one, x_segments=2, y_segments=2, size=1)
+        two = one.copy()
+        self.assertLess(apart(one, two), 1e-6)
+        one.faces.ensure_lookup_table()
+        two.faces.ensure_lookup_table()
+        one.faces[0].material_index = two.faces[3].material_index = 1
+        self.assertGreater(apart(one, two), 0.5)
 
 
 class BuiltVehicle(unittest.TestCase):

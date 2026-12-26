@@ -4,7 +4,7 @@ import math
 
 import bpy
 import numpy as np
-from mathutils import Quaternion, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 UP = Vector((0, 0, 1))
 SIDES = {"Left": 1, "Right": -1}  # the left of a person is `+x`
@@ -35,11 +35,28 @@ def shoe_direction(body, side):
     return along if along.y < 0 else -along
 
 
-class Leg:
-    """One leg in one pose, in the space of the skeleton."""
+def frame(along, ahead):
+    """A turned set of axes: one along a bone, one to where the knee points."""
+    along = along.normalized()
+    ahead = (ahead - along * ahead.dot(along)).normalized()
+    return Matrix((along, ahead, along.cross(ahead))).transposed()
 
-    def __init__(self, skeleton, side):
-        self.names = [bone_of(side + part) for part in ("UpLeg", "Leg", "Foot")]
+
+def bend(hip, target, thigh, shin, ahead, reach):
+    """Where the knee is, when the ankle is on the target and the knee points ahead, then where the ankle is."""
+    way = target - hip
+    far = min(way.length, (thigh + shin) * reach)
+    way.normalize()
+    along = (thigh**2 - shin**2 + far**2) / (2 * far)
+    aside = (ahead - way * ahead.dot(way)).normalized()
+    return hip + way * along + aside * math.sqrt(max(0, thigh**2 - along**2)), hip + way * far
+
+
+class Leg:
+    """One leg in one pose, in the space of the skeleton. With the parts of an arm, `reach` moves a hand too."""
+
+    def __init__(self, skeleton, side, parts=("UpLeg", "Leg", "Foot")):
+        self.names = [bone_of(side + part) for part in parts]
         bones = [skeleton.pose.bones[name] for name in self.names]
         self.hip, self.knee, self.ankle = (bone.head.copy() for bone in bones)
         self.turns = [bone.matrix.to_quaternion() for bone in bones]
@@ -68,6 +85,20 @@ class Leg:
         stretch = Quaternion(axis, bend - thigh.angle(shin))
         swing = (thigh + stretch @ shin).rotation_difference(target - hip)
         return [swing @ outwards @ self.turns[0], swing @ stretch @ outwards @ self.turns[1], outwards @ self.turns[2]]
+
+    def reach(self, target, drop):
+        """Puts the ankle on the target, while the knee and the foot point where they did. Returns the new turn of each bone."""
+        hip = self.hip - UP * drop
+        way = (self.ankle - self.hip).normalized()
+        thigh, shin = self.knee - self.hip, self.ankle - self.knee
+        # In a leg that is almost straight, only the hinge tells where the knee points.
+        ahead = thigh - way * thigh.dot(way) + way.cross(self.hinge) * 0.01
+        knee, ankle = bend(hip, target, thigh.length, shin.length, ahead, REACH)
+        turns = [
+            (frame(now, ahead) @ frame(old, ahead).inverted()).to_quaternion() @ turn
+            for now, old, turn in zip((knee - hip, ankle - knee), (thigh, shin), self.turns)
+        ]
+        return [*turns, self.turns[2]]
 
     def turns_in_clip(self, turns):
         """The turns that a clip holds: each one is told from the bone above."""

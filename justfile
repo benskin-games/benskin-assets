@@ -40,17 +40,20 @@ mesh-tests:
     {{ blender }} tests/blender/test_clean_bike.py
     {{ blender }} tests/blender/test_build_bike.py
     {{ blender }} tests/blender/test_build_vehicles.py
+    {{ blender }} tests/blender/test_build_buildings.py
     {{ blender }} tests/blender/test_clean_vehicles.py
     {{ blender }} tests/blender/test_mesh_tools.py
     {{ blender }} tests/blender/test_finer.py
     {{ blender }} tests/blender/test_bake_body.py
     {{ blender }} tests/blender/test_finer_body.py
+    {{ blender }} tests/blender/test_arms.py
     {{ blender }} tests/blender/test_hair.py
     {{ blender }} tests/blender/test_clean_characters.py
     {{ blender }} tests/blender/test_fine_copies.py
     {{ blender }} tests/blender/test_clean_zebu.py
     {{ blender }} tests/blender/test_gestures.py
     {{ blender }} tests/blender/test_stance.py
+    {{ blender }} tests/blender/test_feet.py
     {{ blender }} tests/blender/test_animals_at_water.py
     {{ blender }} tests/blender/test_animal_joints.py
     {{ blender }} tests/blender/test_fit_animal.py

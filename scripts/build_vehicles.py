@@ -102,10 +102,13 @@ class Squares:
     """The squares of plain colour, at the foot of the picture."""
 
     def __init__(self):
-        self.known = {}
+        self.known, self.is_full = {}, False
 
     def at(self, colour, shade, dark):
         key = (colour, round(shade, 2), int(round(dark * (SHADES - 1))))
+        if self.is_full and key not in self.known:
+            # The next shade of the same colour.
+            key = min((it for it in self.known if it[:2] == key[:2]), key=lambda it: abs(it[2] - key[2]))
         number = self.known.setdefault(key, len(self.known))
         if number >= SQUARES * 2 * 8:
             raise SystemExit("too many plain colours")
@@ -218,9 +221,11 @@ def build(name, folder, palette):
     for group in boxes:
         mine = [skin for skin in skins if skin[3] == group]
         canvas.draw(group, *(np.concatenate([skin[i] for skin in mine]) for i in range(3)))
-    for detail, suffix in ((1, ""), (0, "-light")):
-        other = Vehicle(detail)
+    # The whole skin chooses the squares: fewer triangles must not change the pictures of the coats.
+    for detail, suffix, whole in ((1, "", True), (0, "-light", False), (1, "", False)):
+        other = Vehicle(detail, whole)
         maker(other)
+        squares.is_full = detail == 1 and not whole
         models[suffix] = place(other, atlas, squares)[0]
     pictures = paint_all(name, canvas, squares, tree, coats, palette)
     folder.mkdir(parents=True, exist_ok=True)
