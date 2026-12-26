@@ -55,7 +55,7 @@ def layer(s, low, high, thick, count, hang):
     s.loft([under, tip, face, top], r.choice(STRAW), r.uniform(-8, 6))
 
 
-def bundles(s, count=1300):
+def bundles(s, count=850):
     """Loose bundles that lie on the layers and end at any height, so that no edge runs around without a break."""
     r = s.random
     for _ in range(count):
@@ -78,15 +78,23 @@ def thatch(s):
     low, number = 4.0, 0
     while low < 14.4:
         step = 0.52 if low < 9 else 0.62
-        count = max(40, round(radius(low) * 40))
+        count = max(40, round(radius(low) * 32))
         layer(s, low, min(low + step * 1.55, 14.95), 0.15 if low < 11 else 0.07, count, 0.075)
         low, number = low + step, number + 1
     bundles(s)
     # A knot of straw and a pot close the top, as rain would run in there.
-    s.turned([(0.20, 14.45), (0.26, 14.52), (0.17, 14.62), (0.22, 14.70), (0.10, 14.88), (0.03, 15.0)], looks.CLAY, 0, 12)
+    s.turned(
+        [(0.20, 14.45), (0.26, 14.52), (0.17, 14.62), (0.22, 14.70), (0.10, 14.88), (0.03, 15.0)], looks.CLAY, 0, 12
+    )
     for z in (6.9, 10.6):
         ring = [(radius(z) + 0.035, 2 * math.pi * i / 40) for i in range(41)]
-        s.tube([(r * outline(q, z)[0], r * outline(q, z)[1], z + 0.03 * math.sin(5 * q)) for r, q in ring], 0.028, looks.OLD_WOOD, 0, 5)
+        s.tube(
+            [(r * outline(q, z)[0], r * outline(q, z)[1], z + 0.03 * math.sin(5 * q)) for r, q in ring],
+            0.028,
+            looks.OLD_WOOD,
+            0,
+            5,
+        )
 
 
 def frame_of_roof(s):
@@ -115,8 +123,20 @@ def poles(s, x, z):
 
 def diamond(s, x, z, size=0.42):
     """A woven field with a pattern of diamonds, tied on the poles."""
-    s.box((x - size - 0.06, x + size + 0.06), (-0.115, -0.05), (z - size - 0.06, z + size + 0.06), looks.OLD_WOOD, -8, 0.01)
-    for r, look, out in ((size, looks.DARK, 0.125), (size * 0.72, looks.PALE_WOOD, 0.135), (size * 0.46, looks.OXBLOOD, 0.145), (size * 0.2, looks.PALE_WOOD, 0.155)):
+    s.box(
+        (x - size - 0.06, x + size + 0.06),
+        (-0.115, -0.05),
+        (z - size - 0.06, z + size + 0.06),
+        looks.OLD_WOOD,
+        -8,
+        0.01,
+    )
+    for r, look, out in (
+        (size, looks.DARK, 0.125),
+        (size * 0.72, looks.PALE_WOOD, 0.135),
+        (size * 0.46, looks.OXBLOOD, 0.145),
+        (size * 0.2, looks.PALE_WOOD, 0.155),
+    ):
         s.plate([(x - r, z), (x, z - r), (x + r, z), (x, z + r)], (-out, -0.10), look)
     for a in (-1, 1):
         for b in (-1, 1):
@@ -176,8 +196,20 @@ def figure(s, z, look, seed):
             s.box((way * 0.055 - 0.025, way * 0.055 + 0.025), (-0.150, -0.10), (0.03, 0.055), looks.PALE_CLOTH, 0, 0)
             s.box((way * 0.145 - 0.018, way * 0.145 + 0.018), (-0.04, 0.03), (-0.05, 0.06), look, -8, 0.005)
     for way in (-1, 1):
-        s.tube([(way * 0.10, -0.02, z + 0.56), (way * 0.20, -0.06, z + 0.36), (way * 0.12, -0.21, z + 0.24)], 0.036, look, 3, 6)
-        s.tube([(way * 0.09, -0.08, z + 0.17), (way * 0.12, -0.23, z + 0.20), (way * 0.11, -0.19, z + 0.0)], 0.045, look, -4, 6)
+        s.tube(
+            [(way * 0.10, -0.02, z + 0.56), (way * 0.20, -0.06, z + 0.36), (way * 0.12, -0.21, z + 0.24)],
+            0.036,
+            look,
+            3,
+            6,
+        )
+        s.tube(
+            [(way * 0.09, -0.08, z + 0.17), (way * 0.12, -0.23, z + 0.20), (way * 0.11, -0.19, z + 0.0)],
+            0.045,
+            look,
+            -4,
+            6,
+        )
 
 
 def posts(s):
@@ -208,11 +240,19 @@ def door(s):
 
 def head(s, x, z, r, y=-0.30):
     with s.at(moved(x, y, z)):
-        s.turned([(r * 0.45, -r), (r * 0.85, -r * 0.5), (r * 0.95, r * 0.1), (r * 0.9, r * 0.6), (r * 0.4, r)], looks.OLD_WOOD, 8, 9, 0.8)
+        s.turned(
+            [(r * 0.45, -r), (r * 0.85, -r * 0.5), (r * 0.95, r * 0.1), (r * 0.9, r * 0.6), (r * 0.4, r)],
+            looks.OLD_WOOD,
+            8,
+            9,
+            0.8,
+        )
         s.box((-0.016, 0.016), (-r - 0.03, -r * 0.6), (-0.04, 0.04), looks.OLD_WOOD, 14, 0.004)
         s.box((-0.045, 0.045), (-r * 0.96, -r * 0.5), (-r * 0.62, -r * 0.45), looks.DARK, 0, 0)
         for way in (-1, 1):
-            s.box((way * 0.055 - 0.022, way * 0.055 + 0.022), (-r * 1.0, -r * 0.5), (0.03, 0.055), looks.PALE_CLOTH, 0, 0)
+            s.box(
+                (way * 0.055 - 0.022, way * 0.055 + 0.022), (-r * 1.0, -r * 0.5), (0.03, 0.055), looks.PALE_CLOTH, 0, 0
+            )
 
 
 def ground(s):
@@ -222,7 +262,14 @@ def ground(s):
             x = -5.76
             while x < 5.50:
                 wide = min(s.random.uniform(0.32, 0.6), 5.56 - x)
-                s.box((x, x + wide - 0.02), (-5.80 - s.random.uniform(0, 0.03), -5.54), (0.002, 0.18 + s.random.uniform(0, 0.02)), looks.GREY_BLOCK, s.random.uniform(-14, 8), 0.03)
+                s.box(
+                    (x, x + wide - 0.02),
+                    (-5.80 - s.random.uniform(0, 0.03), -5.54),
+                    (0.002, 0.18 + s.random.uniform(0, 0.02)),
+                    looks.GREY_BLOCK,
+                    s.random.uniform(-14, 8),
+                    0.03,
+                )
                 x += wide
 
 
@@ -237,10 +284,37 @@ def court(s):
             s.tube([(e - 0.02, 0, 0.42), (e + 0.02, 0, 0.42)], 0.27, looks.OXBLOOD, 0, 14)
     for x, y in ((1.75, -4.95), (2.45, -5.0)):
         with s.at(moved(x, y, 0.18)):
-            s.turned([(0.20, 0.0), (0.21, 0.05), (0.10, 0.09), (0.13, 0.22), (0.10, 0.34), (0.21, 0.38), (0.23, 0.44), (0.18, 0.45)], looks.WOOD, 0, 14)
+            s.turned(
+                [
+                    (0.20, 0.0),
+                    (0.21, 0.05),
+                    (0.10, 0.09),
+                    (0.13, 0.22),
+                    (0.10, 0.34),
+                    (0.21, 0.38),
+                    (0.23, 0.44),
+                    (0.18, 0.45),
+                ],
+                looks.WOOD,
+                0,
+                14,
+            )
     for x, y, r in ((3.5, -4.95, 0.24), (4.0, -4.9, 0.18)):
         with s.at(moved(x, y, 0.18)):
-            s.turned([(r * 0.5, 0), (r * 0.95, r * 0.5), (r, r * 0.95), (r * 0.6, r * 1.6), (r * 0.5, r * 1.75), (r * 0.62, r * 1.95), (r * 0.5, r * 1.9)], looks.CLAY, 0, 16)
+            s.turned(
+                [
+                    (r * 0.5, 0),
+                    (r * 0.95, r * 0.5),
+                    (r, r * 0.95),
+                    (r * 0.6, r * 1.6),
+                    (r * 0.5, r * 1.75),
+                    (r * 0.62, r * 1.95),
+                    (r * 0.5, r * 1.9),
+                ],
+                looks.CLAY,
+                0,
+                16,
+            )
     things.broom(s, -4.0, -4.62, 0.18)
 
 

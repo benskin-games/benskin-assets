@@ -40,6 +40,15 @@ BUILDINGS = {
     "building-chief-hall": ("chief_hall", "build"),
     "building-stilt-house": ("stilt_house", "build"),
     "building-stilt-house-2": ("stilt_house", "second"),
+    "building-monument": ("monument", "build"),
+    "building-hill-mast": ("hill_mast", "build"),
+    "building-power-station": ("power_station", "build"),
+    "building-fuel-tanks": ("fuel_tanks", "build"),
+    "building-transformer-yard": ("transformer_yard", "build"),
+    "building-warehouse": ("warehouse", "build"),
+    "building-warehouse-2": ("warehouse_gable", "build"),
+    "building-factory": ("factory", "build"),
+    "building-bottling-works": ("bottling_works", "build"),
 }
 
 

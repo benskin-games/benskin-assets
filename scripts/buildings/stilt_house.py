@@ -4,7 +4,7 @@ import math
 
 from mathutils import Vector
 
-from . import civic, courses, furniture, looks, openings, roofs, things
+from . import courses, furniture, looks, openings, roofs, things
 from .solid import moved
 
 X, FRONT, BACK, PORCH = (-3.0, 3.0), -1.03, 2.97, -2.53
@@ -30,10 +30,26 @@ def stilts(s):
             s.box((x - 0.22, x + 0.22), (y - 0.22, y + 0.22), (0.0, 0.10), looks.CEMENT, -8, 0.03)
             s.tube([(x, y, 0.10), (x, y, 0.34)], 0.128, looks.DARK, 10, 9, 0.120)
     for y in (PORCH + 0.22, FRONT + 0.32, BACK - 0.22):
-        roofs.beam(s, Vector((-3.08, y, FLOOR - 0.10)), Vector((3.08, y, FLOOR - 0.10)), Vector((0, 1, 0)), Vector((0, 0, 1)), 0.05, 0.14)
+        roofs.beam(
+            s,
+            Vector((-3.08, y, FLOOR - 0.10)),
+            Vector((3.08, y, FLOOR - 0.10)),
+            Vector((0, 1, 0)),
+            Vector((0, 0, 1)),
+            0.05,
+            0.14,
+        )
     for i in range(11):
         x = -2.95 + 0.59 * i
-        roofs.beam(s, Vector((x, PORCH + 0.03, FLOOR - 0.035)), Vector((x, BACK + 0.06, FLOOR - 0.035)), ACROSS, Vector((0, 0, 1)), 0.03, 0.07)
+        roofs.beam(
+            s,
+            Vector((x, PORCH + 0.03, FLOOR - 0.035)),
+            Vector((x, BACK + 0.06, FLOOR - 0.035)),
+            ACROSS,
+            Vector((0, 0, 1)),
+            0.03,
+            0.07,
+        )
     for x in (-2.85, 2.85):
         s.tube([(x + 0.12, FRONT + 0.3, 0.25), (x + 0.12, BACK - 0.2, 1.2)], 0.035, looks.OLD_WOOD, 5, 6)
     s.tube([(-2.8, BACK - 0.07, 0.3), (0.0, BACK - 0.07, 1.22)], 0.035, looks.OLD_WOOD, 5, 6)
@@ -45,7 +61,14 @@ def deck(s):
         y = PORCH + 0.02 + (BACK + 0.08 - PORCH) * i / count
         end = s.random.uniform(-0.03, 0.03)
         if y < FRONT + 0.15:
-            s.box((-3.10 + end, 3.10 + end), (y + 0.004, y + 0.196), (FLOOR - 0.034, FLOOR + s.random.uniform(-0.003, 0.003)), looks.OLD_WOOD, s.random.uniform(-10, 8), 0.005)
+            s.box(
+                (-3.10 + end, 3.10 + end),
+                (y + 0.004, y + 0.196),
+                (FLOOR - 0.034, FLOOR + s.random.uniform(-0.003, 0.003)),
+                looks.OLD_WOOD,
+                s.random.uniform(-10, 8),
+                0.005,
+            )
     s.box((-3.05, 3.05), (FRONT + 0.16, BACK + 0.06), (FLOOR - 0.032, FLOOR - 0.004), looks.OLD_WOOD, 0, 0.006)
 
 
@@ -56,12 +79,25 @@ def shutter_window(s, x, z, w, h, look, open_):
     with s.at(moved(x, -0.045, z + h - 0.02, tilt=-open_)):
         for i in range(5):
             a = -w / 2 + 0.02 + (w - 0.04) * i / 5
-            s.box((a, a + (w - 0.04) / 5 - 0.005), (-0.02, 0.0), (-h + 0.04 + s.random.uniform(0, 0.012), 0.0), look, s.random.uniform(-8, 6), 0.004)
+            s.box(
+                (a, a + (w - 0.04) / 5 - 0.005),
+                (-0.02, 0.0),
+                (-h + 0.04 + s.random.uniform(0, 0.012), 0.0),
+                look,
+                s.random.uniform(-8, 6),
+                0.004,
+            )
         for c in (-0.16, -h + 0.16):
             s.box((-w / 2 + 0.04, w / 2 - 0.04), (-0.038, -0.018), (c - 0.035, c + 0.035), looks.OLD_WOOD, 0, 0.004)
     if open_ > 0.2:
         reach = (h - 0.1) * math.sin(open_)
-        s.tube([(x + w * 0.3, -0.04, z + 0.05), (x + w * 0.3, -reach - 0.03, z + h - (h - 0.1) * math.cos(open_) - 0.02)], 0.012, looks.PALE_WOOD, 0, 5)
+        s.tube(
+            [(x + w * 0.3, -0.04, z + 0.05), (x + w * 0.3, -reach - 0.03, z + h - (h - 0.1) * math.cos(open_) - 0.02)],
+            0.012,
+            looks.PALE_WOOD,
+            0,
+            5,
+        )
 
 
 def walls(s, it):
@@ -86,7 +122,7 @@ def walls(s, it):
             window = (way * 1.02, FLOOR + 0.92, 0.95, 0.85)
             gable = roofs.Gable(way, RIDGE, it.high, it.eaves)
             courses.upright(s, ends, z, it.planks, [openings.hole(*window)], gable, wide=0.20)
-            shutter_window(s, *window, it.leaf, 0.85 if way > 0 else 0.4)
+            shutter_window(s, *window, it.leaf, 0.62 if way > 0 else 0.4)
             for e in ends:
                 s.box((e - 0.05, e + 0.05), (-0.03, 0.06), (FLOOR, TOP - 0.05), looks.OLD_WOOD, 0, 0.008)
             s.box((ends[0], ends[1]), (-0.026, 0.0), (TOP - 0.10, TOP - 0.02), looks.OLD_WOOD, 5, 0.006)
@@ -95,7 +131,9 @@ def walls(s, it):
         courses.upright(s, X, (FLOOR, it.eaves[1][1] + 0.08), it.planks, [openings.hole(*window)], wide=0.20)
         shutter_window(s, *window, it.leaf, 0.0)
         for i in range(4):
-            things.bowl(s, -1.9 + 0.35 * i, -0.02 - 0.12, FLOOR + 1.0 + 0.0 * i, 0.12, looks.TIN, 0.07) if i < 2 else None
+            things.bowl(
+                s, -1.9 + 0.35 * i, -0.02 - 0.12, FLOOR + 1.0 + 0.0 * i, 0.12, looks.TIN, 0.07
+            ) if i < 2 else None
         s.box((-2.2, -1.3), (-0.28, 0.0), (FLOOR + 0.97, FLOOR + 1.0), looks.OLD_WOOD, 0, 0.004)
 
 
@@ -119,18 +157,28 @@ def porch(s, it):
     for x in (-2.95, -0.95, 0.95, 2.95):
         s.tube([(x, y, FLOOR - 0.03), (x + 0.015, y, 2.7), (x, y, TOP - 0.36)], 0.062, looks.OLD_WOOD, 0, 9)
     s.box((-3.15, 3.15), (y - 0.045, y + 0.045), (TOP - 0.38, TOP - 0.28), looks.OLD_WOOD, 0, 0.008)
-    for a, b in (((-2.90, y), (-1.0, y)), ((1.0, y), (2.90, y)), ((-2.95, FRONT - 0.03), (-2.95, y + 0.05)), ((2.95, y + 0.05), (2.95, FRONT - 0.03))):
+    for a, b in (
+        ((-2.90, y), (-1.0, y)),
+        ((1.0, y), (2.90, y)),
+        ((-2.95, FRONT - 0.03), (-2.95, y + 0.05)),
+        ((2.95, y + 0.05), (2.95, FRONT - 0.03)),
+    ):
         rail(s, (*a, FLOOR), (*b, FLOOR))
     ladder(s)
     furniture.armchair(s, -2.1, -1.75, FLOOR + 0.003, 0.2)
     things.bucket(s, 1.35, -1.45, FLOOR + 0.003, looks.YELLOW)
     basket(s, 2.35, -1.6, FLOOR + 0.003)
     net(s, 1.2, 2.75, y - 0.03, FLOOR + 0.98)
-    things.washing(s, (-2.9, y + 0.12, 3.15), (-1.0, y + 0.12, 3.15), ((0.12, 0.5, 0.55, looks.RED_CLOTH), (0.52, 0.55, 0.6, looks.PALE_CLOTH)))
+    things.washing(
+        s,
+        (-2.9, y + 0.12, 3.15),
+        (-1.0, y + 0.12, 3.15),
+        ((0.12, 0.5, 0.55, looks.RED_CLOTH), (0.52, 0.55, 0.6, looks.PALE_CLOTH)),
+    )
 
 
 def ladder(s):
-    foot, head = Vector((0, -3.42, 0.02)), Vector((0, PORCH + 0.02, FLOOR + 0.03))
+    foot, head = Vector((0, -3.36, 0.085)), Vector((0, PORCH + 0.02, FLOOR + 0.03))
     along = (head - foot).normalized()
     up = ACROSS.cross(along)
     for way in (-1, 1):
@@ -138,13 +186,25 @@ def ladder(s):
         roofs.beam(s, foot + x, head + x, ACROSS, up, 0.028, 0.12)
     for i in range(5):
         p = foot.lerp(head, (i + 0.7) / 5.4)
-        s.box((-0.46, 0.46), (p.y - 0.10, p.y + 0.12), (p.z - 0.02, p.z + 0.02), looks.WOOD, s.random.uniform(-8, 8), 0.006)
+        s.box(
+            (-0.46, 0.46),
+            (p.y - 0.10, p.y + 0.12),
+            (p.z - 0.02, p.z + 0.02),
+            looks.WOOD,
+            s.random.uniform(-8, 8),
+            0.006,
+        )
 
 
 def basket(s, x, y, z):
     """A trap for fish, woven from palm."""
     with s.at(moved(x, y, z)):
-        s.turned([(0.16, 0.0), (0.23, 0.12), (0.22, 0.34), (0.13, 0.50), (0.10, 0.50), (0.18, 0.33), (0.12, 0.05)], looks.PALE_WOOD, 0, 14)
+        s.turned(
+            [(0.16, 0.0), (0.23, 0.12), (0.22, 0.34), (0.13, 0.50), (0.10, 0.50), (0.18, 0.33), (0.12, 0.05)],
+            looks.PALE_WOOD,
+            0,
+            14,
+        )
         for c, r in ((0.10, 0.228), (0.22, 0.236), (0.36, 0.215)):
             s.turned([(r - 0.012, c - 0.012), (r + 0.008, c), (r - 0.012, c + 0.012)], looks.OLD_WOOD, 0, 14)
 
@@ -155,14 +215,31 @@ def net(s, x0, x1, y, top):
     for i in range(count + 1):
         x = x0 + (x1 - x0) * i / count
         sag = 0.05 * math.sin(i * 1.3)
-        s.tube([(x, y + 0.02, top), (x + 0.03, y - 0.05, top - 0.35), (x + sag, y - 0.06, top - 0.72 - sag)], 0.006, looks.BLUE, 6, 4)
+        s.tube(
+            [(x, y + 0.02, top), (x + 0.03, y - 0.05, top - 0.35), (x + sag, y - 0.06, top - 0.72 - sag)],
+            0.006,
+            looks.BLUE,
+            6,
+            4,
+        )
     for j in range(rows):
         z = top - 0.12 - 0.14 * j
-        s.tube([(x0 + (x1 - x0) * i / 6, y - 0.045, z + 0.02 * math.sin(2.1 * i + j)) for i in range(7)], 0.006, looks.BLUE, 0, 4)
+        s.tube(
+            [(x0 + (x1 - x0) * i / 6, y - 0.045, z + 0.02 * math.sin(2.1 * i + j)) for i in range(7)],
+            0.006,
+            looks.BLUE,
+            0,
+            4,
+        )
     for i in range(5):
         x = x0 + 0.1 + (x1 - x0 - 0.2) * i / 4
         with s.at(moved(x, y - 0.055, top - 0.74)):
-            s.turned([(0.015, -0.05), (0.035, -0.02), (0.035, 0.02), (0.015, 0.05)], looks.RED if i % 2 else looks.WHITE, 0, 7)
+            s.turned(
+                [(0.015, -0.05), (0.035, -0.02), (0.035, 0.02), (0.015, 0.05)],
+                looks.RED if i % 2 else looks.WHITE,
+                0,
+                7,
+            )
 
 
 def roof(s, it):
@@ -182,7 +259,14 @@ def roof(s, it):
             roofs.beam(s, *edge, ACROSS, slope.up, 0.012, 0.13)
     pitch = (it.high - TOP) / (RIDGE - FRONT)
     roofs.ridge(s, (-3.43, 3.43), RIDGE, it.high + 0.022, (pitch, pitch))
-    for index, x_, along in ((0, 1.6, 0.7), (0, -2.0, 1.4), (1, -1.0, 1.0), (1, 2.3, 1.7), (2, -0.8, 0.7), (2, 2.4, 0.6)):
+    for index, x_, along in (
+        (0, 1.6, 0.7),
+        (0, -2.0, 1.4),
+        (1, -1.0, 1.0),
+        (1, 2.3, 1.7),
+        (2, -0.8, 0.7),
+        (2, 2.4, 0.6),
+    ):
         roofs.weight(s, slopes[index], x_, along, "stone")
 
 
@@ -195,7 +279,25 @@ def below(s):
         t = i / 8 * 2 - 1
         x, half = 1.55 * t - 1.2, 0.30 * (1 - abs(t) ** 3) + 0.02
         up = 0.10 * t * t
-        rows.append([(x, 0.9 + half * a, up + b) for a, b in ((-0.45, 0.02), (0.45, 0.02), (1.0, 0.24), (0.98, 0.36), (0.86, 0.36), (0.80, 0.24), (0.35, 0.08), (-0.35, 0.08), (-0.80, 0.24), (-0.86, 0.36), (-0.98, 0.36), (-1.0, 0.24))])
+        rows.append(
+            [
+                (x, 0.9 + half * a, up + b)
+                for a, b in (
+                    (-0.45, 0.02),
+                    (0.45, 0.02),
+                    (1.0, 0.24),
+                    (0.98, 0.36),
+                    (0.86, 0.36),
+                    (0.80, 0.24),
+                    (0.35, 0.08),
+                    (-0.35, 0.08),
+                    (-0.80, 0.24),
+                    (-0.86, 0.36),
+                    (-0.98, 0.36),
+                    (-1.0, 0.24),
+                )
+            ]
+        )
     s.loft(rows, looks.STEEL_BLUE)
     for x in (-1.9, -0.6):
         s.box((x - 0.09, x + 0.09), (0.64, 1.16), (0.30, 0.335), looks.OLD_WOOD, 0, 0.006)
@@ -212,7 +314,15 @@ def build_from(s, it):
 
 
 def build(s):
-    planks = [looks.BLUE_PAINT, looks.WOOD, looks.BLUE_PAINT, looks.OLD_WOOD, looks.BLUE_PAINT, looks.WOOD, looks.OLD_WOOD]
+    planks = [
+        looks.BLUE_PAINT,
+        looks.WOOD,
+        looks.BLUE_PAINT,
+        looks.OLD_WOOD,
+        looks.BLUE_PAINT,
+        looks.WOOD,
+        looks.OLD_WOOD,
+    ]
     build_from(s, Edition(5.18, planks, [looks.ZINC, looks.ZINC, looks.ZINC, looks.RED_SHEET], looks.WOOD))
 
 

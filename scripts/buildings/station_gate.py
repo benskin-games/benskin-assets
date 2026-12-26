@@ -2,7 +2,7 @@
 
 import math
 
-from . import civic, furniture, looks, openings, roofs, signs, things
+from . import civic, fittings, furniture, looks, roofs, signs, things
 from .solid import moved
 
 PILLARS = (-7.02, 2.18)
@@ -21,16 +21,26 @@ def pillar(s, x, way):
         for grow, low, high in ((0.05, 7.10, 7.24), (0.10, 7.22, 7.40), (0.15, 7.38, 7.62)):
             s.box((-0.6 - grow, 0.6 + grow), (-0.5 - grow, 0.5 + grow), (low, high), looks.CEMENT, 0, 0.025, 2)
         # A raised frame in the plaster on each face, below and above the white band.
-        for turn, half, out in ((0, 0.42, 0.50), (math.pi, 0.42, 0.50), (math.pi / 2, 0.32, 0.60), (-math.pi / 2, 0.32, 0.60)):
+        for turn, half, out in (
+            (0, 0.42, 0.50),
+            (math.pi, 0.42, 0.50),
+            (math.pi / 2, 0.32, 0.60),
+            (-math.pi / 2, 0.32, 0.60),
+        ):
             with s.at(moved(turn=turn)):
                 for low, high in ((2.05, 3.85), (4.55, 6.80)):
                     if low > 4 and turn == -way * math.pi / 2:
                         continue
-                    for a, b, c, d in ((-half, half, low, low + 0.06), (-half, half, high - 0.06, high), (-half, -half + 0.06, low + 0.05, high - 0.05), (half - 0.06, half, low + 0.05, high - 0.05)):
+                    for a, b, c, d in (
+                        (-half, half, low, low + 0.06),
+                        (-half, half, high - 0.06, high),
+                        (-half, -half + 0.06, low + 0.05, high - 0.05),
+                        (half - 0.06, half, low + 0.05, high - 0.05),
+                    ):
                         s.box((a, b), (-out - 0.022, -out + 0.02), (c, d), looks.YELLOW_WALL, 5, 0.008)
         for turn in (0, math.pi):
             with s.at(moved(turn=turn)), s.at(moved(y=-0.5)):
-                civic.papers(s, 0.0, 2.7, 6)
+                fittings.papers(s, 0.0, 2.7, 6)
                 things.fallen_plaster(s, 0.12 * way, 5.2, 0.42, 0.55)
             with s.at(moved(turn=turn)), s.at(moved(y=-0.525)):
                 things.fallen_plaster(s, -0.2 * way, 1.0, 0.45, 0.40)
@@ -71,7 +81,14 @@ def beam(s):
         s.box((-half, half), (-0.47, 0.47), (6.72, 6.92), looks.CREAM, 0, 0.025, 2)
         for i in range(5):
             a = -half + 2 * half * i / 5
-            s.box((a + 0.004, a + 2 * half / 5 - 0.004), (-0.52, 0.52), (6.91, 6.98 + 0.004 * (i % 2)), looks.CEMENT, 0, 0.014)
+            s.box(
+                (a + 0.004, a + 2 * half / 5 - 0.004),
+                (-0.52, 0.52),
+                (6.91, 6.98 + 0.004 * (i % 2)),
+                looks.CEMENT,
+                0,
+                0.014,
+            )
         for turn, text in ((0, "GARE ROUTIÈRE"), (math.pi, "BON VOYAGE")):
             with s.at(moved(turn=turn)), s.at(moved(y=-0.42)):
                 signs.words(s, text, 1.15, 6.12, 0.52, looks.RED, 0.0, 0.05, 4.4)
@@ -83,7 +100,20 @@ def beam(s):
         for x, turn in ((-1.4, 0.35), (1.6, -0.3), (0.2, math.pi)):
             s.tube([(x, 0, 6.95), (x, 0, 7.42)], 0.022, looks.IRON, 0, 7)
             with s.at(moved(x, 0, 7.36, turn=turn, tilt=math.pi / 2)):
-                s.turned([(0.05, -0.16), (0.06, 0.02), (0.10, 0.20), (0.20, 0.36), (0.205, 0.37), (0.17, 0.355), (0.05, 0.18)], looks.WHITE, -6, 16)
+                s.turned(
+                    [
+                        (0.05, -0.16),
+                        (0.06, 0.02),
+                        (0.10, 0.20),
+                        (0.20, 0.36),
+                        (0.205, 0.37),
+                        (0.17, 0.355),
+                        (0.05, 0.18),
+                    ],
+                    looks.WHITE,
+                    -6,
+                    16,
+                )
         s.tube([(-3.9, 0.3, 7.05), (0, 0.32, 6.99), (4.4, 0.3, 7.05)], 0.012, looks.RUBBER, 0, 5)
 
 
@@ -119,7 +149,13 @@ def mast(s):
         s.turned([(0.44, 0.44), (0.44, 0.48), (0.30, 0.49)], looks.ZINC, -8, 16)
         for i in range(8):
             q = 2 * math.pi * i / 8
-            s.tube([(0.37 * math.cos(q), 0.37 * math.sin(q), 0.45), (0.37 * math.cos(q), 0.37 * math.sin(q), 0.56)], 0.025, looks.IRON, 0, 6)
+            s.tube(
+                [(0.37 * math.cos(q), 0.37 * math.sin(q), 0.45), (0.37 * math.cos(q), 0.37 * math.sin(q), 0.56)],
+                0.025,
+                looks.IRON,
+                0,
+                6,
+            )
         for a, b, r, e in ((0.46, 6.1, 0.29, 0.235), (6.0, 12.1, 0.225, 0.17), (12.0, 18.35, 0.16, 0.105)):
             s.tube([(0, 0, a), (0, 0, b)], r, looks.ZINC, 0, 14, e)
             s.tube([(0, 0, a), (0, 0, a + 0.10)], r + 0.02, looks.ZINC, -12, 14)
@@ -128,7 +164,13 @@ def mast(s):
             z = 2.6 + 0.38 * i
             r = 0.30 - 0.0105 * z
             way = 1 if i % 2 else -1
-            s.tube([(way * r * 0.8, 0, z), (way * (r + 0.17), 0, z), (way * (r + 0.17), 0, z + 0.04)], 0.011, looks.IRON, 0, 5)
+            s.tube(
+                [(way * r * 0.8, 0, z), (way * (r + 0.17), 0, z), (way * (r + 0.17), 0, z + 0.04)],
+                0.011,
+                looks.IRON,
+                0,
+                5,
+            )
         head(s, 17.78)
 
 
@@ -140,8 +182,20 @@ def head(s, z):
             s.tube([a, b], 0.028, looks.ZINC, -6, 6)
     for i in range(4):
         q = math.pi / 2 * i + 0.4
-        s.tube([(0.08 * math.cos(q), 0.08 * math.sin(q), z), (1.10 * math.cos(q), 1.10 * math.sin(q), z)], 0.026, looks.ZINC, 0, 6)
-        s.tube([(0.1 * math.cos(q), 0.1 * math.sin(q), z - 0.7), (0.95 * math.cos(q), 0.95 * math.sin(q), z - 0.42)], 0.02, looks.ZINC, 0, 6)
+        s.tube(
+            [(0.08 * math.cos(q), 0.08 * math.sin(q), z), (1.10 * math.cos(q), 1.10 * math.sin(q), z)],
+            0.026,
+            looks.ZINC,
+            0,
+            6,
+        )
+        s.tube(
+            [(0.1 * math.cos(q), 0.1 * math.sin(q), z - 0.7), (0.95 * math.cos(q), 0.95 * math.sin(q), z - 0.42)],
+            0.02,
+            looks.ZINC,
+            0,
+            6,
+        )
     for i in range(8):
         with s.at(moved(turn=i * math.pi / 4 + 0.2)):
             s.tube([(0, -1.10, z), (0, -1.16, z + 0.16)], 0.02, looks.IRON, 0, 6)

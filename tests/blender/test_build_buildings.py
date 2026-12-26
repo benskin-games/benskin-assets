@@ -17,6 +17,8 @@ from buildings.solid import Solid
 
 # The most triangles of a building, and of a house with the wall and the gate of its yard.
 MOST_TRIANGLES, MOST_WITH_A_YARD = 75_000, 100_000
+# A building with a side longer than this, in metres, has more windows and shops, but still one picture.
+LARGE, MOST_WHEN_LARGE = 20, 100_000
 # What stands together in one detailed model: the plain models, where they are and how wide they are drawn.
 FENCE = 5.9
 
@@ -73,7 +75,10 @@ class Shapes(unittest.TestCase):
     def test_a_building_keeps_to_its_triangles(self):
         for name, mesh in self.solids.items():
             count = sum(len(face.verts) - 2 for face in mesh.faces)
-            most = MOST_WITH_A_YARD if len(TOGETHER.get(name, [])) > 1 else MOST_TRIANGLES
+            low, high = old_size(name)
+            most = MOST_WHEN_LARGE if max(high - low) > LARGE else MOST_TRIANGLES
+            if len(TOGETHER.get(name, [])) > 1:
+                most = MOST_WITH_A_YARD
             self.assertLess(count, most, name)
 
     def test_no_shape_has_a_hole(self):

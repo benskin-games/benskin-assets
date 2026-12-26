@@ -43,15 +43,29 @@ def braces(s):
                 s.box((e - 0.17, e + 0.17), (-half + 0.13, half - 0.13), (z - 0.22, z + 0.22), looks.CEMENT, 0, 0.025)
         for i in range(4):
             with s.at(moved(turn=math.pi / 4 * i)):
-                s.box((0.5, r - 0.2), (-0.11, 0.11), (z - 0.18 - 0.004 * i, z + 0.18 - 0.004 * i), looks.CEMENT, -5, 0.018)
-                s.box((-r + 0.2, -0.5), (-0.11, 0.11), (z - 0.18 - 0.004 * i, z + 0.18 - 0.004 * i), looks.CEMENT, -5, 0.018)
+                s.box(
+                    (0.5, r - 0.2), (-0.11, 0.11), (z - 0.18 - 0.004 * i, z + 0.18 - 0.004 * i), looks.CEMENT, -5, 0.018
+                )
+                s.box(
+                    (-r + 0.2, -0.5),
+                    (-0.11, 0.11),
+                    (z - 0.18 - 0.004 * i, z + 0.18 - 0.004 * i),
+                    looks.CEMENT,
+                    -5,
+                    0.018,
+                )
 
 
 def shaft(s):
     """The pipes of the water in the middle, around a hollow post."""
     s.turned([(0.62, 0.2), (0.62, 0.5), (0.5, 0.56), (0.5, 16.3)], looks.CEMENT, -5, 20)
     for i in range(5):
-        s.turned([(0.515, 3.0 * i + 1.9), (0.535, 3.0 * i + 1.93), (0.535, 3.0 * i + 2.0), (0.515, 3.0 * i + 2.03)], looks.CEMENT, 6, 20)
+        s.turned(
+            [(0.515, 3.0 * i + 1.9), (0.535, 3.0 * i + 1.93), (0.535, 3.0 * i + 2.0), (0.515, 3.0 * i + 2.03)],
+            looks.CEMENT,
+            6,
+            20,
+        )
     for angle, r, look in ((-1.2, 0.13, looks.STEEL_BLUE), (-2.0, 0.10, looks.STEEL_BLUE), (0.4, 0.06, looks.TIN)):
         x, y = 0.72 * math.cos(angle), 0.72 * math.sin(angle)
         s.tube([(x, y, 0.2), (x, y, 16.4)], r, look, 0, 12)
@@ -66,11 +80,24 @@ def tank(s):
     for z in (18.75, 19.9, 20.95):
         s.turned([(4.97, z - 0.03), (5.005, z - 0.018), (5.005, z + 0.018), (4.97, z + 0.03)], looks.CEMENT, 0, SIDES)
     s.turned([(4.97, 19.02), (5.015, 19.04), (5.015, 19.80), (4.97, 19.82)], looks.BLUE_BASE, 0, SIDES)
-    s.turned([(4.85, 21.55), (5.17, 21.58), (5.18, 21.92), (5.10, 21.97), (3.2, 22.42), (0.7, 23.0)], looks.CEMENT, 4, SIDES)
+    s.turned(
+        [(4.85, 21.55), (5.17, 21.58), (5.18, 21.92), (5.10, 21.97), (3.2, 22.42), (0.7, 23.0)], looks.CEMENT, 4, SIDES
+    )
     for i in range(16):
         with s.at(moved(turn=2 * math.pi * (i + 0.5) / 16)):
             s.loft(
-                [[(1.35, y, 15.56), (2.95, y, 16.32), (4.84, y, 17.50), (4.95, y, 17.80), (5.05, y, 17.62), (4.95, y, 17.38), (2.95, y, 16.17)] for y in (-0.09, 0.09)],
+                [
+                    [
+                        (1.35, y, 15.56),
+                        (2.95, y, 16.32),
+                        (4.84, y, 17.50),
+                        (4.95, y, 17.80),
+                        (5.05, y, 17.62),
+                        (4.95, y, 17.38),
+                        (2.95, y, 16.17),
+                    ]
+                    for y in (-0.09, 0.09)
+                ],
                 looks.CEMENT,
                 0,
             )
@@ -88,13 +115,21 @@ def top(s):
     s.turned([(0.62, 22.9), (0.62, 23.35), (0.72, 23.37), (0.72, 23.44), (0.1, 23.66)], looks.STEEL_BLUE, 0, 16)
     s.tube([(0, 0, 23.6), (0, 0, 25.2)], 0.022, looks.IRON, 0, 7)
     count = 24
-    ring = [(4.98 * math.cos(2 * math.pi * i / count), 4.98 * math.sin(2 * math.pi * i / count)) for i in range(count + 1)]
+    ring = [
+        (4.98 * math.cos(2 * math.pi * i / count), 4.98 * math.sin(2 * math.pi * i / count)) for i in range(count + 1)
+    ]
     for a, b in zip(ring, ring[1:]):
         s.tube([(*a, 21.94), (*a, 22.86)], 0.020, looks.WHITE_IRON, 0, 6)
         for z in (22.42, 22.86):
             s.tube([(*a, z), (*b, z)], 0.018, looks.WHITE_IRON, 0, 6)
     for x, y in ((2.6, 1.0), (-2.2, 1.7)):
-        s.tube([(x, y, 22.3), (x, y, 22.95), (x + 0.12, y, 23.05), (x + 0.24, y, 22.95), (x + 0.24, y, 22.82)], 0.06, looks.IRON, 0, 8)
+        s.tube(
+            [(x, y, 22.3), (x, y, 22.95), (x + 0.12, y, 23.05), (x + 0.24, y, 22.95), (x + 0.24, y, 22.82)],
+            0.06,
+            looks.IRON,
+            0,
+            8,
+        )
 
 
 def ladder(s, angle):

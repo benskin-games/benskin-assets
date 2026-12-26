@@ -2,14 +2,27 @@
 
 import math
 
-from . import civic, container, furniture, goods, looks, openings, roofs, signs, things
+from . import civic, container, fittings, furniture, goods, looks, openings, roofs, signs, things
 from .solid import moved
 
 BAYS, FLOORS, STEP, RADIUS, BASE, MIDDLE = 12, 4, 3.7, 13.0, 0.2, 6.9
 TOP = BASE + FLOORS * STEP
 HALF = math.pi / BAYS / 2
 AWNINGS = (looks.RED_SHEET, looks.BLUE_PAINT, looks.YELLOW_PAINT, looks.GREEN_PAINT, looks.ZINC)
-TRADES = ("TISSUS", "CHAUSSURES", "COUTURE", "PAGNES", "MARMITES", "TELEPHONES", "BOISSONS", "QUINCAILLERIE", "COIFFURE", "CAHIERS", "BIJOUX", "SACS")
+TRADES = (
+    "TISSUS",
+    "CHAUSSURES",
+    "COUTURE",
+    "PAGNES",
+    "MARMITES",
+    "TELEPHONES",
+    "BOISSONS",
+    "QUINCAILLERIE",
+    "COIFFURE",
+    "CAHIERS",
+    "BIJOUX",
+    "SACS",
+)
 WASHING = ((0.12, 0.7, 0.6, looks.RED_CLOTH), (0.40, 0.8, 0.75, looks.PALE_CLOTH), (0.70, 0.6, 0.7, looks.WAX_PRINT))
 PAINTS = (looks.CREAM, looks.CEMENT, looks.CEMENT, looks.YELLOW_WALL, looks.BLUE_WALL, looks.CEMENT, looks.RUST_WALL)
 
@@ -52,13 +65,15 @@ def shopfront(s, i, r, z, number):
                 civic.door(-0.72, z, 0.85, 2.1, leaf, looks.WOOD, simple=True),
                 civic.blades(0.62, z + 1.0, 1.0, 1.1, barred=True, step=0.16),
             ]
-        civic.pierced_wall(s, (-half + 0.02, half - 0.02), (z - 0.02, z + STEP - 0.28), look, found, more=holes, steps=1)
+        civic.pierced_wall(
+            s, (-half + 0.02, half - 0.02), (z - 0.02, z + STEP - 0.28), look, found, more=holes, steps=1
+        )
         if open_:
             open_shop(s, z, 2.1, i + number)
         elif not found:
             shut(s, z, 2.1)
         if number and s.random.random() < 0.12:
-            civic.cooler(s, 0.2, z + 2.55, 0.8)
+            fittings.cooler(s, 0.2, z + 2.55, 0.8)
 
 
 def shut(s, z, w):
@@ -68,7 +83,9 @@ def shut(s, z, w):
     for i in range(count):
         c = z + 0.06 + (h - 0.06) * i / count
         outline += [(-0.004, c), (-0.03, c + 0.05), (-0.03, c + 0.10)]
-    s.loft([[(e, y, c) for y, c in [*outline, (0.02, z + h), (0.02, z + 0.06)]] for e in (-w / 2, w / 2)], looks.SHUTTER)
+    s.loft(
+        [[(e, y, c) for y, c in [*outline, (0.02, z + h), (0.02, z + 0.06)]] for e in (-w / 2, w / 2)], looks.SHUTTER
+    )
     s.box((-w / 2 - 0.06, w / 2 + 0.06), (-0.20, 0.02), (z + h - 0.02, z + h + 0.24), looks.SHUTTER, -8, 0.02)
     for e in (-w / 2, w / 2):
         s.box((e - 0.04, e + 0.04), (-0.05, 0.03), (z, z + h), looks.SHUTTER, -18, 0)
@@ -81,7 +98,7 @@ def open_shop(s, z, w, seed):
     s.box((-w / 2, w / 2), (-0.20, 0.02), (z + 2.33, z + 2.59), looks.SHUTTER, -6, 0.02)
     for c in (0.35, 0.95, 1.55):
         s.box((-w / 2, w / 2), (0.62, 0.98), (z + c, z + c + 0.03), looks.PALE_WOOD, 0, 0)
-        civic.stock(s, (-w / 2 + 0.04, w / 2 - 0.02), 0.82, z + c + 0.03)
+        fittings.stock(s, (-w / 2 + 0.04, w / 2 - 0.02), 0.82, z + c + 0.03)
     if seed % 2:
         s.box((-w / 2 + 0.05, 0.25), (0.20, 0.55), (z, z + 0.85), looks.WOOD, 0, 0.01)
         container.folded(s, -0.35, 0.37, z + 0.85, 0.4, 0.26, 3)
@@ -117,7 +134,10 @@ def drape(s, x, z):
         e = x - w / 2 + w * j / 5
         wave = 0.014 * math.sin(j * 2.1)
         skin = [(e, y - (0.012 + abs(wave)) * (n > 2) + wave * (n > 3), z + c) for n, (y, c) in enumerate(line)]
-        rows.append(skin + [(a, b + 0.012, c - 0.012) if n < 4 else (a, b + 0.01, c) for n, (a, b, c) in list(enumerate(skin))[::-1]])
+        rows.append(
+            skin
+            + [(a, b + 0.012, c - 0.012) if n < 4 else (a, b + 0.01, c) for n, (a, b, c) in list(enumerate(skin))[::-1]]
+        )
     s.loft(rows, s.random.choice((looks.WAX_PRINT, looks.RED_CLOTH, looks.PALE_CLOTH, *container.CLOTHS[:3])))
 
 
@@ -129,17 +149,34 @@ def gallery(s, number):
     for i in range(BAYS):
         with s.at(bay(i)):
             shopfront(s, i, r - 1.5, z, number)
-            curved(s, i, r + 0.02, (z + STEP - 0.55, z + STEP + 0.012 * (number == 3)), looks.CEMENT, 0.22, s.random.uniform(-4, 4), 0.025, -0.012)
+            curved(
+                s,
+                i,
+                r + 0.02,
+                (z + STEP - 0.55, z + STEP + 0.012 * (number == 3)),
+                looks.CEMENT,
+                0.22,
+                s.random.uniform(-4, 4),
+                0.025,
+                -0.012,
+            )
             if number:
                 parapet(s, i, r, z, number)
             if s.random.random() < 0.4:
-                civic.tube_lamp(s, 0, -r + 0.9, z + STEP - 0.27)
+                fittings.tube_lamp(s, 0, -r + 0.9, z + STEP - 0.27)
             if number:
                 clutter(s, i, r, z)
     for i in range(BAYS + 1):
         # The outermost fins stand a little further in, in front of the wall at the back.
         with s.at(bay(i, -0.5 + (0.06 if i == 0 else -0.06 if i == BAYS else 0))):
-            s.box((-0.15, 0.15), (-r - 0.08, -r + 0.98), (z - 0.01, z + STEP - 0.02 + 0.03 * (number == 3)), looks.CEMENT, s.random.uniform(-5, 5), 0.03)
+            s.box(
+                (-0.15, 0.15),
+                (-r - 0.08, -r + 0.98),
+                (z - 0.01, z + STEP - 0.02 + 0.03 * (number == 3)),
+                looks.CEMENT,
+                s.random.uniform(-5, 5),
+                0.03,
+            )
 
 
 def clutter(s, i, r, z):
@@ -182,13 +219,24 @@ def street_shops(s):
 def tray(s, x, y, z, look, fruit, w=0.5, deep=0.36):
     """An open box with a heap of fruit."""
     for way in (-1, 1):
-        s.box((x - w / 2, x + w / 2), sorted((y + way * deep / 2, y + way * (deep / 2 - 0.02))), (z, z + 0.22), look, 0, 0)
+        s.box(
+            (x - w / 2, x + w / 2), sorted((y + way * deep / 2, y + way * (deep / 2 - 0.02))), (z, z + 0.22), look, 0, 0
+        )
         ends = (y - deep / 2 + 0.02, y + deep / 2 - 0.02)
         s.box(sorted((x + way * w / 2, x + way * (w / 2 - 0.02))), ends, (z, z + 0.22), look, -6, 0)
-    s.box((x - w / 2 + 0.02, x + w / 2 - 0.02), (y - deep / 2 + 0.02, y + deep / 2 - 0.02), (z, z + 0.15), looks.DARK, 0, 0)
+    s.box(
+        (x - w / 2 + 0.02, x + w / 2 - 0.02),
+        (y - deep / 2 + 0.02, y + deep / 2 - 0.02),
+        (z, z + 0.15),
+        looks.DARK,
+        0,
+        0,
+    )
     for i in range(4):
         for j in range(2):
-            goods.fruit(s, x + 0.105 * (i - 1.5), y + 0.13 * (j - 0.5), z + 0.13 + 0.03 * ((i + j) % 2), 0.066, fruit, 5)
+            goods.fruit(
+                s, x + 0.105 * (i - 1.5), y + 0.13 * (j - 0.5), z + 0.13 + 0.03 * ((i + j) % 2), 0.066, fruit, 5
+            )
 
 
 def table(s, i, y):
@@ -198,7 +246,9 @@ def table(s, i, y):
     s.box((side - 0.62, side + 0.62), (y - 0.32, y + 0.32), (z + 0.66, z + 0.71), looks.PALE_WOOD, 0, 0.006)
     for a in (-0.55, 0.55):
         for b in (-0.26, 0.26):
-            s.box((side + a - 0.025, side + a + 0.025), (y + b - 0.025, y + b + 0.025), (z, z + 0.665), looks.WOOD, 0, 0)
+            s.box(
+                (side + a - 0.025, side + a + 0.025), (y + b - 0.025, y + b + 0.025), (z, z + 0.665), looks.WOOD, 0, 0
+            )
     top = z + 0.71
     kind = i % 4
     if kind == 0:
@@ -212,7 +262,14 @@ def table(s, i, y):
     elif kind == 2:
         for a in range(6):
             for b in range(2):
-                s.box((side - 0.56 + 0.19 * a, side - 0.40 + 0.19 * a), (y - 0.26 + 0.27 * b, y - 0.02 + 0.27 * b), (top, top + 0.09), s.random.choice((looks.DARK, looks.RED, looks.WHITE, looks.CARDBOARD)), 0, 0.012)
+                s.box(
+                    (side - 0.56 + 0.19 * a, side - 0.40 + 0.19 * a),
+                    (y - 0.26 + 0.27 * b, y - 0.02 + 0.27 * b),
+                    (top, top + 0.09),
+                    s.random.choice((looks.DARK, looks.RED, looks.WHITE, looks.CARDBOARD)),
+                    0,
+                    0.012,
+                )
     else:
         for a in (-0.32, 0.28):
             tray(s, side + a, y, top, looks.PALE_WOOD, looks.ORANGE if a < 0 else looks.GREEN)
@@ -246,14 +303,14 @@ def back(s):
                 s.box(ends, (-0.06, 0.03), (z + STEP - 0.42, z + STEP - 0.03), looks.CEMENT, 0, 0.02)
                 if f:
                     if f < 3:
-                        civic.cooler(s, way * 5.05, z + 1.5, 1.2)
+                        fittings.cooler(s, way * 5.05, z + 1.5, 1.2)
                     if (f + way) % 2 and f > 1:
-                        civic.cooler(s, way * 9.5, z + 1.2, 1.0)
+                        fittings.cooler(s, way * 9.5, z + 1.2, 1.0)
                 if (f + (way > 0)) % 3 == 0:
                     things.fallen_plaster(s, way * 9.2, z + 0.55, 0.7, 0.4)
         for way in (-1, 1):
-            civic.drain(s, way * 11.3, BASE, TOP, r=0.07)
-            civic.drain(s, way * 2.75, BASE, TOP, r=0.07)
+            fittings.drain(s, way * 11.3, BASE, TOP, r=0.07)
+            fittings.drain(s, way * 2.75, BASE, TOP, r=0.07)
         tower = [civic.pierced(0, BASE + STEP * f + 1.75, 2.4, 1.7, 5, 4) for f in range(1, FLOORS)]
         tower.append(civic.door(0, BASE, 1.7, 2.3, looks.STEEL_GREEN, looks.STEEL_GREEN, leaves=2, simple=True))
         with s.at(moved(y=-0.48)):
@@ -283,21 +340,27 @@ def roof(s):
         with s.at(moved(y=MIDDLE - 0.4, turn=-math.pi / 2 + 2 * half * (i + 0.5))):
             w, out = wall * math.sin(half), wall * math.cos(half)
             with s.at(moved(y=-out)):
-                one = civic.door(0, TOP + 0.01, 0.9, 1.95, looks.STEEL_BLUE, looks.STEEL_BLUE, simple=True) if i == 5 else civic.pierced(0, TOP + 1.1, 1.3, 0.75, 4, 2)
+                one = (
+                    civic.door(0, TOP + 0.01, 0.9, 1.95, looks.STEEL_BLUE, looks.STEEL_BLUE, simple=True)
+                    if i == 5
+                    else civic.pierced(0, TOP + 1.1, 1.3, 0.75, 4, 2)
+                )
                 civic.pierced_wall(s, (-w, w), (TOP, top), looks.CREAM if i % 3 else looks.CEMENT, [one])
     s.box((-5.15, 5.15), (MIDDLE - 0.45, MIDDLE - 0.3), (TOP, top), looks.CREAM, 0, 0.01)
     ring = [math.pi + math.pi * i / 8 for i in range(9)]
     for r, low, high, look in ((5.7, top - 0.01, top + 0.30, looks.CEMENT), (5.5, top + 0.29, top + 0.35, looks.FLOOR)):
         s.loft([[(r * math.cos(q), r * math.sin(q) + MIDDLE - 0.35, z) for q in ring] for z in (low, high)], look)
     for x, y in ((-6.9, -1.9), (6.9, -1.9), (-8.6, -1.6)):
-        s.box((x - 0.75, x + 0.75), (MIDDLE + y - 0.75, MIDDLE + y + 0.75), (TOP, TOP + 0.12), looks.GREY_BLOCK, 0, 0.02)
-        civic.tank(s, x, MIDDLE + y, TOP + 0.12, 0.72, 1.35, looks.BLUE if x > 0 else looks.RUBBER, 16)
+        s.box(
+            (x - 0.75, x + 0.75), (MIDDLE + y - 0.75, MIDDLE + y + 0.75), (TOP, TOP + 0.12), looks.GREY_BLOCK, 0, 0.02
+        )
+        fittings.tank(s, x, MIDDLE + y, TOP + 0.12, 0.72, 1.35, looks.BLUE if x > 0 else looks.RUBBER, 16)
     things.washing(s, (6.0, MIDDLE - 6.5, TOP + 1.6), (8.6, MIDDLE - 4.0, TOP + 1.6), WASHING)
     for x, y in ((6.0, 6.5), (8.6, 4.0)):
         s.tube([(x, MIDDLE - y, TOP), (x, MIDDLE - y, TOP + 1.65)], 0.03, looks.IRON, 0, 7)
     for x, y in ((-3.0, -8.0), (-1.4, -8.2)):
         with s.at(moved(x, MIDDLE + y, TOP)):
-            civic.cooler(s, 0, 0.1, 0.05)
+            fittings.cooler(s, 0, 0.1, 0.05)
     furniture.block(s, 7.6, MIDDLE - 3.2, TOP + 0.004, 0.4)
 
 

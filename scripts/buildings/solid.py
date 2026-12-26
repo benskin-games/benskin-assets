@@ -11,7 +11,20 @@ from mathutils import Matrix, Vector
 
 PALETTE = Path(__file__).parents[2] / "style" / "palette.toml"
 # What a face is made of: the surface gives each of them its own wear.
-MATERIALS = ("plaster", "concrete", "sheet", "wood", "paint", "iron", "glass", "cloth", "plain", "earth")
+MATERIALS = (
+    "plaster",
+    "concrete",
+    "sheet",
+    "wood",
+    "paint",
+    "iron",
+    "glass",
+    "cloth",
+    "plain",
+    "earth",
+    "steel",
+    "brick",
+)
 
 
 def colours():

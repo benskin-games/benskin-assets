@@ -985,7 +985,7 @@ judge the shapes.
 
 | File | Holds | Most triangles |
 |---|---|---|
-| `<name>-fine.glb` | Every small part, and a picture 4096 pixels wide | 75,000, and 100,000 with a yard |
+| `<name>-fine.glb` | Every small part, and a picture 4096 pixels wide | 75,000, and 100,000 with a yard or when longer or higher than 20 metres |
 | `<name>-fine-light.glb` | What shows from 45 metres away. It has no picture: the game gives it the one of the whole model | 9,000 |
 
 The picture holds the rust, the rain lines, the peeled paint and the earth.
@@ -1022,7 +1022,10 @@ The grain comes from the colour pictures of two photos of ambientCG, under CC0:
 | What a shop sells | `goods.py` |
 | Pots, plates and food | `cooking.py` |
 | Walls around a yard, gates and the booth of a guard | `walls.py` |
+| Walls and openings of a large building, which cost few triangles | `civic.py` |
+| Tanks, coolers, rails and flat roofs of a large building | `fittings.py` |
+| Halls of sheet steel, pipes, ladders with a cage, drums and vents | `works.py` |
 | A sign and its words | `signs.py` |
 | The colours | `looks.py` |
-| Rust, dirt, cracks and peeled paint | `wear.py` |
+| Rust, dirt, cracks and peeled paint, and the bricks of a large wall | `wear.py` |
 | What the light copy leaves out | `light.py` |

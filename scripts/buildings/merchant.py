@@ -2,7 +2,7 @@
 
 import math
 
-from . import civic, goods, looks, openings, roofs, signs, things
+from . import civic, fittings, goods, looks, openings, roofs, signs, things
 from .solid import moved
 
 X, FRONT, WALL, BACK = (-7.0, 7.0), -4.5, -2.3, 4.5
@@ -45,14 +45,32 @@ def arcade(s, ends, count, pier, spring, z, deep):
             ]
             s.loft([[(x, y, c) for x, c, y in ring] for ring in rings], looks.CREAM, 6 if n % 2 else -2)
         x, c = (a + b) / 2, spring + (b - a) / 2
-        s.plate([(x - 0.09, c - 0.03), (x + 0.09, c - 0.03), (x + 0.13, c + 0.24), (x - 0.13, c + 0.24)], (-0.08, 0.02), looks.CEMENT)
+        s.plate(
+            [(x - 0.09, c - 0.03), (x + 0.09, c - 0.03), (x + 0.13, c + 0.24), (x - 0.13, c + 0.24)],
+            (-0.08, 0.02),
+            looks.CEMENT,
+        )
     for i in range(count + 1):
         x = ends[0] + pier / 2 + step * i
         for grow, c, d in ((0.05, spring - 0.16, spring - 0.06), (0.08, spring - 0.07, spring - 0.005)):
             e = pier / 2 + grow
-            s.box((max(x - e, ends[0] - 0.05), min(x + e, ends[1] + 0.05)), (-grow, deep + grow), (c, d), looks.CREAM, 3, 0.012)
+            s.box(
+                (max(x - e, ends[0] - 0.05), min(x + e, ends[1] + 0.05)),
+                (-grow, deep + grow),
+                (c, d),
+                looks.CREAM,
+                3,
+                0.012,
+            )
         e = pier / 2 + 0.04
-        s.box((max(x - e, ends[0] - 0.03), min(x + e, ends[1] + 0.03)), (-0.04, deep + 0.04), (low - 0.005, low + 0.62), looks.GREY_WALL, 0, 0.02)
+        s.box(
+            (max(x - e, ends[0] - 0.03), min(x + e, ends[1] + 0.03)),
+            (-0.04, deep + 0.04),
+            (low - 0.005, low + 0.62),
+            looks.GREY_WALL,
+            0,
+            0.02,
+        )
     return gaps
 
 
@@ -90,7 +108,7 @@ def store(s):
     openings.room(s, 0, FLOOR, 1.2, 2.45, 1.5, looks.INSIDE, floor=looks.FLOOR)
     for z in (1.0, 1.5, 2.0):
         s.box((-0.6, 0.6), (1.25, 1.62), (z, z + 0.03), looks.PALE_WOOD, 0, 0)
-        civic.stock(s, (-0.58, 0.58), 1.44, z + 0.03, 0.34)
+        fittings.stock(s, (-0.58, 0.58), 1.44, z + 0.03, 0.34)
     goods.sack(s, 0.34, 1.0, FLOOR, turn=0.2)
     goods.sack(s, -0.36, 0.95, FLOOR, turn=-0.3)
 
@@ -112,7 +130,10 @@ def body(s, it):
     back = [
         civic.door(4.6, FLOOR, 1.0, 2.2, wood, wood),
         *(shut_window(x, 1.45, 0.9, 1.4, wood, a) for x, a in ((1.6, (0, 0)), (-1.6, (2.9, 2.9)), (-4.6, (0, 0)))),
-        *(shut_window(x, 4.9, 0.9, 1.5, wood, a) for x, a in ((4.6, (2.8, 2.95)), (1.6, (0, 0)), (-1.6, (2.9, 0)), (-4.6, (0, 0)))),
+        *(
+            shut_window(x, 4.9, 0.9, 1.5, wood, a)
+            for x, a in ((4.6, (2.8, 2.95)), (1.6, (0, 0)), (-1.6, (2.9, 0)), (-4.6, (0, 0)))
+        ),
     ]
     walls = {"front": front, "back": back, "left": side(-1), "right": side(1)}
     civic.hull(s, X, (WALL, BACK), (0.44, TOP), looks.CREAM, walls, looks.GREY_WALL, 1.05)
@@ -120,11 +141,13 @@ def body(s, it):
         place, ends = civic.side(name, X, (WALL, BACK))
         with s.at(place):
             inset = 0.02 if name == "back" else 0.0
-            s.box((ends[0] - 0.06 + inset, ends[1] + 0.06 - inset), (-0.07, 0.03), (3.88, UPPER), looks.CREAM, 0, 0.03, 2)
+            s.box(
+                (ends[0] - 0.06 + inset, ends[1] + 0.06 - inset), (-0.07, 0.03), (3.88, UPPER), looks.CREAM, 0, 0.03, 2
+            )
             low, high = ends[0] + 0.12, ends[1] - 0.12
             things.fallen_plaster(s, low + 1.1, 1.25, 0.8, 0.5)
             things.fallen_plaster(s, high - 1.0, 3.55, 0.7, 0.4)
-            civic.drain(s, low + 0.12, FLOOR, 7.15, looks.ZINC)
+            fittings.drain(s, low + 0.12, FLOOR, 7.15, looks.ZINC)
 
 
 def gallery(s, it):
@@ -143,7 +166,11 @@ def gallery(s, it):
         balusters(s, (p + 0.16, q - 0.16), y, it)
         # Two small braces under the beam.
         for x, way in ((p + 0.15, 1), (q - 0.15, -1)):
-            s.plate([(x, 6.5), (x + way * 0.06, 6.5), (x + way * 0.42, 7.0), (x + way * 0.42, 7.06), (x, 7.06)], (y - 0.035, y + 0.035), it.wood)
+            s.plate(
+                [(x, 6.5), (x + way * 0.06, 6.5), (x + way * 0.42, 7.0), (x + way * 0.42, 7.06), (x, 7.06)],
+                (y - 0.035, y + 0.035),
+                it.wood,
+            )
     if not it.corners:
         for way in (-1, 1):
             place = moved(way * 6.83, 0, turn=math.pi / 2)
@@ -155,7 +182,9 @@ def gallery(s, it):
         things.bulb(s, x, -3.3, 6.75, 0.45)
     things.bench(s, -1.6, -2.75, UPPER, 1.6)
     things.plant(s, 1.55, -4.0, UPPER, 1.0)
-    things.washing(s, (-4.0, -2.9, 6.2), (-1.4, -2.9, 6.2), ((0.1, 0.8, 0.9, looks.WAX_PRINT), (0.5, 0.6, 0.7, looks.PALE_CLOTH)))
+    things.washing(
+        s, (-4.0, -2.9, 6.2), (-1.4, -2.9, 6.2), ((0.1, 0.8, 0.9, looks.WAX_PRINT), (0.5, 0.6, 0.7, looks.PALE_CLOTH))
+    )
 
 
 def balusters(s, x, y, it):
@@ -166,11 +195,22 @@ def balusters(s, x, y, it):
         count = max(2, round((x[1] - x[0]) / 0.26))
         for i in range(count):
             with s.at(moved(x[0] + (x[1] - x[0]) * (i + 0.5) / count, y, UPPER)):
-                line = [(0.055, 0.11), (0.055, 0.20), (0.035, 0.24), (0.075, 0.42), (0.065, 0.52), (0.032, 0.72), (0.055, 0.80), (0.055, 0.91)]
+                line = [
+                    (0.055, 0.11),
+                    (0.055, 0.20),
+                    (0.035, 0.24),
+                    (0.075, 0.42),
+                    (0.065, 0.52),
+                    (0.032, 0.72),
+                    (0.055, 0.80),
+                    (0.055, 0.91),
+                ]
                 s.turned(line, looks.CREAM, 0, 6)
     else:
         with s.at(moved(y=y - 0.08)):
-            civic.pierced((x[0] + x[1]) / 2, UPPER + 0.12, x[1] - x[0], 0.78, max(3, round((x[1] - x[0]) / 0.33)), 2, looks.CREAM).draw(s)
+            civic.pierced(
+                (x[0] + x[1]) / 2, UPPER + 0.12, x[1] - x[0], 0.78, max(3, round((x[1] - x[0]) / 0.33)), 2, looks.CREAM
+            ).draw(s)
 
 
 def corners(s, it):
@@ -179,9 +219,15 @@ def corners(s, it):
         x = sorted((way * 7.05, way * CORNER))
         y = (FRONT - 0.15, WALL + 0.05)
         middle, sides = (x[0] + x[1]) / 2, "right" if way > 0 else "left"
-        below = {"front": [shut_window(middle, 1.4, 0.8, 1.4, it.wood)], sides: [shut_window(way * -3.45, 1.4, 0.8, 1.4, it.wood, (2.9, 2.9))]}
+        below = {
+            "front": [shut_window(middle, 1.4, 0.8, 1.4, it.wood)],
+            sides: [shut_window(way * -3.45, 1.4, 0.8, 1.4, it.wood, (2.9, 2.9))],
+        }
         civic.hull(s, x, y, (0.44, 3.87), looks.CREAM, below, looks.GREY_WALL, 1.05)
-        upper = {"front": [shut_window(middle, UPPER + 0.95, 0.9, 1.35, it.wood, (2.6, 2.5))], sides: [shut_window(way * -3.45, UPPER + 0.95, 0.9, 1.35, it.wood)]}
+        upper = {
+            "front": [shut_window(middle, UPPER + 0.95, 0.9, 1.35, it.wood, (2.6, 2.5))],
+            sides: [shut_window(way * -3.45, UPPER + 0.95, 0.9, 1.35, it.wood)],
+        }
         inner = (x[0] + 0.04, x[1] - 0.04), (y[0] + 0.04, y[1])
         civic.hull(s, *inner, (UPPER - 0.02, TOP - 0.02), looks.CREAM, upper)
         for name in ("front", sides):
@@ -212,7 +258,7 @@ def timbers(s, ends, window):
 
 def roof(s, it):
     shape = roofs.Hipped(8.0, 5.5, TOP + 0.04, it.high)
-    roofs.hipped(s, shape, 0.86, 0.215, 0.022, 4, 2.7, looks.RED_SHEET)
+    roofs.hipped(s, shape, 0.86, 0.25, 0.024, 4, 2.7, looks.RED_SHEET)
     x, y = shape.half
     roofs.soffit(s, x - 0.04, y - 0.04, (-7.0, 7.0, -4.5, 4.5), 7.16, 0.25)
     for quarter in range(4):

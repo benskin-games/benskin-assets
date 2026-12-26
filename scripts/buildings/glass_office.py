@@ -2,7 +2,7 @@
 
 import math
 
-from . import civic, looks, openings, signs, things, two_storey
+from . import civic, fittings, looks, openings, signs, things, two_storey
 from .bank import glass_leaf
 from .solid import moved
 
@@ -55,7 +55,7 @@ def ground(s):
     s.box((-3.2, 3.2), (-5.85, -4.25), (BASE - 0.01, BASE + 0.012), looks.GREY_WALL, 0, 0.004)
     for x in (-6.2, -2.2, 2.2, 6.2):
         for y in (-3.98, 5.38):
-            civic.post(s, x, y, (BASE - 0.01, 4.0), 0.27, looks.CREAM, looks.GREY_WALL, 0.6, False)
+            fittings.post(s, x, y, (BASE - 0.01, 4.0), 0.27, looks.CREAM, looks.GREY_WALL, 0.6, False)
     # The hall stands back behind the posts.
     x, y = (-6.1, 6.1), (-3.60, 5.0)
     for name in ("front", "left", "right"):
@@ -91,13 +91,15 @@ def entrance(s):
         s.box((-1.45, 1.45), (0.0, 0.14), (3.2, 3.95), looks.STEEL_BLUE, 0, 0.01)
         s.box((-0.9, 0.9), (1.9, 2.4), (BASE, 1.32), looks.WOOD, 0, 0.012)
         s.box((-0.95, 0.95), (1.82, 2.45), (1.32, 1.38), looks.WHITE, -4, 0.01)
-        civic.tube_lamp(s, 0, 1.2, 3.2)
+        fittings.tube_lamp(s, 0, 1.2, 3.2)
         civic.frame(s, 0, BASE, 2.88, 2.96, looks.WHITE_PAINT, 0.08, (-0.03, 0.13), foot=False)
         for x, w, turn in ((-1.36, 0.67, 0.0), (-0.68, 0.67, 0.0), (1.36, -0.67, 1.15), (0.68, -0.67, 0.0)):
             with s.at(moved(x, 0.04 * (not turn), BASE + 0.015, turn=turn)):
                 glass_leaf(s, w)
         s.box((-1.36, 1.36), (0.03, 0.04), (2.72, 3.13), looks.GLASS, 5, 0)
-        signs.sign_small(s, 1.75, 1.5, 0.42, 0.55, looks.WHITE, "2 AVOCAT\n3 ASSUREUR\n5 NOTAIRE\n7 A LOUER", looks.BLUE)
+        signs.sign_small(
+            s, 1.75, 1.5, 0.42, 0.55, looks.WHITE, "2 AVOCAT\n3 ASSUREUR\n5 NOTAIRE\n7 A LOUER", looks.BLUE
+        )
     # A roof of steel over the steps, with its two rods.
     s.box((-2.4, 2.4), (-5.80, -3.75), (3.12, 3.34), looks.BLUE_BASE, 0, 0.025, 2)
     s.box((-2.36, 2.36), (-5.76, -3.8), (3.335, 3.36), looks.CEMENT, 0, 0)
@@ -105,7 +107,7 @@ def entrance(s):
         signs.words(s, "IMMEUBLE LE VIRAGE", 0, 3.235, 0.145, looks.WHITE, 0.0, 0.012, 4.2)
     for x in (-2.1, 2.1):
         s.tube([(x, -5.6, 3.34), (x, -4.30, 4.25)], 0.018, looks.IRON, 0, 6)
-    civic.tube_lamp(s, 0, -4.9, 3.12)
+    fittings.tube_lamp(s, 0, -4.9, 3.12)
 
 
 def edges(s):
@@ -130,11 +132,24 @@ def edges(s):
 
 def back(s):
     """Concrete with a row of windows on each floor, coolers, and the stairs behind pierced blocks."""
-    found = [civic.door(-5.0, BASE, 1.0, 2.2, looks.STEEL_BLUE, looks.STEEL_BLUE), civic.blades(1.2, 1.9, 2.4, 1.0, barred=True)]
+    found = [
+        civic.door(-5.0, BASE, 1.0, 2.2, looks.STEEL_BLUE, looks.STEEL_BLUE),
+        civic.blades(1.2, 1.9, 2.4, 1.0, barred=True),
+    ]
     for f in range(FLOORS):
         low = FIRST + STEP * f
         for x in (-0.6, 2.0, 4.6):
-            found.append(civic.panes(x, low + 0.95, 1.7, 1.45, looks.WHITE_PAINT, 2, cloth=looks.PALE_CLOTH if s.random.random() < 0.6 else None))
+            found.append(
+                civic.panes(
+                    x,
+                    low + 0.95,
+                    1.7,
+                    1.45,
+                    looks.WHITE_PAINT,
+                    2,
+                    cloth=looks.PALE_CLOTH if s.random.random() < 0.6 else None,
+                )
+            )
         found.append(civic.pierced(-4.4, low + 0.5, 1.8, 2.25, 5, 6))
     return found
 
@@ -144,10 +159,10 @@ def coolers(s):
         low = FIRST + STEP * f
         for x in (0.7, 3.3):
             if s.random.random() < 0.8:
-                civic.cooler(s, x, low + s.random.choice((0.35, 0.45)), 0.35)
+                fittings.cooler(s, x, low + s.random.choice((0.35, 0.45)), 0.35)
         s.box((-6.45, 6.45), (-0.05, 0.02), (low - 0.16, low + 0.10), looks.CEMENT, 0, 0.015)
     for x in (-3.0, 5.95):
-        civic.drain(s, x, BASE, HIGH, r=0.07, y=-0.11)
+        fittings.drain(s, x, BASE, HIGH, r=0.07, y=-0.11)
     s.box((-2.7, -2.45), (-0.06, 0.0), (1.0, HIGH - 1), looks.TIN, 0, 0.008)
     for i in range(5):
         things.meter(s, -1.8 + 0.42 * i, 1.6, 0.4)
@@ -156,16 +171,19 @@ def coolers(s):
 
 
 def roof(s):
-    civic.terrace(s, X, (-2.75, 5.7), HIGH + 0.06, 0.55, looks.CEMENT)
+    fittings.terrace(s, X, (-2.75, 5.7), HIGH + 0.06, 0.55, looks.CEMENT)
     s.box((-4.8, 4.8), (-4.28, -2.70), (HIGH - 0.08, HIGH + 0.10), looks.CEMENT, 0, 0.02)
-    hut = [civic.door(-1.6, HIGH + 0.08, 0.9, 1.95, looks.STEEL_BLUE, looks.STEEL_BLUE), civic.blades(0.7, HIGH + 1.2, 1.0, 0.6)]
+    hut = [
+        civic.door(-1.6, HIGH + 0.08, 0.9, 1.95, looks.STEEL_BLUE, looks.STEEL_BLUE),
+        civic.blades(0.7, HIGH + 1.2, 1.0, 0.6),
+    ]
     civic.hull(s, (-2.6, 2.0), (-0.3, 3.7), (HIGH + 0.02, HIGH + 2.3), looks.CREAM, {"front": hut})
     s.box((-2.75, 2.15), (-0.45, 3.85), (HIGH + 2.28, HIGH + 2.4), looks.CEMENT, 0, 0.015)
     for x in (-5.0, -3.7):
-        civic.tank(s, x, 3.6, HIGH + 0.06, 0.58, 1.5)
+        fittings.tank(s, x, 3.6, HIGH + 0.06, 0.58, 1.5)
     for x in (3.0, 4.2, 5.4):
         with s.at(moved(x, 4.6, HIGH + 0.05)):
-            civic.cooler(s, 0, 0.15, 0.05)
+            fittings.cooler(s, 0, 0.15, 0.05)
     two_storey.dish(s, -4.8, -1.0, HIGH + 0.95, 0.5)
     s.tube([(-4.8, -0.98, HIGH), (-4.8, -0.98, HIGH + 0.8)], 0.025, looks.IRON, 0, 7)
     mast(s, 3.6, 1.7, HIGH, 31.8)
