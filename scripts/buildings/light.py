@@ -25,8 +25,28 @@ def seen_from_afar(mesh):
     return seen
 
 
+def between_patches(shape):
+    """The edges where the picture jumps from one patch to another."""
+    where = shape.loops.layers.uv.active
+    if where is None:
+        return []
+
+    def jumps(edge):
+        if len(edge.link_loops) != 2:
+            return False
+        one, other = edge.link_loops
+        ends = [(one, other.link_loop_next), (one.link_loop_next, other)]
+        return any((a[where].uv - b[where].uv).length > 1e-5 for a, b in ends)
+
+    return [edge for edge in shape.edges if jumps(edge)]
+
+
 def light_copy(thing, most):
-    """Leaves out what nobody sees from afar, then joins faces until at most `most` triangles are left."""
+    """Leaves out what nobody sees from afar, then joins faces until at most `most` triangles are left.
+
+    The patches of the picture come apart first, because an edge that is open keeps its place. Otherwise the thin
+    sheets of a roof shrink to splinters.
+    """
     copy = thing.copy()
     copy.data = thing.data.copy()
     copy.name = copy.data.name = f"{thing.name}-light"
@@ -36,6 +56,7 @@ def light_copy(thing, most):
     shape.from_mesh(copy.data)
     shape.verts.ensure_lookup_table()
     bmesh.ops.delete(shape, geom=[v for v, stays in zip(shape.verts, seen) if not stays], context="VERTS")
+    bmesh.ops.split_edges(shape, edges=between_patches(shape))
     shape.to_mesh(copy.data)
     shape.free()
     left = len(copy.data.polygons)

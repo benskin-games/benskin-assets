@@ -1,5 +1,7 @@
 """Finishes a building: rounds its light, paints its picture and writes the file."""
 
+from pathlib import Path
+
 import bmesh
 import bpy
 import numpy as np
@@ -9,8 +11,9 @@ from .light import light_copy
 from .solid import MATERIALS
 from .wear import material
 
+MODELS = Path(__file__).parents[2] / "models"
 # The most triangles of a light copy. The whole model shows up to 45 metres away.
-MOST_WHEN_LIGHT = 9_000
+MOST_WHEN_LIGHT = 20_000
 # The same for a thing of the street, such as a chair.
 MOST_WHEN_SMALL = 900
 
@@ -96,9 +99,22 @@ def finish(solid, name, folder, pixels, plain):
     for attribute in ("colour", "material", "own", "along"):
         thing.data.attributes.remove(thing.data.attributes[attribute])
     write(thing, folder / f"{name}-fine.glb")
-    # The game takes the picture from the whole model.
+    lighten(thing, name, folder)
+
+
+def lighten(thing, name, folder):
+    """Writes the light copy. The game takes the picture from the whole model."""
     most = MOST_WHEN_SMALL if name.startswith("prop-") else MOST_WHEN_LIGHT
     write(light_copy(thing, most), folder / f"{name}-fine-light.glb", export_image_format="NONE")
+
+
+def lighten_again(name, folder):
+    """Makes the light copy of a finished building again, from its file in `models/`."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=str(MODELS / f"{name}-fine.glb"))
+    (thing,) = [thing for thing in bpy.data.objects if thing.type == "MESH"]
+    thing.name = name
+    lighten(thing, name, folder)
 
 
 def write(thing, path, **options):

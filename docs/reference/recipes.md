@@ -1026,12 +1026,12 @@ made them, so they cost no credits. Only strong computers show them. All others 
 model `models/<name>.glb`.
 
 The script writes two files to the folder after `--out`. `--plain` gives colours without wear in seconds, to
-judge the shapes.
+judge the shapes. `--light` only makes the light copies again, from the finished files in `models/`.
 
 | File | Holds | Most triangles |
 |---|---|---|
 | `<name>-fine.glb` | Every small part, and a picture 4096 pixels wide | 75,000, and 100,000 with a yard |
-| `<name>-fine-light.glb` | What shows from 45 metres away. It has no picture: the game gives it the one of the whole model | 9,000 |
+| `<name>-fine-light.glb` | What shows from 45 metres away. It has no picture: the game gives it the one of the whole model | 20,000 |
 
 The picture holds the rust, the rain lines, the peeled paint and the earth.
 
