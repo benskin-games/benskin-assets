@@ -27,4 +27,5 @@ def main():
         surface.finish(solid, name, chosen.out, chosen.size, chosen.plain)
 
 
-main()
+if __name__ == "__main__":
+    main()
