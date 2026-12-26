@@ -926,6 +926,9 @@ These five have a name of their own, because each takes the place of several pla
 | `building-brick-villa`, `building-brick-villa-2` | The two brick houses with a veranda, their walls and their gates |
 | `building-yard-wall` | Two metres of wall. Use `--size 2048`, because it is small |
 
+The three `building-hill-house` models start 90 cm below the ground, at the foot of their foundation. The game
+puts them that much lower, so that their stones show where the hill falls away.
+
 The grain comes from the colour pictures of two photos of ambientCG, under CC0:
 [Concrete031](https://ambientcg.com/view?id=Concrete031) and
 [PaintedPlaster017](https://ambientcg.com/view?id=PaintedPlaster017). Download each as 1K JPG and unpack it into
@@ -937,6 +940,7 @@ The grain comes from the colour pictures of two photos of ambientCG, under CC0:
 | Windows, doors, shutters and bars | `openings.py` |
 | Corrugated sheets, hipped roofs, timber and gutters | `roofs.py` |
 | Walls of boards, upright planks or earth bricks, and doors of planks | `courses.py` |
+| Walls of natural stones, stairs of concrete and rails of pipes | `masonry.py` |
 | Small things, such as a lamp, a meter or a plant | `things.py` |
 | Chairs, blocks, bricks and firewood | `furniture.py` |
 | What a shop sells | `goods.py` |

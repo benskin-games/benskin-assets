@@ -33,6 +33,9 @@ TOGETHER = {
     "building-brick-villa-2": yard("building-brick-hipped-house-2", "building-barbed-wall"),
 }
 
+# The game puts blocks under the houses of the hill, down to this depth. A detailed one brings its own.
+FOUNDATION = {"building-hill-house": 0.9, "building-hill-house-2": 0.9, "building-hill-house-3": 0.9}
+
 
 def old_size(name):
     """The lowest and the highest corner of the plain model that the detailed one replaces."""
@@ -44,7 +47,7 @@ def old_size(name):
             thing.matrix_world @ v.co for thing in bpy.data.objects if thing.type == "MESH" for v in thing.data.vertices
         ]
         corners += [np.array(end) * (wide, 1, 1) + (x, y, 0) for end in (np.min(points, 0), np.max(points, 0))]
-    return np.min(corners, 0), np.max(corners, 0)
+    return np.min(corners, 0), np.max(corners, 0) + (0, 0, FOUNDATION.get(name, 0))
 
 
 class Shapes(unittest.TestCase):
