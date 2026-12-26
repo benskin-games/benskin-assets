@@ -897,3 +897,52 @@ To change a vehicle:
 | The tricycle | `tricycle.py`, with the front of the player's bike |
 | A colour, a slogan, or how much rust and dust | `looks.py` |
 | The coats that exist, and the most triangles | `fleet.py` |
+
+## The buildings built from shapes
+
+`scripts/build_buildings.py` builds detailed buildings from the shapes in `scripts/buildings/`. No service
+made them, so they cost no credits. Only strong computers show them. All others keep the plain
+model `models/<name>.glb`.
+
+The script writes two files to the folder after `--out`. `--plain` gives colours without wear in seconds, to
+judge the shapes.
+
+| File | Holds | Most triangles |
+|---|---|---|
+| `<name>-fine.glb` | Every small part, and a picture 4096 pixels wide | 75,000, and 100,000 with a yard |
+| `<name>-fine-light.glb` | What shows from 45 metres away. It has no picture: the game gives it the one of the whole model | 9,000 |
+
+The picture holds the rust, the rain lines, the peeled paint and the earth.
+
+A detailed building fills the same place as the plain one, within 20 cm. Its floors, its doors and its free
+ways are at the same places. The game makes its walls and its ways from the plain one.
+
+These five have a name of their own, because each takes the place of several plain models or of a stretched one:
+
+| Model | What it holds |
+|---|---|
+| `building-villa-yard` | The villa, the wall of its yard and the gate |
+| `building-villa-guarded` | The villa behind razor wire, with the booth of a guard |
+| `building-brick-villa`, `building-brick-villa-2` | The two brick houses with a veranda, their walls and their gates |
+| `building-yard-wall` | Two metres of wall. Use `--size 2048`, because it is small |
+
+The grain comes from the colour pictures of two photos of ambientCG, under CC0:
+[Concrete031](https://ambientcg.com/view?id=Concrete031) and
+[PaintedPlaster017](https://ambientcg.com/view?id=PaintedPlaster017). Download each as 1K JPG and unpack it into
+`output/photos/<its name>/`, which git ignores.
+
+| Change | File |
+|---|---|
+| A building | Its own file, such as `veranda.py`, named in `__init__.py` |
+| Windows, doors, shutters and bars | `openings.py` |
+| Corrugated sheets, hipped roofs, timber and gutters | `roofs.py` |
+| Walls of boards, upright planks or earth bricks, and doors of planks | `courses.py` |
+| Small things, such as a lamp, a meter or a plant | `things.py` |
+| Chairs, blocks, bricks and firewood | `furniture.py` |
+| What a shop sells | `goods.py` |
+| Pots, plates and food | `cooking.py` |
+| Walls around a yard, gates and the booth of a guard | `walls.py` |
+| A sign and its words | `signs.py` |
+| The colours | `looks.py` |
+| Rust, dirt, cracks and peeled paint | `wear.py` |
+| What the light copy leaves out | `light.py` |
