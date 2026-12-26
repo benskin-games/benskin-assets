@@ -1,6 +1,5 @@
 """Tests of scripts/build_buildings.py. They run inside Blender."""
 
-import importlib
 import sys
 import unittest
 from pathlib import Path
@@ -12,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from mesh_helpers import ROOT
 
 sys.path.insert(0, str(ROOT / "scripts"))
-from buildings import BUILDINGS
+from buildings import BUILDINGS, build
 from buildings.solid import Solid
 
 MOST_TRIANGLES = 75_000
@@ -32,9 +31,9 @@ class Shapes(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.solids = {}
-        for name, module in BUILDINGS.items():
+        for name in BUILDINGS:
             solid = Solid()
-            importlib.import_module(f"buildings.{module}").build(solid)
+            build(name, solid)
             cls.solids[name] = solid.mesh
 
     def test_a_building_fills_the_place_of_the_plain_one(self):

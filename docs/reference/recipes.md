@@ -919,7 +919,9 @@ The grain comes from the colour pictures of two photos of ambientCG, under CC0:
 | A building | Its own file, such as `veranda.py`, named in `__init__.py` |
 | Windows, doors, shutters and bars | `openings.py` |
 | Corrugated sheets, timber and gutters | `roofs.py` |
+| Walls of boards or earth bricks, and doors of planks | `courses.py` |
 | Small things, such as a lamp, a meter or a plant | `things.py` |
+| Chairs, blocks, bricks and firewood | `furniture.py` |
 | A sign and its words | `signs.py` |
 | The colours | `looks.py` |
 | Rust, dirt, cracks and peeled paint | `wear.py` |

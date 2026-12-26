@@ -4,12 +4,11 @@
 """
 
 import argparse
-import importlib
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from buildings import BUILDINGS, surface
+from buildings import BUILDINGS, build, surface
 from buildings.solid import Solid
 
 
@@ -23,7 +22,7 @@ def main():
     chosen.out.mkdir(parents=True, exist_ok=True)
     for name in chosen.names:
         solid = Solid()
-        importlib.import_module(f"buildings.{BUILDINGS[name]}").build(solid)
+        build(name, solid)
         surface.finish(solid, name, chosen.out, chosen.size, chosen.plain)
 
 

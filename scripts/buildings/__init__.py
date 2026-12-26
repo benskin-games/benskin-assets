@@ -1,4 +1,20 @@
 """Shapes and surfaces for the detailed buildings of strong computers."""
 
-# The model that each file of this folder builds.
-BUILDINGS = {"building-veranda": "veranda", "building-shop-row": "shop_row", "building-tin-house": "tin_house"}
+import importlib
+
+# For each model, the file of this folder that builds it, and the function in it.
+BUILDINGS = {
+    "building-veranda": ("veranda", "build"),
+    "building-shop-row": ("shop_row", "build"),
+    "building-tin-house": ("tin_house", "build"),
+    "building-plank-house": ("plank_house", "build"),
+    "building-plank-house-2": ("plank_house", "second"),
+    "building-earth-brick-house": ("earth_house", "build"),
+    "building-earth-brick-house-2": ("earth_house", "second"),
+}
+
+
+def build(name, solid):
+    """Puts the shapes of a building into `solid`."""
+    file, function = BUILDINGS[name]
+    getattr(importlib.import_module(f"{__name__}.{file}"), function)(solid)
