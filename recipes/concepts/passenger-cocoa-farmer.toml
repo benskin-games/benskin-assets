@@ -1,0 +1,16 @@
+series = "passenger"
+status = "draft"
+version = 0
+
+subject = "A cocoa farmer, about 60 years old, with a white beard. Straw hat, checked shirt, green vest, a cloth bag and rubber boots. Empty hands. This is a picture of the model."
+style = "Realistic 3D game model, natural colours, wear and dirt, no text, no logo."
+colours = ["foliage", "laterite_dust", "wall_cream"]
+
+[provider]
+name = "meshy"
+api = "text-to-3d"
+model = "latest"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

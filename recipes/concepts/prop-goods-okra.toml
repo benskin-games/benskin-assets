@@ -1,0 +1,16 @@
+series = "prop"
+status = "draft"
+version = 0
+
+subject = "Okra, white garden eggs and chillies in three heaps on a sack. This is a picture of the model."
+style = "Realistic 3D game model, natural colours, wear and dirt, no text, no logo."
+colours = ["foliage", "wall_cream", "laterite"]
+
+[provider]
+name = "meshy"
+api = "text-to-3d"
+model = "latest"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

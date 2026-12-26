@@ -486,7 +486,7 @@ What fills a street, after photos of Mbouda, Penja, Bafia and Douala. Every mode
 
 | Group | Models |
 |---|---|
-| Goods on the ground | `prop-goods-*`: `avocados`, `potatoes`, `tomatoes`, `onions`, `roots`, `plantains`, `pineapples`, `peanuts`, `fish`, `charcoal`, `watermelons`, `greens` |
+| Goods on the ground | `prop-goods-*`: `avocados`, `potatoes`, `tomatoes`, `onions`, `roots`, `plantains`, `pineapples`, `peanuts`, `fish`, `charcoal`, `watermelons`, `greens`. More of them in [New goods, trees and statues](#new-goods-trees-and-statues) |
 | Crates and baskets | `prop-crate-*`: `mangoes`, `oranges`, `tomatoes`. `prop-basket-*`: `tomatoes`, `peppers` |
 | Street food | `prop-food-*`: `beignet-fire`, `beignet-stool`, `braise`, `soya`, `breakfast`, `water`, `pot`, `palm-wine` |
 | Fuel | `prop-fuel-bottles` |
@@ -636,6 +636,29 @@ The front of `building-mechanic-shed` is open over 8 m, so a bike can go in belo
 They all wear the shared picture `scrapyard`: see [A shared picture](#a-shared-picture). Each has a light
 copy, `<model>-simple`, which wears the same picture and stands on the same place.
 
+### New goods, trees and statues
+
+Meshy made these from text, with 30,000 triangles each. A script moved their colours to light models. Each
+model wears one of three shared pictures: see [A shared picture](#a-shared-picture). Each has a light copy
+that ends with `-simple`.
+
+| Picture | Models |
+|---|---|
+| `market-goods` | `prop-goods-*`: `ndole`, `medicine`, `palm-nuts`, `sugar-cane`, `cocoa`, `okra`, `papaya-soursop`, `safou`, `crayfish`, `smoked-meat`, `smoked-fish`, `ginger`, `herbs`, `coffee`, `cassava-sticks`, `kola`. Also `prop-tea-basket` |
+| `great-trees` | `prop-tree-old-baobab`, `prop-tree-kapok-foot`, `prop-tree-cocoa`, `prop-plant-banana` |
+| `statues` | The four statues of the next table |
+
+`prop-tree-kapok-foot` is the lowest 9 m of the tree. Its flat top needs a crown.
+
+| Statue | Town | Height |
+|---|---|---|
+| `building-statue-fisherman` | Big Wata | 6 m |
+| `building-statue-railway` | Vieux Kwat | 4.6 m |
+| `building-statue-market-mother` | Grand Tchop | 5.2 m |
+| `building-statue-runner` | Black Ground | 5 m |
+
+The statues show no real person, and nothing is written on them.
+
 ### The landmarks
 
 Each neighbourhood has one landmark that a player sees from far.
@@ -721,7 +744,7 @@ the bike, not 0.17 m behind it.
 
 ## More passengers
 
-Twelve more passengers have the clips of [the passengers](#the-passengers-on-the-bike) `ride`, `wave`,
+Twenty-one more passengers have the clips of [the passengers](#the-passengers-on-the-bike) `ride`, `wave`,
 `run_tired` and `catch_breath`, and also `stand`. Their hands are empty.
 
 | Model | Who | On the bike |
@@ -738,6 +761,15 @@ Twelve more passengers have the clips of [the passengers](#the-passengers-on-the
 | `passenger-mason` | A mason covered with cement dust | Astride |
 | `passenger-milk-seller` | A woman who sells milk | Sideways |
 | `passenger-pensioner` | A retired civil servant | Astride |
+| `passenger-tea-picker` | A woman who picks tea on the mountain | Sideways |
+| `passenger-docker` | A docker of the port | Astride |
+| `passenger-quarry-worker` | A man who breaks stones | Astride |
+| `passenger-fisherman` | A sea fisherman | Astride |
+| `passenger-tailor` | A tailor with his measuring tape | Astride |
+| `passenger-student-woman` | A student of the university | Astride |
+| `passenger-cocoa-farmer` | A cocoa farmer | Astride |
+| `passenger-welder` | A welder | Astride |
+| `passenger-fishmonger` | A large woman who sells fish | Sideways |
 
 ## The old bike
 

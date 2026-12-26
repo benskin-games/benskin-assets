@@ -1,0 +1,16 @@
+series = "passenger"
+status = "draft"
+version = 0
+
+subject = "A tailor, about 65 years old, with glasses and a white beard. Shirt of printed cloth, a yellow measuring tape around his neck, dark trousers and leather sandals. Empty hands. This is a picture of the model."
+style = "Realistic 3D game model, natural colours, wear and dirt, no text, no logo."
+colours = ["charcoal", "ripe_plantain", "laterite"]
+
+[provider]
+name = "meshy"
+api = "text-to-3d"
+model = "latest"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

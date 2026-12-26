@@ -1,0 +1,15 @@
+# The one picture that a group of models wears: materials/market-goods-2048.png, -1024 and -256.
+about = "The skins of 17 things of the market, painted by Meshy on detailed models and moved to light ones, with folds, dirt and wear."
+pixels_per_metre = 151  # on the model in the middle, at 2048 pixels; from 86 to 246
+licence = "CC-BY-4.0"
+terms = ["https://www.meshy.ai/terms-of-use"]
+sources = ["https://www.meshy.ai"]
+
+# The first row and the number of rows of each band, at 2048 pixels, from the top. Nothing here repeats:
+# in each band, the skins of several models stand side by side, all of the same width.
+[bands]
+ndole_medicine_palm_nuts_sugar_cane = [0, 512]
+cocoa_okra_papaya_soursop_safou = [512, 512]
+crayfish_smoked_meat_smoked_fish_ginger = [1024, 512]
+herbs_coffee_cassava_sticks_kola_tea_basket = [1536, 409]
+spare = [1945, 103]

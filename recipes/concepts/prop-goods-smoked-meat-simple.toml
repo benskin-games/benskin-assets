@@ -1,0 +1,16 @@
+series = "prop"
+status = "draft"
+version = 0
+
+subject = "Pieces of smoked beef on a wooden tray. This is a picture of the model. This is the light copy of the model, for the slowest phones."
+style = "Realistic 3D game model, natural colours, wear and dirt, no text, no logo."
+colours = ["laterite_wet", "charcoal"]
+
+[provider]
+name = "meshy"
+api = "text-to-3d"
+model = "latest"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

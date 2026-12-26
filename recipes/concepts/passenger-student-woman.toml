@@ -1,0 +1,16 @@
+series = "passenger"
+status = "draft"
+version = 0
+
+subject = "A student of the university, a woman about 21 years old with long braids. Yellow T-shirt, blue jeans, white shoes and a dark red backpack. Empty hands. This is a picture of the model."
+style = "Realistic 3D game model, natural colours, wear and dirt, no text, no logo."
+colours = ["ripe_plantain", "cloth_blue", "laterite_wet"]
+
+[provider]
+name = "meshy"
+api = "text-to-3d"
+model = "latest"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

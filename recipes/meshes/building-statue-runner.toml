@@ -1,0 +1,11 @@
+length_m = 4.056
+triangles = 12000
+material = "statues"
+sheets = true  # leaves, cloth and bowls
+
+# The shape has 30,000 triangles at Meshy. A script made it light and moved its colours to the shared picture.
+[provider]
+name = "meshy"
+api = "text-to-3d"
+model = "latest"
+settings = { texture_model = "meshy-7" }

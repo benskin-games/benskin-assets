@@ -1,0 +1,16 @@
+series = "prop"
+status = "draft"
+version = 0
+
+subject = "The lowest 9 m of a giant kapok tree, with roots like walls, climbing plants and thorns. The game or another model adds the crown. This is a picture of the model. This is the light copy of the model, for the slowest phones."
+style = "Realistic 3D game model, natural colours, wear and dirt, no text, no logo."
+colours = ["laterite_dust", "foliage"]
+
+[provider]
+name = "meshy"
+api = "text-to-3d"
+model = "latest"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

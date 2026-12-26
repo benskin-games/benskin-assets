@@ -1,0 +1,12 @@
+# The one picture that a group of models wears: materials/statues-2048.png, -1024 and -256.
+about = "Bronze with green patina and the stone bases of four statues, one for each town, painted by Meshy and by a script on detailed models and moved to light ones."
+pixels_per_metre = 111  # on the model in the middle, at 2048 pixels; from 77 to 127
+licence = "CC-BY-4.0"
+terms = ["https://www.meshy.ai/terms-of-use"]
+sources = ["https://www.meshy.ai"]
+
+# The first row and the number of rows of each band, at 2048 pixels, from the top. Nothing here repeats:
+# in each band, the skins of several models stand side by side, all of the same width.
+[bands]
+statue_fisherman_statue_railway = [0, 1024]
+statue_market_mother_statue_runner = [1024, 1024]
