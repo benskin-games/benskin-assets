@@ -54,6 +54,16 @@ class FitAnimal(unittest.TestCase):
         with self.assertRaises(SystemExit):
             fit_animal.move_bones(self.skeleton, self.model, {})
 
+    def test_every_animal_stands_as_its_table_says(self):
+        for name, fit in FITS.items():
+            bpy.ops.wm.read_factory_settings(use_empty=True)
+            _, skeleton = load(ROOT / f"models/{name}.glb")
+            at = {bone.name: np.array(skeleton.matrix_world @ bone.head_local) for bone in skeleton.data.bones}
+            # The two legs of a pair stand one ahead of the other, and the table holds their middle.
+            middles = [np.mean([at[joint], at[f"{joint[:-2]}.R" if joint.endswith(".L") else joint]], axis=0) for joint in fit.joints]
+            shifts = np.array([place[1:] for place in middles]) - fit.scale * np.array(list(fit.joints.values()))
+            np.testing.assert_allclose(shifts, np.tile(np.median(shifts, axis=0), (len(shifts), 1)), atol=0.005, err_msg=name)
+
 
 if __name__ == "__main__":
     unittest.main(argv=["test_fit_animal"])
