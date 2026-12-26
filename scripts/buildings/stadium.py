@@ -15,7 +15,7 @@ ROWS, DEEP, UP = 5, 1.1, 0.52
 FIRST, FLOOR, BACK = -5.7, 1.25, 2.2
 FRONT, HIGH, HALF = 5.0, 5.2, 22.0
 WAYS = (-13.2, -4.4, 4.4, 13.2)
-SEATS = tuple((look[0], "plain") for look in (looks.GREEN, looks.WHITE, looks.RED, looks.WHITE, looks.YELLOW))
+SEATS = tuple((look[0], "plain") for look in (looks.BLUE, looks.WHITE, looks.RED, looks.WHITE, looks.BLUE))
 
 
 def steps(s, x, rows, first, low, deep, up, back, look=looks.CEMENT, piece=8.8):
@@ -217,7 +217,7 @@ def terrace(s):
     ways = (-8.0, 0.0, 8.0)
     for row in range(rows):
         for i, look in enumerate(
-            ((looks.GREEN[0], "plaster"), looks.RED_WALL, looks.YELLOW_WALL, (looks.BLUE[0], "plaster"))
+            ((looks.BLUE[0], "plaster"), looks.RED_WALL, (looks.WHITE[0], "plaster"), looks.YELLOW_WALL)
         ):
             a, b = -half + 0.2 + 8 * i + (0.45 if i else 0), -half + 7.8 + 8 * i - (0.45 if i < 3 else 0)
             for j in range(3):

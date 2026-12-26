@@ -211,7 +211,7 @@ def small_things(s):
 
 
 def build(s):
-    works.slab(s, (-11.6, 11.6), (-7.6, 7.4), high=0.12)
+    works.slab(s, (-11.6, 11.6), (-7.6, 7.58), high=0.12)
     walls(s)
     teeth(s)
     chimney(s)

@@ -259,7 +259,7 @@ def crates(s):
 
 
 def build(s):
-    works.slab(s, (-13.6, 13.6), (-8.2, 7.8), high=0.12)
+    works.slab(s, (-13.6, 13.6), (-8.2, 8.08), high=0.12)
     walls(s)
     front(s)
     bottle(s)
