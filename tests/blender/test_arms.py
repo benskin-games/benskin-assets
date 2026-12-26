@@ -15,7 +15,7 @@ from mesh_tools.skeleton import load_character
 
 
 class ClearArms(unittest.TestCase):
-    """The grandfather wears a wide robe, and sits with his hands beside his hips."""
+    """The grandfather wears a wide robe, and runs and rides with his hands beside his hips."""
 
     @classmethod
     def setUpClass(cls):
@@ -24,8 +24,8 @@ class ClearArms(unittest.TestCase):
         for bone in cls.skeleton.pose.bones:
             bone.matrix_basis.identity()
         cls.arms = arms.Arms(cls.skeleton, body)
-        cls.poses = clean_clip(cls.skeleton, "ride", actions["ride"], {"loop": False})[:20]
-        cls.clear, cls.swing = arms.clear_arms(cls.arms, cls.poses, "ride", False)
+        cls.poses, cls.seated = (clean_clip(cls.skeleton, name, actions[name], {"loop": False})[:20] for name in ("run", "ride"))
+        cls.clear, cls.swing = arms.clear_arms(cls.arms, cls.poses, "run", False)
 
     def deepest(self, poses):
         return np.degrees(max(max(self.arms.swings(pose)[0].values()) for pose in poses[::5]))
@@ -38,6 +38,12 @@ class ClearArms(unittest.TestCase):
     def test_only_the_upper_arms_turn(self):
         changed = {name for name in self.poses[0] if self.poses[0][name][1].rotation_difference(self.clear[0][name][1]).angle > 1e-3}
         self.assertEqual(changed, {"mixamorig:LeftArm", "mixamorig:RightArm"})
+
+    def test_whoever_rides_rests_the_hands_on_the_thighs(self):
+        rests, _ = arms.clear_arms(self.arms, self.seated, "ride", False)
+        # The robe is wide, and a sleeve may touch it.
+        self.assertGreater(self.deepest(self.seated), 1.5 * self.deepest(rests))
+        self.assertLess(max(map(self.arms.from_the_thighs, rests)), 0.2)
 
     def test_hands_on_a_handlebar_stay(self):
         self.assertIs(arms.clear_arms(self.arms, self.poses, "steer", True)[0], self.poses)

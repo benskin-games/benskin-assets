@@ -185,7 +185,7 @@ def clean(source, target, recipe):
         if arms:
             clips[name], swing = clear_arms(arms, clips[name], name, wanted.get("loop", True))
             if swing:
-                print(f"  {name}: the arms swing out by {swing:.0f} degrees, away from the clothes")
+                print(f"  {name}: the arms move by {swing:.0f} degrees, away from the clothes")
     body.name = body.data.name = source.stem
     skeleton.name = skeleton.data.name = f"{source.stem}-skeleton"
     # The game reads it to choose the size that it streams.

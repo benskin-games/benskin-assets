@@ -323,6 +323,9 @@ cloth. The arm swings gently, never by more than 40 degrees. The run prints the 
 Some hands stay where they are. In `steer`, `steer_bent`, `push` and `repair` they hold a thing that does
 not move with them. In `pay` they reach into a pocket.
 
+In `ride` the hands rest on the thighs. An arm that swings out would leave the legs, so the run looks for a
+place on the thigh where the hand is free. It turns the shoulder and bends the elbow for that.
+
 ### The open stance
 
 Men in Cameroon rarely stand or walk with their feet together, but the clips of Meshy do. `just meshes`
