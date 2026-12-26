@@ -19,6 +19,7 @@ The icons are in `icons/`, one SVG file each. The font and the text sizes are in
 | `map-picked` | On the map, at the point that the player picked |
 | `get-off`, `get-on` | On the button of a stopped bike |
 | `kick` | On the button that kicks an animal away |
+| `flame` | On the yellow button of the turbo |
 | `money` | Beside an amount |
 | `pause`, `close`, `check` | In the menus. `check` marks what the bike already has |
 | `bike` | Beside the small map: the whole bike |
