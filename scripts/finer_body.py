@@ -173,6 +173,24 @@ def take_light(body, light):
     mesh.normals_split_custom_set(normals)
 
 
+def save(fine, skeleton, name, path):
+    """Writes the fine copy under the name of the plain one: its shape and its skeleton only."""
+    for thing in list(bpy.data.objects):
+        if thing not in (fine, skeleton):
+            bpy.data.objects.remove(thing)
+    # The plain file holds the picture and the clips.
+    fine.data.materials.clear()
+    for action in list(bpy.data.actions):
+        bpy.data.actions.remove(action)
+    bpy.data.orphans_purge()
+    fine.name = fine.data.name = name
+    fine.data.transform(skeleton.matrix_world.inverted())
+    fine.parent = skeleton
+    fine.modifiers.new("Armature", "ARMATURE").object = skeleton
+    skeleton.data.pose_position = "POSE"
+    bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB", export_animations=False)
+
+
 def main():
     options = argparse.ArgumentParser()
     options.add_argument("body", type=Path)
@@ -202,21 +220,7 @@ def main():
         weigh_face(fine, ANIMALS[options.body.stem])
         tidy_weights(fine)
     take_light(fine, light)
-    name = body.name
-    for thing in list(bpy.data.objects):
-        if thing not in (fine, skeleton):
-            bpy.data.objects.remove(thing)
-    # The plain file holds the picture and the clips.
-    fine.data.materials.clear()
-    for action in list(bpy.data.actions):
-        bpy.data.actions.remove(action)
-    bpy.data.orphans_purge()
-    fine.name = fine.data.name = name
-    fine.data.transform(skeleton.matrix_world.inverted())
-    fine.parent = skeleton
-    fine.modifiers.new("Armature", "ARMATURE").object = skeleton
-    skeleton.data.pose_position = "POSE"
-    bpy.ops.export_scene.gltf(filepath=str(options.after), export_format="GLB", export_animations=False)
+    save(fine, skeleton, body.name, options.after)
     print(f"finer-body: {options.after.name}: {len(fine.data.polygons)} triangles, {1000 * gap:.2f} mm between the surfaces")
 
 
