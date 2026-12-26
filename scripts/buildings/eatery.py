@@ -27,7 +27,9 @@ def walls(s):
                 s.box((a + 0.01, b - 0.01), (0.026, 0.07), (0.30, 0.38), looks.OLD_WOOD, 0, 0.005)
         for y, high in ((-1.05, 2.42), (0.50, 2.20), (1.37, 2.04)):
             x = side - way * 0.045
-            s.tube([(x + 0.006, y, 0.001), (x - 0.006, y, high * 0.5), (x, y, high)], 0.045, looks.OLD_WOOD, 0, 11, 0.039)
+            s.tube(
+                [(x + 0.006, y, 0.001), (x - 0.006, y, high * 0.5), (x, y, high)], 0.045, looks.OLD_WOOD, 0, 11, 0.039
+            )
 
 
 def counter(s):
