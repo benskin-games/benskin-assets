@@ -314,6 +314,15 @@ gives each three bones, such as `mixamorig:LeftHandIndex1`. It then lays them in
 The bones of the fingers come last in the file, so the light copy fits the same skeleton. The driver and
 the riders keep the fingers of their source files.
 
+### The arms and the clothes
+
+Meshy makes a clip for a thin body, so the hands of someone in a wide robe go into it. `just meshes`
+looks at each pose and swings the upper arm out, just until the arm and the hand are 1.2 cm outside the
+cloth. The arm swings gently, never by more than 40 degrees. The run prints the widest swing of each clip.
+
+Some hands stay where they are. In `steer`, `steer_bent`, `push` and `repair` they hold a thing that does
+not move with them. In `pay` they reach into a pocket.
+
 ### The open stance
 
 Men in Cameroon rarely stand or walk with their feet together, but the clips of Meshy do. `just meshes`

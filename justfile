@@ -45,6 +45,7 @@ mesh-tests:
     {{ blender }} tests/blender/test_finer.py
     {{ blender }} tests/blender/test_bake_body.py
     {{ blender }} tests/blender/test_finer_body.py
+    {{ blender }} tests/blender/test_arms.py
     {{ blender }} tests/blender/test_hair.py
     {{ blender }} tests/blender/test_clean_characters.py
     {{ blender }} tests/blender/test_fine_copies.py
