@@ -1,0 +1,12 @@
+prompt = "Violent high speed vehicle crash, huge metal impact, glass bursting, debris falling on the road"
+loop = false
+
+[provider]
+name = "fal"
+api = "text-to-audio"
+model = "fal-ai/stable-audio-3/small/sfx/text-to-audio"
+settings = { seed = 1, duration = 5 }
+
+[licence]
+output = "CC-BY-4.0"
+terms = "https://stability.ai/community-license-agreement"

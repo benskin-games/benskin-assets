@@ -1,0 +1,12 @@
+prompt = "Metal scraping along metal, a light vehicle grazes a car door, short scratch, close, dry"
+loop = false
+
+[provider]
+name = "fal"
+api = "text-to-audio"
+model = "fal-ai/stable-audio-3/small/sfx/text-to-audio"
+settings = { seed = 2, duration = 3 }
+
+[licence]
+output = "CC-BY-4.0"
+terms = "https://stability.ai/community-license-agreement"
