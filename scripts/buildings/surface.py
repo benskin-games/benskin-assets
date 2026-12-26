@@ -17,6 +17,8 @@ MODELS = Path(__file__).parents[2] / "models"
 MOST_WHEN_LIGHT = 20_000
 # The same for a thing of the street, such as a chair.
 MOST_WHEN_SMALL = 900
+# The same for what stands together beside a house.
+MOST_BESIDE = 4_000
 
 
 def ways_of(mesh):
@@ -106,7 +108,8 @@ def finish(solid, name, folder, pixels, plain):
 
 def lighten(thing, name, folder):
     """Writes the light copy. The game takes the picture from the whole model."""
-    most = MOST_WHEN_SMALL if name.startswith("prop-") else MOST_WHEN_LIGHT
+    limits = {"beside-": MOST_BESIDE, "prop-": MOST_WHEN_SMALL}
+    most = next((most for start, most in limits.items() if name.startswith(start)), MOST_WHEN_LIGHT)
     write(light_copy(thing, most), folder / f"{name}-fine-light.glb", export_image_format="NONE")
 
 
