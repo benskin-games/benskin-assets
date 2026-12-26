@@ -20,7 +20,9 @@ from mesh_tools.clips import clean_clip, write_clips
 from mesh_tools.colours import to_lab, to_srgb
 from mesh_tools.fewer import lighten
 from mesh_tools.fingers import add_fingers, close_hands, finger_bones, has_fingers
+from mesh_tools.ground import stand_on_the_ground
 from mesh_tools.hair import add_earrings, add_hair
+from mesh_tools.seat import take_the_seat
 from mesh_tools.shape import Rejected
 from mesh_tools.skeleton import MOST_BONES, load_character
 from mesh_tools.stance import SIDES, open_stance, shoe_direction
@@ -183,6 +185,8 @@ def clean(source, target, recipe):
         if shoes:
             clips[name] = open_stance(skeleton, clips[name], name, shoes)
         if arms:
+            clips[name] = stand_on_the_ground(skeleton, body, clips[name], name)
+            clips[name] = take_the_seat(skeleton, body, clips[name], name)
             clips[name], swing = clear_arms(arms, clips[name], name, wanted.get("loop", True))
             if swing:
                 print(f"  {name}: the arms move by {swing:.0f} degrees, away from the clothes")

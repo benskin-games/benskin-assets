@@ -52,6 +52,7 @@ mesh-tests:
     {{ blender }} tests/blender/test_clean_zebu.py
     {{ blender }} tests/blender/test_gestures.py
     {{ blender }} tests/blender/test_stance.py
+    {{ blender }} tests/blender/test_feet.py
     {{ blender }} tests/blender/test_animals_at_water.py
     {{ blender }} tests/blender/test_break_meshes.py
     {{ blender }} tests/blender/test_small_files.py

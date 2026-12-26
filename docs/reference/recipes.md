@@ -910,6 +910,21 @@ trader and the businesswoman wear a skirt, so they sit sideways with both legs o
 
 The origin of a passenger is on the ground, 0.60 m behind the origin of the bike.
 
+`scripts/mesh_tools/seat.py` moves each passenger 9 to 13 cm closer to the driver than the old clips did. It
+puts the soles flat on the step beside the rear wheel of `player-bike`, and the knees point ahead. Someone
+who sits sideways has both feet on the left step.
+
+## The feet on the ground
+
+In the old clips of a walk or a run, the heel stayed 3 to 8 cm above the ground. `scripts/mesh_tools/ground.py`
+repairs it in each clip where a person stands, walks or runs:
+
+1. It finds the foot that carries. That foot goes backwards, because the clip stays in place.
+2. It turns each foot by the same amount in every pose, so that the sole lies flat while the foot carries.
+3. It lowers the hips evenly, and bends or stretches the legs for the rest.
+
+So one sole is on the ground at each moment of a walk. In a run, both feet can still be in the air.
+
 In the clip `wave`, the passenger stands at the side of the road and calls a moto with the right hand.
 
 ## The vehicles built from shapes
