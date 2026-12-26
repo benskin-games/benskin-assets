@@ -1,6 +1,6 @@
 # Two houses wide: a little more than one house may have.
 length_m = 28.115
-triangles = 12900
+triangles = 13100
 light = 3000
 light_scraps = 0.2
 texture = 64
