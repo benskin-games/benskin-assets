@@ -42,16 +42,24 @@ def bumps(count, middles, half):
     return value
 
 
-def lift_of(skeleton, poses, bone):
-    """How far a foot is off the ground in each pose, from 0 to 1."""
-    heights = []
+def heights_of(skeleton, poses, *tails):
+    """How far the ends of some bones are above their places on the ground, in metres: a row for each pose. Below them is less than 0."""
+    into, rows = skeleton.matrix_world, []
+    rest = [(into @ skeleton.data.bones[bone].tail_local).z for bone in tails]
     for pose in poses:
         for name, (place, turned) in pose.items():
             skeleton.pose.bones[name].location, skeleton.pose.bones[name].rotation_quaternion = place, turned
         bpy.context.view_layer.update()
-        heights.append((skeleton.matrix_world @ skeleton.pose.bones[bone].head).z)
-    heights = np.array(heights) - min(heights)
-    return step(*FOOT_UP, heights / heights.max()) if heights.max() > 0.005 else heights * 0
+        rows.append([(into @ skeleton.pose.bones[bone].tail).z - low for bone, low in zip(tails, rest)])
+    return np.array(rows)
+
+
+def closing(heights, long):
+    """The turns of a toe of this length and of its claw, in degrees: they close in the air and lie flat on the ground."""
+    share = step(*FOOT_UP, heights / heights.max()) if heights.max() > 0.005 else heights * 0
+    room = np.degrees(np.arcsin(np.clip(heights / long, -1, 1)))
+    # The toe and its claw close one after the other, so each takes half of the room. A heel that rises bends the toe up.
+    return [np.where(room < 0, up, np.minimum(share * most, room / 2)) for most, up in ((TOES, room), (CLAWS, 0))]
 
 
 def ear_bone(parts, side):
@@ -88,7 +96,7 @@ def small_moves(skeleton, parts, clip, poses):
 
 
 def bird_moves(skeleton, clip, poses, round_trip):
-    """The wings open while a bird runs, and its toes close while the foot is off the ground."""
+    """The wings open while a bird runs, and its toes close in the air."""
     count = len(poses)
     opens = {
         "run": WING_RUNS * (0.7 - 0.3 * np.cos(2 * round_trip)),
@@ -101,12 +109,12 @@ def bird_moves(skeleton, clip, poses, round_trip):
             yield f"wing.{side}", UP, sign * opens * 0.6
         if clip not in ("walk", "run"):
             continue
-        lift = lift_of(skeleton, poses, f"foot.{side}")
-        for bone in skeleton.data.bones:
-            if not (bone.name.startswith(("toe", "claw")) and bone.name.endswith(side)):
-                continue
-            way = (skeleton.matrix_world.to_3x3() @ (bone.tail_local - bone.head_local)).normalized()
-            yield bone.name, UP.cross(way).normalized(), lift * (CLAWS if bone.name.startswith("claw") else TOES)
+        claws = [bone for bone in skeleton.data.bones if bone.name.startswith("claw") and bone.name.endswith(side)]
+        for claw, heights in zip(claws, heights_of(skeleton, poses, *(claw.name for claw in claws)).T):
+            toe = claw.parent
+            way = skeleton.matrix_world.to_3x3() @ (claw.tail_local - toe.head_local)
+            for bone, degrees in zip((toe, claw), closing(heights, way.length)):
+                yield bone.name, UP.cross(way).normalized(), degrees
 
 
 def move_parts(skeleton, parts, clip, poses):

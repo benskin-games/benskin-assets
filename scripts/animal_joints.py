@@ -29,6 +29,8 @@ TRUNK = ("spine", "chest", "neck", "head")
 EAR_WIDE, EAR_FADES = 0.55, 0.9
 # The most points that the heat may miss, as a share of all of them.
 MOST_COLD = 0.05
+# A piece that touches nothing is loose when it has less than this share of the points.
+LOOSE = 0.02
 # How high a body stands while the heat flows, in metres.
 HEAT_HEIGHT = 5
 # A toe ends where the foot reaches this much farther than on both sides, in degrees around the ankle.
@@ -259,6 +261,9 @@ def straight(skeleton, ears, parts):
             trunk = [child for child in bone.children if child.name.startswith(TRUNK)]
             if trunk or len(bone.children) == 1:
                 bone.tail = (trunk or bone.children)[0].head
+        if parts.jaw:
+            # The head leads to the lips. Else a muzzle that is long follows the neck.
+            rig.bones["head"].tail = rig.bones["jaw"].tail
         for side, (_, end) in ears.items():
             ear = parts.ears[side]
             rig.bones[ear if isinstance(ear, str) else f"ear.{side}"].tail = rig.into @ Vector(end)
@@ -269,12 +274,39 @@ def straight(skeleton, ears, parts):
     return copy
 
 
-def fill_gaps(body):
+def loose_points(mesh):
+    """The points of small pieces that touch nothing, such as the whiskers of a cat."""
+    left, pieces = set(mesh.verts), []
+    while left:
+        piece = open_ends = {left.pop()}
+        while open_ends:
+            open_ends = {edge.other_vert(vert) for vert in open_ends for edge in vert.link_edges} & left
+            left -= open_ends
+            piece = piece | open_ends
+        pieces.append({vert.index for vert in piece})
+    return {vert for piece in pieces if len(piece) < LOOSE * len(mesh.verts) for vert in piece}
+
+
+def without_loose(body):
+    """A copy of the body without its loose points, and which these are. Heat gives up on them."""
+    copy = body.copy()
+    copy.data = body.data.copy()
+    bpy.context.collection.objects.link(copy)
+    mesh = bmesh.new()
+    mesh.from_mesh(copy.data)
+    loose = loose_points(mesh)
+    bmesh.ops.delete(mesh, geom=[vert for vert in mesh.verts if vert.index in loose], context="VERTS")
+    mesh.to_mesh(copy.data)
+    mesh.free()
+    return copy, loose
+
+
+def fill_gaps(body, loose=()):
     """Gives each point that no heat reached, such as one between two feathers, the bones of its nearest neighbour."""
     warm_ones, cold = [], []
     for vert in body.data.vertices:
         (warm_ones if sum(group.weight for group in vert.groups) > 0.01 else cold).append(vert.index)
-    if len(cold) > MOST_COLD * len(body.data.vertices):
+    if len(cold) - len(loose) > MOST_COLD * len(body.data.vertices):
         raise SystemExit(f"animal-joints: no heat reached {len(cold)} points")
     tree = KDTree(len(warm_ones))
     for index in warm_ones:
@@ -289,6 +321,20 @@ def fill_gaps(body):
 def warm(body, bones):
     """Shares the skin among the bones as heat would flow from them."""
     body.vertex_groups.clear()
+    whole, loose = without_loose(body)
+    heat(whole, bones)
+    kept = [vert.index for vert in body.data.vertices if vert.index not in loose]
+    for group in whole.vertex_groups:
+        body.vertex_groups.new(name=group.name)
+    for index, vert in zip(kept, whole.data.vertices):
+        for group in vert.groups:
+            body.vertex_groups[whole.vertex_groups[group.group].name].add([index], group.weight, "REPLACE")
+    bpy.data.objects.remove(whole)
+    fill_gaps(body, loose)
+
+
+def heat(body, bones):
+    """Lets heat flow from the bones into the skin."""
     # Heat gives up on a body that is a few centimetres high.
     place = body.matrix_world.copy()
     larger = Matrix.Scale(HEAT_HEIGHT / body.dimensions.z, 4)
@@ -302,7 +348,6 @@ def warm(body, bones):
     bones.matrix_world = larger.inverted() @ bones.matrix_world
     body.parent = None
     body.matrix_world = place
-    fill_gaps(body)
 
 
 def weigh(body, skeleton, ears, parts):

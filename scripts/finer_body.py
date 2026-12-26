@@ -17,7 +17,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).parent))
 from animal_joints import keep_feet_apart, part_feet, weigh_face
-from bake_body import follow, islands, lighter, load, only, points, stand_like, tidy_weights
+from bake_body import follow, islands, join_corners, lighter, load, only, points, stand_like, tidy_weights
 from mesh_tools.animal_parts import ANIMALS
 
 # How far the two surfaces may be from each other, in shares of the height.
@@ -46,9 +46,11 @@ def tree_of(corners, faces):
     return BVHTree.FromPolygons([Vector(corner) for corner in corners], [tuple(face) for face in faces.tolist()])
 
 
-def lay_on(detailed, body):
+def lay_on(detailed, body, placed=False):
     """Moves the detailed model exactly onto the body. Returns the gap that is left, in metres."""
-    stand_like(detailed, body)
+    if not placed:
+        stand_like(detailed, body)
+    join_corners(detailed)
     faces, _ = faces_of(detailed)
     here, wanted = points(detailed), points(body)
     for _ in range(STEPS):
@@ -198,13 +200,14 @@ def main():
     options.add_argument("after", type=Path)
     options.add_argument("--triangles", type=int, default=24000)
     options.add_argument("--kind", choices=("person", "animal"), default="person")
+    options.add_argument("--here", action="store_true", help="DETAILED already stands in its place, see fit_animal.py")
     options = options.parse_args(sys.argv[sys.argv.index("--") + 1 :])
     bpy.ops.wm.read_factory_settings(use_empty=True)
     body, skeleton = load(options.body)
     skeleton.data.pose_position = "REST"
     bpy.context.view_layer.update()
     fine, _ = load(options.detailed)
-    gap = lay_on(fine, body)
+    gap = lay_on(fine, body, options.here)
     if options.kind == "animal" and ANIMALS[options.body.stem].wing:
         part_feet(fine)
     share_layout(fine, body)

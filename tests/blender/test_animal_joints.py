@@ -61,6 +61,16 @@ class AnimalJoints(unittest.TestCase):
                 now = np.linalg.norm(places[edges[:, 0]] - places[edges[:, 1]], axis=1)
                 self.assertFalse((now > most).any(), f"{name}, {clip}: {(now / most).max():.2f}")
 
+    def test_the_toes_of_a_bird_stay_on_the_ground(self):
+        for name in (name for name, parts in ANIMALS.items() if parts.wing):
+            skeleton, body, actions = load(name)
+            for clip in ("walk", "run", "idle"):
+                lows = []
+                for pose in read_poses(skeleton, actions[clip], 0, round(actions[clip].frame_range[1])):
+                    joints(skeleton, pose)
+                    lows.append(shown(body)[:, 2].min())
+                self.assertGreater(min(lows), -0.01, f"{name}: {clip}")
+
     def test_every_part_has_skin_and_moves(self):
         for name, parts in ANIMALS.items():
             skeleton, body, actions = load(name)

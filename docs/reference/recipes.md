@@ -260,6 +260,7 @@ folds on one image of 2048 pixels. The new mesh has few triangles and wears that
 |---|---|
 | `--triangles` | The most triangles of the new mesh. 6000 when it is absent |
 | `--kind` | `person` or `animal`. The head and the hands of a person get 40% of the triangles, the head of an animal 30% |
+| `--here` | The detailed model already stands in its place. Use it after `fit_animal.py` |
 
 Both models stand in the same pose, because the script moves the detailed one onto the old one. The new mesh
 has a new texture layout, so every coat is made again.
@@ -267,6 +268,31 @@ has a new texture layout, so every coat is made again.
 A service that makes a shape from a picture of an old animal copies its flat facets.
 `scripts/round_animal.py -- BEFORE.glb SHAPE.glb AFTER.glb` smooths them away and keeps the pose. Then
 the service paints the round shape, and `bake_body.py` does the rest.
+
+### A new body for an animal
+
+A new model of an animal has other proportions than its old skeleton. `scripts/fit_animal.py` moves the joints
+into the new model. No bone turns, so the clips still fit.
+
+    blender --background --python scripts/fit_animal.py -- BEFORE.glb DETAILED.glb SKELETON.glb PLACED.glb
+
+| File | What it is |
+|---|---|
+| BEFORE | The animal before its small joints, named after its recipe, such as `zebu.glb` |
+| DETAILED | The new model. It stands straight and looks towards -Y |
+| SKELETON | Written: BEFORE with its joints where the new model has them |
+| PLACED | Written: the new model at the size of the game. Give it to `bake_body.py --here` and `finer_body.py --here` |
+
+`scripts/mesh_tools/animal_fits.py` says where the joints are in each new model, and
+`scripts/mesh_tools/animal_parts.py` where its eyes and its mouth are. Make `drink` again for the new body,
+because it depends on the length of the neck.
+
+A light body has too few triangles for loose hairs, such as the mane of the donkey. `scripts/comb_hair.py` joins
+them into one solid shape:
+
+    blender --background --python scripts/comb_hair.py -- PLACED.glb COMBED.glb --animal crossing-donkey
+
+Give COMBED to `bake_body.py --shape` and to `finer_body.py` in place of PLACED.
 
 ### The fine copy of a person
 
@@ -330,7 +356,7 @@ skin among all bones again, so that no thigh tears. Run it once, on a body that 
 
 The clip `idle` of an animal with four legs is 6.7 seconds long, with one look to each side.
 
-Then `scripts/finer_body.py -- BODY.glb DETAILED.glb AFTER.glb --triangles 18000 --kind animal` makes the fine
+Then `scripts/finer_body.py -- BODY.glb DETAILED.glb AFTER.glb --triangles 30000 --kind animal` makes the fine
 copy `models/<model>-fine.glb` for strong computers. Make it again after each change of the body.
 
 ### The open stance
