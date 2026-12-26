@@ -30,7 +30,7 @@ class CleanZebu(unittest.TestCase):
         (cls.root / "models").mkdir()
         cls.recipe = cls.root / "recipes/meshes/zebu.toml"
         shutil.copy(ROOT / "recipes/meshes/zebu.toml", cls.recipe)
-        for name in ("zebu.glb", "zebu-black.png", "zebu-brown.png"):
+        for name in ("zebu.glb", "zebu-fine.glb", "zebu-black.png", "zebu-brown.png"):
             shutil.copy(ROOT / "models" / name, cls.root / "models")
         cls.result = run(cls.root)
         assert cls.result.returncode == 0, cls.result.stdout + cls.result.stderr

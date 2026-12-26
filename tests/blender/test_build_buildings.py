@@ -17,6 +17,8 @@ from buildings.solid import Solid
 
 # The most triangles of a building, and of a house with the wall and the gate of its yard.
 MOST_TRIANGLES, MOST_WITH_A_YARD = 75_000, 100_000
+# The same for a thing on the terrace of a bar.
+MOST_OF_A_THING = 12_000
 # What stands together in one detailed model: the plain models, where they are and how wide they are drawn.
 FENCE = 5.9
 
@@ -29,6 +31,8 @@ TOGETHER = {
     "building-yard-wall": [("building-wall", 0, 0, 0.5)],
     "building-villa-yard": yard("building-villa", "building-wall"),
     "building-villa-guarded": yard("building-villa", "building-barbed-wall"),
+    "building-terrace": [("prop-parasol-red", -1.95, 0, 1), ("prop-bottle-crates", 2.1, 0.3, 1)],
+    "building-terrace-2": [("prop-parasol-green", 1.95, 0, 1), ("prop-grill", -2.2, -0.1, 1)],
     "building-brick-villa": yard("building-brick-hipped-house", "building-wall"),
     "building-brick-villa-2": yard("building-brick-hipped-house-2", "building-barbed-wall"),
 }
@@ -74,6 +78,7 @@ class Shapes(unittest.TestCase):
         for name, mesh in self.solids.items():
             count = sum(len(face.verts) - 2 for face in mesh.faces)
             most = MOST_WITH_A_YARD if len(TOGETHER.get(name, [])) > 1 else MOST_TRIANGLES
+            most = MOST_OF_A_THING if name.startswith("prop-") else most
             self.assertLess(count, most, name)
 
     def test_no_shape_has_a_hole(self):

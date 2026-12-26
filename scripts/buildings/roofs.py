@@ -35,12 +35,13 @@ class Gable:
         return low + (self.top - low) * abs(y - out) / abs(self.ridge - out) - 0.03
 
 
-def sheets(s, slope, wide=0.84, courses=2, pitch=0.12, deep=0.017, steps=5, seed=1, look=looks.ZINC):
+def sheets(s, slope, wide=0.84, courses=2, pitch=0.12, deep=0.017, steps=5, seed=1, look=looks.ZINC, by_chance=False):
     """Rows of corrugated sheets. The upper row lies over the lower one, and each sheet over the one before it.
 
-    With several looks, chance gives each sheet one of them.
+    `look` may be several: in turn, or by chance for each sheet.
     """
     x0, x1 = slope.x
+    looks_ = look if isinstance(look, list) else [look]
     count = max(1, round((x1 - x0) / wide))
     step, thick = (x1 - x0) / count, 0.005
     waves = max(3, round(step / pitch))
@@ -67,7 +68,7 @@ def sheets(s, slope, wide=0.84, courses=2, pitch=0.12, deep=0.017, steps=5, seed
                 rows.append(
                     [slope.at(x, along, h + thick) for x, h in line] + [slope.at(x, along, h) for x, h in line[::-1]]
                 )
-            own = s.random.choice(look) if isinstance(look, list) else look
+            own = s.random.choice(looks_) if by_chance and len(looks_) > 1 else looks_[(i + 7 * course) % len(looks_)]
             s.loft(rows, own, s.random.uniform(-6, 4))
 
 

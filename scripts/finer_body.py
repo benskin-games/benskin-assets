@@ -1,7 +1,7 @@
-"""Makes the fine copy of a person: more triangles, from the detailed model that the person came from.
+"""Makes the fine copy of a person or an animal: more triangles, from the detailed model that it came from.
 
-Run it inside Blender: `finer_body.py -- BODY.glb DETAILED.glb AFTER.glb [--triangles 24000]`.
-BODY is the person of the game. DETAILED is the model from which `bake_body.py` made BODY. AFTER has the
+Run it inside Blender: `finer_body.py -- BODY.glb DETAILED.glb AFTER.glb [--triangles 24000] [--kind animal]`.
+BODY is the person or animal of the game. DETAILED is the model from which `bake_body.py` made BODY. AFTER has the
 skeleton of BODY and the layout of its picture, so the picture and every coat of BODY fit it. It holds no
 picture and no clip.
 """
@@ -16,7 +16,9 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).parent))
-from bake_body import follow, islands, lighter, load, only, points, stand_like, tidy_weights
+from animal_joints import keep_feet_apart, part_feet, weigh_face
+from bake_body import follow, islands, join_corners, lighter, load, only, points, stand_like, tidy_weights
+from mesh_tools.animal_parts import ANIMALS
 
 # How far the two surfaces may be from each other, in shares of the height.
 REACH = 0.012
@@ -44,9 +46,11 @@ def tree_of(corners, faces):
     return BVHTree.FromPolygons([Vector(corner) for corner in corners], [tuple(face) for face in faces.tolist()])
 
 
-def lay_on(detailed, body):
+def lay_on(detailed, body, placed=False):
     """Moves the detailed model exactly onto the body. Returns the gap that is left, in metres."""
-    stand_like(detailed, body)
+    if not placed:
+        stand_like(detailed, body)
+    join_corners(detailed)
     faces, _ = faces_of(detailed)
     here, wanted = points(detailed), points(body)
     for _ in range(STEPS):
@@ -195,19 +199,29 @@ def main():
     options.add_argument("detailed", type=Path)
     options.add_argument("after", type=Path)
     options.add_argument("--triangles", type=int, default=24000)
+    options.add_argument("--kind", choices=("person", "animal"), default="person")
+    options.add_argument("--here", action="store_true", help="DETAILED already stands in its place, see fit_animal.py")
     options = options.parse_args(sys.argv[sys.argv.index("--") + 1 :])
     bpy.ops.wm.read_factory_settings(use_empty=True)
     body, skeleton = load(options.body)
     skeleton.data.pose_position = "REST"
     bpy.context.view_layer.update()
     fine, _ = load(options.detailed)
-    gap = lay_on(fine, body)
+    gap = lay_on(fine, body, options.here)
+    if options.kind == "animal" and ANIMALS[options.body.stem].wing:
+        part_feet(fine)
     share_layout(fine, body)
     light = Light(fine)
     follow(fine, body)
-    lighter(fine, options.triangles, "person")
+    lighter(fine, options.triangles, options.kind)
     only(fine)
     tidy_weights(fine)
+    if options.kind == "animal":
+        # The few points of BODY around an eye are too coarse for a lid that closes.
+        if ANIMALS[options.body.stem].wing:
+            keep_feet_apart(fine)
+        weigh_face(fine, ANIMALS[options.body.stem])
+        tidy_weights(fine)
     take_light(fine, light)
     save(fine, skeleton, body.name, options.after)
     print(f"finer-body: {options.after.name}: {len(fine.data.polygons)} triangles, {1000 * gap:.2f} mm between the surfaces")

@@ -217,7 +217,7 @@ def balcony(s, it):
 def porch(s, x, low, high, look):
     """The flat roof over the balcony."""
     slope = roofs.Slope(x, low, high)
-    roofs.sheets(s, slope, courses=1, steps=4, pitch=0.16, look=look)
+    roofs.sheets(s, slope, courses=1, steps=4, pitch=0.16, look=look, by_chance=True)
     roofs.timber(s, slope, purlins=2, every=1.0)
     roofs.nails(s, slope, (0.13,))
     roofs.fascia(s, (x[0] + 0.05, x[1] - 0.05), low[0] + 0.03, low[1] - 0.03, 0.12, looks.WHITE_PAINT)
@@ -226,7 +226,7 @@ def porch(s, x, low, high, look):
 def roof(s, it, look, weights):
     slopes = [roofs.Slope(it.across, low, it.ridge) for low in it.eaves]
     for slope in slopes:
-        roofs.sheets(s, slope, courses=2, steps=4, pitch=0.16, look=look)
+        roofs.sheets(s, slope, courses=2, steps=4, pitch=0.16, look=look, by_chance=True)
         roofs.timber(s, slope, purlins=3, every=1.3)
         roofs.nails(s, slope, (0.14, slope.long * 0.5))
         for x in (it.across[0] + 0.05, it.across[1] - 0.05):

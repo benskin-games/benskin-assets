@@ -30,6 +30,22 @@ BUILDINGS = {
     "building-plank-house-2": ("plank_house", "second"),
     "building-earth-brick-house": ("earth_house", "build"),
     "building-earth-brick-house-2": ("earth_house", "second"),
+    "building-room-row": ("room_row", "build"),
+    "building-room-row-2": ("room_row", "second"),
+    "building-unfinished": ("unfinished", "build"),
+    "building-half-finished-home": ("half_finished", "build"),
+    "building-half-finished-home-2": ("half_finished", "second"),
+    "building-flats": ("flats", "build"),
+    "prop-plastic-table": ("terrace", "table"),
+    "prop-chair-red": ("terrace", "chair_red"),
+    "prop-chair-blue": ("terrace", "chair_blue"),
+    "prop-chair-white": ("terrace", "chair_white"),
+    "prop-parasol-red": ("terrace", "parasol_red"),
+    "prop-parasol-green": ("terrace", "parasol_green"),
+    "prop-bottle-crates": ("terrace", "crates"),
+    "prop-grill": ("grill", "grill"),
+    "building-terrace": ("terrace", "terrace"),
+    "building-terrace-2": ("terrace", "second_terrace"),
 }
 
 

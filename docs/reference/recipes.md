@@ -260,6 +260,7 @@ folds on one image of 2048 pixels. The new mesh has few triangles and wears that
 |---|---|
 | `--triangles` | The most triangles of the new mesh. 6000 when it is absent |
 | `--kind` | `person` or `animal`. The head and the hands of a person get 40% of the triangles, the head of an animal 30% |
+| `--here` | The detailed model already stands in its place. Use it after `fit_animal.py` |
 
 Both models stand in the same pose, because the script moves the detailed one onto the old one. The new mesh
 has a new texture layout, so every coat is made again.
@@ -267,6 +268,31 @@ has a new texture layout, so every coat is made again.
 A service that makes a shape from a picture of an old animal copies its flat facets.
 `scripts/round_animal.py -- BEFORE.glb SHAPE.glb AFTER.glb` smooths them away and keeps the pose. Then
 the service paints the round shape, and `bake_body.py` does the rest.
+
+### A new body for an animal
+
+A new model of an animal has other proportions than its old skeleton. `scripts/fit_animal.py` moves the joints
+into the new model. No bone turns, so the clips still fit.
+
+    blender --background --python scripts/fit_animal.py -- BEFORE.glb DETAILED.glb SKELETON.glb PLACED.glb
+
+| File | What it is |
+|---|---|
+| BEFORE | The animal before its small joints, named after its recipe, such as `zebu.glb` |
+| DETAILED | The new model. It stands straight and looks towards -Y |
+| SKELETON | Written: BEFORE with its joints where the new model has them |
+| PLACED | Written: the new model at the size of the game. Give it to `bake_body.py --here` and `finer_body.py --here` |
+
+`scripts/mesh_tools/animal_fits.py` says where the joints are in each new model, and
+`scripts/mesh_tools/animal_parts.py` where its eyes and its mouth are. Make `drink` again for the new body,
+because it depends on the length of the neck.
+
+A light body has too few triangles for loose hairs, such as the mane of the donkey. `scripts/comb_hair.py` joins
+them into one solid shape:
+
+    blender --background --python scripts/comb_hair.py -- PLACED.glb COMBED.glb --animal crossing-donkey
+
+Give COMBED to `bake_body.py --shape` and to `finer_body.py` in place of PLACED.
 
 ### The fine copy of a person
 
@@ -313,6 +339,25 @@ gives each three bones, such as `mixamorig:LeftHandIndex1`. It then lays them in
 
 The bones of the fingers come last in the file, so the light copy fits the same skeleton. The driver and
 the riders keep the fingers of their source files.
+
+### The joints of the animals
+
+`scripts/animal_joints.py -- BEFORE.glb AFTER.glb` gives an animal the joints that Meshy leaves out, and shares its
+skin among all bones again, so that no thigh tears. Run it once, on a body that `bake_body.py` made.
+`scripts/mesh_tools/animal_parts.py` says where the parts of each animal are.
+
+| Part | Who has it | When it moves |
+|---|---|---|
+| `lid.L`, `lid.R` | All | A blink, in every clip where the animal stands or lies |
+| `jaw` | Animals with four legs | It chews in `idle` and `carried`, and swallows in `drink`. The dog and the cat only swallow |
+| Ears | Animals with four legs | They turn one at a time, and lie back in `run` |
+| `wing.L`, `wing.R` | Birds | They open in `run`, and settle once in `idle` |
+| `toe1.L` and `claw1.L`, up to 4 on each foot | Birds | They close while the foot is off the ground |
+
+The clip `idle` of an animal with four legs is 6.7 seconds long, with one look to each side.
+
+Then `scripts/finer_body.py -- BODY.glb DETAILED.glb AFTER.glb --triangles 30000 --kind animal` makes the fine
+copy `models/<model>-fine.glb` for strong computers. Make it again after each change of the body.
 
 ### The arms and the clothes
 
@@ -993,17 +1038,24 @@ The picture holds the rust, the rain lines, the peeled paint and the earth.
 A detailed building fills the same place as the plain one, within 20 cm. Its floors, its doors and its free
 ways are at the same places. The game makes its walls and its ways from the plain one.
 
-These five have a name of their own, because each takes the place of several plain models or of a stretched one:
+These seven have a name of their own, because each takes the place of several plain models or of a stretched one:
 
 | Model | What it holds |
 |---|---|
 | `building-villa-yard` | The villa, the wall of its yard and the gate |
 | `building-villa-guarded` | The villa behind razor wire, with the booth of a guard |
 | `building-brick-villa`, `building-brick-villa-2` | The two brick houses with a veranda, their walls and their gates |
+| `building-terrace`, `building-terrace-2` | Two tables of a bar with their chairs, a parasol, and crates or a grill |
 | `building-yard-wall` | Two metres of wall. Use `--size 2048`, because it is small |
 
 The three `building-hill-house` models start 90 cm below the ground, at the foot of their foundation. The game
 puts them that much lower, so that their stones show where the hill falls away.
+
+The things on the terrace of a bar are models of their own. A hit sends them flying one by one. They are
+`prop-plastic-table`, `prop-chair-red`, `prop-chair-blue`, `prop-chair-white`, `prop-parasol-red`,
+`prop-parasol-green`, `prop-bottle-crates` and `prop-grill`. Use `--size 1024`. Each has at most 12,000 triangles,
+and about 1,000 in its light copy. While the terrace stands, the game shows `building-terrace` or `building-terrace-2`, which
+hold the same things together in one picture. Use `--size 2048`.
 
 The grain comes from the colour pictures of two photos of ambientCG, under CC0:
 [Concrete031](https://ambientcg.com/view?id=Concrete031) and
@@ -1021,6 +1073,9 @@ The grain comes from the colour pictures of two photos of ambientCG, under CC0:
 | Chairs, blocks, bricks and firewood | `furniture.py` |
 | What a shop sells | `goods.py` |
 | Pots, plates and food | `cooking.py` |
+| Walls of blocks, posts, slabs, bare steel and what builders leave behind | `masses.py` |
+| A tap, cans for water, stools, a line of washing, and the doors and windows of rooms to rent | `yard.py` |
+| The things on the terrace of a bar | `terrace.py` |
 | Walls around a yard, gates and the booth of a guard | `walls.py` |
 | A sign and its words | `signs.py` |
 | The colours | `looks.py` |
