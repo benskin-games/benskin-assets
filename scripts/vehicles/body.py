@@ -42,7 +42,7 @@ class Car:
     bars: int = 4
     # Bright, thick bars in the grille.
     chrome: bool = False
-    plates: tuple = ("LT 482 KB", 0.40, 0.70)
+    plates: tuple = ("BO 4827-K", 0.40, 0.70)
     mirrors: tuple = (-0.66, 0.90, 0.965)
     wipers: bool = True
     bumper: str = "plastic"

@@ -1,5 +1,5 @@
 length_m = 1.751
-triangles = 800
+triangles = 900
 texture = 64
 keep_colours = true  # the light and dark of each face
 texture_px = 64

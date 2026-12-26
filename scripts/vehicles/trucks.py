@@ -116,7 +116,7 @@ def truck(v):
         for foot, middle in ((0.36, 0.30), (-0.36, -0.42)):
             wiper(v, (glass(foot, 1.60) - 0.012, foot, 1.60), (glass(middle, 1.76) - 0.012, middle, 1.76), (-1, 0, 0.3), 0.34)
     steel_bumper(v, -3.42, 0.72, 1.02, 0.20)
-    plate(v, (-3.475, 0, 0.72), (-1, 0, 0), "NW 071 AC")
+    plate(v, (-3.475, 0, 0.72), (-1, 0, 0), "PM 0716-A")
     rails(v, -3.30, 3.30, 0.72)
     axle(v, -2.218, 0.50, 0.75)
     axle(v, 1.611, 0.50, 0.70)
@@ -124,7 +124,7 @@ def truck(v):
     flat_bed(v)
     cover(v)
     set_wheels(v, -2.218, 1.611, 0.905, 0.50, 0.24, "truck", double=0.05, rear_track=0.955)
-    tail(v, 3.34, 0.72, 0.86, "NW 071 AC")
+    tail(v, 3.34, 0.72, 0.86, "PM 0716-A")
 
 
 def steel_bumper(v, x, z, half, high, colour="charcoal", shade=1.35):
@@ -263,7 +263,7 @@ def tall_cab(v, x, foot, roof, half, wheel, words, sleeper=1.45):
 
 def dump_truck(v):
     """7 m long, with a heap of laterite."""
-    tall_cab(v, -3.38, 0.86, 2.74, 1.14, (-1.83, 0.594, 0.70), "LT 639 GH", sleeper=2.0)
+    tall_cab(v, -3.38, 0.86, 2.74, 1.14, (-1.83, 0.594, 0.70), "BO 6392-G", sleeper=2.0)
     rails(v, -3.0, 3.25, 0.82, 0.44, 0.20)
     axle(v, -1.83, 0.594, 0.9)
     axle(v, 1.905, 0.594, 0.8)
@@ -294,7 +294,7 @@ def dump_truck(v):
     for side in (1, -1):
         if v.detail:
             fender(v, (1.905, side * 0.93, 0.594), 0.635, 0.70, 20, 160, "charcoal", 1.2, 0.03, 0.04)
-    tail(v, 3.30, 0.80, 0.95, "LT 639 GH")
+    tail(v, 3.30, 0.80, 0.95, "BO 6392-G")
 
 
 def heap(front, rear, half, foot, tall, steps):
@@ -324,7 +324,7 @@ def heap(front, rear, half, foot, tall, steps):
 
 def tanker(v):
     """8.2 m long, with a round tank for fuel or water."""
-    tall_cab(v, -4.0, 0.80, 2.66, 1.13, (-2.601, 0.521, 0.63), "OU 104 KA", sleeper=1.82)
+    tall_cab(v, -4.0, 0.80, 2.66, 1.13, (-2.601, 0.521, 0.63), "GF 1048-K", sleeper=1.82)
     rails(v, -3.6, 3.95, 0.82, 0.44, 0.20)
     axle(v, -2.601, 0.521, 0.9)
     axle(v, 1.835, 0.521, 0.8)
@@ -371,4 +371,4 @@ def tanker(v):
         v.kit.box((3.95, 0, 0.58), (0.10, 2.10, 0.14), "charcoal", 1.35, cut=0.03)
         v.kit.small(v.kit.box, (3.90, -0.44, 0.70), (0.08, 0.08, 0.22), "charcoal", 1.2)
         v.kit.small(v.kit.box, (3.90, 0.44, 0.70), (0.08, 0.08, 0.22), "charcoal", 1.2)
-    tail(v, 4.00, 0.80, 0.95, "OU 104 KA")
+    tail(v, 4.00, 0.80, 0.95, "GF 1048-K")

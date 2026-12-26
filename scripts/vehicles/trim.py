@@ -9,6 +9,8 @@ from vehicles.model import HEADLAMP
 
 AHEAD = Vector((-1, 0, 0))
 UP = Vector((0, 0, 1))
+# The share of a number plate that shows the letters of the region.
+REGION = 0.31
 
 
 def wheel(v, name, at, radius, wide, side, rim=0.62, holes=8, colour="sheet_metal", kind="steel", double=0.0):
@@ -154,20 +156,30 @@ def wiper(v, foot, tip, lift, long=0.42):
             v.kit.tube([tip - way * long / 2, tip + way * long / 2], 0.006, "charcoal", 0.8, sides=v.pick(3, 3, 6))
 
 
-def plate(v, at, way, words, size=(0.46, 0.11), colour="ripe_plantain"):
-    """A number plate on its holder. Its letters are part of the picture."""
+def plate(v, at, way, words, size=(0.46, 0.11)):
+    """A number plate on its holder: the two letters of the region on dark blue, then the number on cream."""
     if not v.detail:
         return
+    from vehicles.letters import letters
+
     at, way = Vector(at), Vector(way).normalized()
     across = UP.cross(way).normalized()
     up = way.cross(across)
-    with v.kit.on("body"):
-        for grown, deep, look in ((0.012, 0.0, ("charcoal", 1.2)), (0.0, 0.004, (colour, 1.0))) if v.is_fine else ((0.0, 0.004, (colour, 1.0)),):
-            corners = [(x * (size[0] / 2 + grown), z * (size[1] / 2 + grown)) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-            v.kit.loft([[at + across * x + up * z + way * (deep + d) for x, z in corners] for d in (-0.012, 0.006)], *look)
-        from vehicles.letters import letters
+    left, right, half = -size[0] / 2, size[0] / 2, size[1] / 2
+    split = left + size[0] * REGION
+    region, number = words.split(" ")
 
-        letters(v, words, at + way * 0.0102, across, up, size[1] * 0.62, "charcoal")
+    def field(start, end, grown, deep, *look):
+        corners = [(start, -half - grown), (end, -half - grown), (end, half + grown), (start, half + grown)]
+        v.kit.loft([[at + across * x + up * z + way * (deep + d) for x, z in corners] for d in (-0.012, 0.006)], *look)
+
+    with v.kit.on("body"):
+        if v.is_fine:
+            field(left - 0.012, right + 0.012, 0.012, 0.0, "charcoal", 1.2)
+        field(left, split, 0.0, 0.004, "sky_night")
+        field(split, right, 0.0, 0.004, "wall_cream")
+        for some, start, end, colour in ((region, left, split, "ripe_plantain"), (number, split, right, "charcoal")):
+            letters(v, some, at + way * 0.0102 + across * (start + end) / 2, across, up, size[1] * 0.58, colour, round=2)
 
 
 def rack(v, box, legs, bars=6, colour="charcoal", shade=1.1, high=0.15, thick=0.012):
