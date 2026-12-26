@@ -18,9 +18,9 @@ def shapes(words, high, round=3):
     return found
 
 
-def letters(v, words, at, across, up, high, colour, shade=1.0):
+def letters(v, words, at, across, up, high, colour, shade=1.0, round=1):
     """Puts words on a small thing, as faces that lie right on it."""
-    for corners in shapes(words, high, 3 if v.is_fine else 1):
+    for corners in shapes(words, high, 3 if v.is_fine else round):
         verts = [v.kit.mesh.verts.new(Vector(at) + across * x + up * y) for x, y in corners]
         face = v.kit.mesh.faces.new(verts)
         face.normal_update()
