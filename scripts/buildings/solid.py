@@ -11,7 +11,20 @@ from mathutils import Matrix, Vector
 
 PALETTE = Path(__file__).parents[2] / "style" / "palette.toml"
 # What a face is made of: the surface gives each of them its own wear.
-MATERIALS = ("plaster", "concrete", "sheet", "wood", "paint", "iron", "glass", "cloth", "plain", "earth")
+MATERIALS = (
+    "plaster",
+    "concrete",
+    "sheet",
+    "wood",
+    "paint",
+    "iron",
+    "glass",
+    "cloth",
+    "plain",
+    "earth",
+    "blocks",
+    "canvas",
+)
 
 
 def colours():
@@ -160,6 +173,8 @@ class Solid:
         faces += front
         bmesh.ops.delete(self.mesh, geom=[v for row in rows for v in row.values() if not v.link_faces], context="VERTS")
         self.close(faces, look, tone)
+        if not round_:
+            return
         rims = [e for face in front for e in face.edges if sum(f in front for f in e.link_faces) == 1]
         made = bmesh.ops.bevel(self.mesh, geom=rims, offset=round_, segments=2, affect="EDGES", profile=0.5)
         self.paint(whole(made["verts"][0]), look, tone)

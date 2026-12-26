@@ -1038,14 +1038,21 @@ The picture holds the rust, the rain lines, the peeled paint and the earth.
 A detailed building fills the same place as the plain one, within 20 cm. Its floors, its doors and its free
 ways are at the same places. The game makes its walls and its ways from the plain one.
 
-These five have a name of their own, because each takes the place of several plain models or of a stretched one:
+These seven have a name of their own, because each takes the place of several plain models or of a stretched one:
 
 | Model | What it holds |
 |---|---|
 | `building-villa-yard` | The villa, the wall of its yard and the gate |
 | `building-villa-guarded` | The villa behind razor wire, with the booth of a guard |
 | `building-brick-villa`, `building-brick-villa-2` | The two brick houses with a veranda, their walls and their gates |
+| `building-terrace`, `building-terrace-2` | Two tables of a bar with their chairs, a parasol, and crates or a grill |
 | `building-yard-wall` | Two metres of wall. Use `--size 2048`, because it is small |
+
+The things on the terrace of a bar are models of their own. A hit sends them flying one by one. They are
+`prop-plastic-table`, `prop-chair-red`, `prop-chair-blue`, `prop-chair-white`, `prop-parasol-red`,
+`prop-parasol-green`, `prop-bottle-crates` and `prop-grill`. Use `--size 1024`. Each has at most 12,000 triangles,
+and about 1,000 in its light copy. While the terrace stands, the game shows `building-terrace` or `building-terrace-2`, which
+hold the same things together in one picture. Use `--size 2048`.
 
 The grain comes from the colour pictures of two photos of ambientCG, under CC0:
 [Concrete031](https://ambientcg.com/view?id=Concrete031) and
@@ -1062,6 +1069,9 @@ The grain comes from the colour pictures of two photos of ambientCG, under CC0:
 | Chairs, blocks, bricks and firewood | `furniture.py` |
 | What a shop sells | `goods.py` |
 | Pots, plates and food | `cooking.py` |
+| Walls of blocks, posts, slabs, bare steel and what builders leave behind | `masses.py` |
+| A tap, cans for water, stools, a line of washing, and the doors and windows of rooms to rent | `yard.py` |
+| The things on the terrace of a bar | `terrace.py` |
 | Walls around a yard, gates and the booth of a guard | `walls.py` |
 | A sign and its words | `signs.py` |
 | The colours | `looks.py` |
