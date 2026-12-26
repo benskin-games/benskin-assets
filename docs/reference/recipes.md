@@ -171,6 +171,9 @@ skeleton, its shape and the colours of its texture.
 | `skeleton` | `person`, `four-legs` or `bird`. `person` when it is absent |
 | `stance` | `open` for the men and the boys: see [The open stance](#the-open-stance). `as-made` when it is absent |
 | `light` | The most triangles of a second file, `<model>-light.glb`, for the slowest phones. It has the same bones, clips and texture layout, so the coats fit it too. A finger that is a piece of its own keeps all its triangles |
+| `fine` | The most triangles of a third file, `<model>-fine.glb`, for strong computers: see [The fine copy of a person](#the-fine-copy-of-a-person) |
+| `hair` | Coils on the hair of the fine copy: `short`, `coils` or `afro` |
+| `earrings` | Golden earrings on the fine copy: `studs`, `drops`, `hoops` or `large-hoops` |
 | `coats` | More textures for the same mesh. `black` is `models/<model>-black.png`, with 2048 pixels and the layout of the GLB |
 | `[clips]` | The movements to keep, by their name in the source file |
 
@@ -264,6 +267,52 @@ has a new texture layout, so every coat is made again.
 A service that makes a shape from a picture of an old animal copies its flat facets.
 `scripts/round_animal.py -- BEFORE.glb SHAPE.glb AFTER.glb` smooths them away and keeps the pose. Then
 the service paints the round shape, and `bake_body.py` does the rest.
+
+### The fine copy of a person
+
+A person has up to three files in `models/clean/`. All have the same skeleton and the same layout of the
+picture, so the game changes one for another while the person moves.
+
+| File | Triangles | What it holds |
+|---|---|---|
+| `<model>-light.glb` | `light` | The shape, for the slowest phones. Its fingers do not bend |
+| `<model>.glb` | `triangles` | The shape, the clips and the name of the small texture |
+| `<model>-fine.glb` | `fine` | The shape alone, for a strong computer that shows the person from near |
+
+`models/<model>-fine.glb` is its source. `scripts/finer_body.py` makes it from the detailed model that
+`bake_body.py` used:
+
+    blender --background --python scripts/finer_body.py -- BODY.glb DETAILED.glb AFTER.glb --triangles 24000
+
+BODY is `models/<model>.glb`. The script gives the detailed model the layout of BODY, so the picture and
+every coat fit. It copies how the light falls on the detailed model, so each fold still shows.
+
+The driver has no detailed model. `scripts/rounder_body.py -- BODY.glb AFTER.glb` rounds off his own shape
+and adds no detail.
+
+### The hair and the earrings
+
+The picture of a person shows the hair as a smooth cap. With `hair`, `just meshes` covers it with small
+coils, which add about 6,000 to 15,000 triangles to those of `fine`. Each coil takes the colour of the cap
+below it, so every coat fits. The run fails when the crown and the cheeks have the same colour.
+Someone with braids, a hat or a scarf needs no `hair`: their fine copy already has the shape.
+
+`earrings` hang from the lowest place of each ear. An ear below a scarf or a cap has none.
+
+### The fingers
+
+The skeleton of Mixamo ends at the hand. `just meshes` finds the fingers of a person with `fine`, and
+gives each three bones, such as `mixamorig:LeftHandIndex1`. It then lays them in every pose of a clip:
+
+| Hand | Clips |
+|---|---|
+| Loose | `stand`, `wait`, `walk`, `catch_breath`, `sit`, `ride` and each clip without another hand |
+| Closed | `run`, `run_tired`, `anger` |
+| Around a thing | `push`, `repair`, and each clip that ends with `_carry` |
+| Right hand open, left hand loose | `wave`, `stop_order`, `sit_order`, `stand_arm_up`, `walk_arm_up` |
+
+The bones of the fingers come last in the file, so the light copy fits the same skeleton. The driver and
+the riders keep the fingers of their source files.
 
 ### The open stance
 
