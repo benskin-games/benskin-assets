@@ -1,6 +1,7 @@
 """Tests of scripts/build_buildings.py. They run inside Blender."""
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -14,6 +15,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from buildings import BUILDINGS, build, surface
 from buildings.light import light_copy
 from buildings.solid import Solid
+from small_files import read_glb
 
 # The most triangles of a building, and of a house with the wall and the gate of its yard.
 MOST_TRIANGLES, MOST_WITH_A_YARD = 75_000, 100_000
@@ -115,6 +117,31 @@ class Shapes(unittest.TestCase):
         light = light_copy(whole, 5_000)
         left, had = (sum(face.area for face in thing.data.polygons) for thing in (light, whole))
         self.assertGreater(left / had, 0.7)
+
+    def test_the_large_picture_goes_in_a_file_of_its_own(self):
+        """The game would unpack the pictures of all models at once, and take too much memory."""
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        bpy.ops.mesh.primitive_cube_add()
+        cube, picture = bpy.context.object, bpy.data.images.new("cube", 2048, 2048)
+        picture.pixels.foreach_set(np.tile(np.float32((0.6, 0.3, 0.1, 1.0)), 2048 * 2048))
+        picture.pack()
+        cube.data.materials.append(surface.shown("cube", picture))
+        with tempfile.TemporaryDirectory() as folder:
+            model = Path(folder) / "cube-fine.glb"
+            surface.write(cube, model)
+            before = read_glb(model)
+            surface.apart(model)
+            large = model.with_suffix(".jpg").read_bytes()
+            self.assertIn(large, bytes(before[1]))
+            # Once more changes nothing.
+            surface.apart(model)
+            self.assertEqual(model.with_suffix(".jpg").read_bytes(), large)
+            self.assertEqual(len(list(Path(folder).iterdir())), 2)
+            bpy.ops.wm.read_factory_settings(use_empty=True)
+            bpy.ops.import_scene.gltf(filepath=str(model))
+            self.assertEqual([tuple(it.size) for it in bpy.data.images if it.size[0]], [(1024, 1024)])
+            (again,) = [thing for thing in bpy.data.objects if thing.type == "MESH"]
+            self.assertEqual(len(again.data.polygons), 12)
 
 
 if __name__ == "__main__":
