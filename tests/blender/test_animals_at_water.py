@@ -38,8 +38,8 @@ class AnimalsAtWater(unittest.TestCase):
     def play(self, model, clip, step=5):
         """Yields the skeleton, the places of the points and the points of the head, for some poses."""
         skeleton, body, actions = load_character(self.clean / f"{model}.glb", "four-legs")
-        head = body.vertex_groups["head"].index
-        of_head = [any(g.group == head and g.weight > 0.5 for g in vert.groups) for vert in body.data.vertices]
+        muzzle = {body.vertex_groups[name].index for name in ("head", "jaw")}
+        of_head = [sum(g.weight for g in vert.groups if g.group in muzzle) > 0.5 for vert in body.data.vertices]
         last = round(actions[clip].frame_range[1])
         for pose in read_poses(skeleton, actions[clip], 0, last)[::step]:
             joints_of(skeleton, pose)

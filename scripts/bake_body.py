@@ -23,7 +23,7 @@ SIZE = 2048
 # How far the detailed surface may be from the light one, in shares of the height.
 REACH = 0.006
 # The bones of the face and the hands, and how much sharper they are than the rest.
-FINE_BONES = ("Head", "Hand", "head")
+FINE_BONES = ("Head", "Hand", "head", "jaw", "lid.L", "lid.R")
 SHARPER = {"person": 1.7, "animal": 1.4}
 # The share of the triangles that they keep, and how many times to try for it.
 FINE_SHARE, TRIES = {"person": 0.4, "animal": 0.3}, 7
