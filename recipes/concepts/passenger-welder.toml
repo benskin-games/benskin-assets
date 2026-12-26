@@ -1,0 +1,16 @@
+series = "passenger"
+status = "draft"
+version = 0
+
+subject = "A welder, about 35 years old. Blue overalls with small burnt holes, dark goggles on his forehead and black work shoes. Empty hands. This is a picture of the model."
+style = "Realistic 3D game model, natural colours, wear and dirt, no text, no logo."
+colours = ["cloth_blue", "charcoal"]
+
+[provider]
+name = "meshy"
+api = "text-to-3d"
+model = "latest"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

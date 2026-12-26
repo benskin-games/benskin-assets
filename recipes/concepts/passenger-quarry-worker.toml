@@ -1,0 +1,16 @@
+series = "passenger"
+status = "draft"
+version = 0
+
+subject = "A man who breaks stones, about 55 years old, with a grey beard. Torn yellow T-shirt, red cloth around his head, dusty trousers with knee pads and sandals. Empty hands. This is a picture of the model."
+style = "Realistic 3D game model, natural colours, wear and dirt, no text, no logo."
+colours = ["ripe_plantain", "bike_red", "laterite_wet"]
+
+[provider]
+name = "meshy"
+api = "text-to-3d"
+model = "latest"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

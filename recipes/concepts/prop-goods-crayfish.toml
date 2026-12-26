@@ -1,0 +1,16 @@
+series = "prop"
+status = "draft"
+version = 0
+
+subject = "An open sack of dried crayfish with a measuring tin on top. This is a picture of the model."
+style = "Realistic 3D game model, natural colours, wear and dirt, no text, no logo."
+colours = ["laterite_dust", "sheet_metal"]
+
+[provider]
+name = "meshy"
+api = "text-to-3d"
+model = "latest"
+
+[licence]
+output = "CC-BY-4.0"
+references = []

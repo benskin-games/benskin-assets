@@ -1,0 +1,16 @@
+series = "passenger"
+status = "draft"
+version = 0
+
+subject = "A docker of the port, a strong man about 55 years old with a short grey beard. Orange work shirt, a towel on his shoulder, wide grey trousers and brown boots. Empty hands. This is a picture of the model."
+style = "Realistic 3D game model, natural colours, wear and dirt, no text, no logo."
+colours = ["laterite_dust", "sheet_metal", "laterite_wet"]
+
+[provider]
+name = "meshy"
+api = "text-to-3d"
+model = "latest"
+
+[licence]
+output = "CC-BY-4.0"
+references = []
