@@ -1,6 +1,6 @@
 # The one picture that every model of the port wears. It has a file for computers, one for phones and
 # one for the light level: materials/port-2048.png, -1024 and -256.
-about = "Bands of old paint in many colours, sheets, concrete, plaster, bark, wood and sacks, made from photos. Each band repeats from left to right. The rain on a painted side runs down from the upper row of its band. The stripes, the ends of the trunks and the signs are drawn by a script. The names on the containers are invented."
+about = "Bands of old paint in many colours, sheets, concrete, plaster, bark, wood and sacks, made from photos. Each band repeats from left to right. The rain on a painted side runs down from the upper row of its band. The stripes, the ends of the trunks and the signs are drawn by a script. The names on the containers are invented, and none is a real company, place or people."
 pixels_per_metre = 300  # at 2048 pixels
 licence = "CC0-1.0"
 terms = ["https://polyhaven.com/license"]
