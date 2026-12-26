@@ -1,6 +1,8 @@
 """Builds the detailed buildings from shapes. Runs inside Blender.
 
 `blender -b -P scripts/build_buildings.py -- --out DIR [--size 4096] [--plain] NAME...`
+
+Writes `NAME-fine.glb` with its picture, and `NAME-fine-light.glb`, the light copy for afar.
 """
 
 import argparse

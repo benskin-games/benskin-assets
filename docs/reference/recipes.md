@@ -901,13 +901,18 @@ To change a vehicle:
 made them, so they cost no credits. Only strong computers show them. All others keep the plain
 model `models/<name>.glb`.
 
-The script writes `<name>-fine.glb` and its picture, 4096 pixels wide, to the folder after `--out`. `--plain`
-gives colours without wear in seconds, to judge the shapes. The picture holds the rust, the rain
-lines, the peeled paint and the earth.
+The script writes two files to the folder after `--out`. `--plain` gives colours without wear in seconds, to
+judge the shapes.
+
+| File | Holds | Most triangles |
+|---|---|---|
+| `<name>-fine.glb` | Every small part, and a picture 4096 pixels wide | 75,000 |
+| `<name>-fine-light.glb` | What shows from 45 metres away. It has no picture: the game gives it the one of the whole model | 9,000 |
+
+The picture holds the rust, the rain lines, the peeled paint and the earth.
 
 A detailed building fills the same place as the plain one, within 20 cm. Its floors, its doors and its free
-ways are at the same places. The game makes its walls and its ways from the plain one. It has 75,000 triangles
-at most.
+ways are at the same places. The game makes its walls and its ways from the plain one.
 
 The grain comes from the colour pictures of two photos of ambientCG, under CC0:
 [Concrete031](https://ambientcg.com/view?id=Concrete031) and
@@ -927,3 +932,4 @@ The grain comes from the colour pictures of two photos of ambientCG, under CC0:
 | A sign and its words | `signs.py` |
 | The colours | `looks.py` |
 | Rust, dirt, cracks and peeled paint | `wear.py` |
+| What the light copy leaves out | `light.py` |

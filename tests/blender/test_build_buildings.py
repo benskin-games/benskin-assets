@@ -11,7 +11,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 from mesh_helpers import ROOT
 
 sys.path.insert(0, str(ROOT / "scripts"))
-from buildings import BUILDINGS, build
+from buildings import BUILDINGS, build, surface
+from buildings.light import light_copy
 from buildings.solid import Solid
 
 MOST_TRIANGLES = 75_000
@@ -55,6 +56,21 @@ class Shapes(unittest.TestCase):
     def test_no_shape_has_a_hole(self):
         for name, mesh in self.solids.items():
             self.assertEqual(sum(edge.is_boundary for edge in mesh.edges), 0, name)
+
+    def test_a_light_copy_keeps_the_outline_and_the_layout_of_the_picture(self):
+        """The game shows it from 45 metres away, with the picture of the whole model."""
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        solid = Solid()
+        build("building-shop-row", solid)
+        whole = surface.to_thing(solid, "building-shop-row")
+        whole.data.uv_layers.new(name="picture")
+        light = light_copy(whole, surface.MOST_WHEN_LIGHT)
+        self.assertLessEqual(len(light.data.polygons), surface.MOST_WHEN_LIGHT)
+        self.assertIn("picture", light.data.uv_layers)
+        corners = [np.array([v.co for v in thing.data.vertices]) for thing in (whole, light)]
+        for side in (np.min, np.max):
+            far_off = np.abs(side(corners[0], 0) - side(corners[1], 0)).max()
+            self.assertLess(far_off, 0.1)
 
 
 if __name__ == "__main__":

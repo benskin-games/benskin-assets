@@ -5,8 +5,12 @@ import bpy
 import numpy as np
 
 from .layout import groups, lay_out
+from .light import light_copy
 from .solid import MATERIALS
 from .wear import material
+
+# The most triangles of a light copy. The whole model shows up to 45 metres away.
+MOST_WHEN_LIGHT = 9_000
 
 
 def ways_of(mesh):
@@ -89,6 +93,13 @@ def finish(solid, name, folder, pixels, plain):
     bake(thing, name, folder, pixels)
     for attribute in ("colour", "material", "own", "along"):
         thing.data.attributes.remove(thing.data.attributes[attribute])
+    write(thing, folder / f"{name}-fine.glb")
+    # The game takes the picture from the whole model.
+    write(light_copy(thing, MOST_WHEN_LIGHT), folder / f"{name}-fine-light.glb", export_image_format="NONE")
+
+
+def write(thing, path, **options):
     bpy.ops.object.select_all(action="DESELECT")
     thing.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=str(folder / f"{name}-fine.glb"), use_selection=True, export_apply=True)
+    options = {"export_image_format": "JPEG", "export_jpeg_quality": 92, **options}
+    bpy.ops.export_scene.gltf(filepath=str(path), use_selection=True, export_apply=True, **options)
