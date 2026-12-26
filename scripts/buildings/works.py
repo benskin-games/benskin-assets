@@ -198,7 +198,7 @@ def ridged(s, it, sheets, wide=1.06, pitch=0.265):
         roofs.Slope(x, (it.y[1] + it.over, it.eaves), (it.ridge, it.top)),
     ]
     for slope in slopes:
-        roofs.sheets(s, slope, wide, max(2, round(slope.long / 2.9)), pitch, 0.022, 3, look=sheets)
+        roofs.sheets(s, slope, wide, max(2, round(slope.long / 2.9)), pitch, 0.022, 3, look=sheets, by_chance=True)
         roofs.timber(s, slope, 2.4, 4)
         for way in (-1, 1):
             edge = [

@@ -105,6 +105,17 @@ class Shapes(unittest.TestCase):
             far_off = np.abs(side(corners[0], 0) - side(corners[1], 0)).max()
             self.assertLess(far_off, 0.1)
 
+    def test_a_light_copy_loses_no_roof_and_no_wall(self):
+        """Few triangles are left for each patch of the picture here. A roof once got dark holes that way."""
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        solid = Solid()
+        build("building-brick-villa", solid)
+        whole = surface.to_thing(solid, "building-brick-villa")
+        surface.lay_out(whole, 1024)
+        light = light_copy(whole, 5_000)
+        left, had = (sum(face.area for face in thing.data.polygons) for thing in (light, whole))
+        self.assertGreater(left / had, 0.7)
+
 
 if __name__ == "__main__":
     unittest.main(argv=["test_build_buildings"], verbosity=2)

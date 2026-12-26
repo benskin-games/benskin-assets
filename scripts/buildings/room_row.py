@@ -181,7 +181,7 @@ def back(s, kind):
 
 def roof(s, kind):
     slope = roofs.Slope(kind.roof, (EAVES, kind.low), (RIDGE, kind.high))
-    roofs.sheets(s, slope, steps=4, look=kind.sheets, in_turn=True)
+    roofs.sheets(s, slope, steps=4, look=kind.sheets)
     roofs.timber(s, slope, every=1.35, purlins=4)
     roofs.nails(s, slope, (0.14, slope.long * 0.5, slope.long - 0.16), 0.56)
     x0, x1 = kind.roof

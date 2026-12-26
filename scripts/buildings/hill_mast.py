@@ -237,7 +237,7 @@ def hut(s):
         roofs.Slope((-4.24, -1.86), (3.64, 3.02), (2.0, 3.44)),
     ]
     for slope in slopes:
-        roofs.sheets(s, slope, courses=1, look=[looks.ZINC, looks.ZINC, looks.RED_SHEET])
+        roofs.sheets(s, slope, courses=1, look=[looks.ZINC, looks.ZINC, looks.RED_SHEET], by_chance=True)
         roofs.timber(s, slope, 0.7)
         roofs.nails(s, slope, (0.14, 0.85, 1.5))
     roofs.ridge(s, (-4.25, -1.85), 2.0, 3.46, (0.26, 0.26))

@@ -32,7 +32,7 @@ def hall(s):
             x = -10.5 + 21 * i / 8
             s.box((x - 0.03, x + 0.03), sorted((y + way * 0.70, y + way * 0.86)), (low, high + 0.03), works.BLUE, 0, 0)
         slope = roofs.Slope((-10.9, 10.9), (y + way * 1.15, high + 0.02), (y, high + 0.40))
-        roofs.sheets(s, slope, 1.6, 1, 0.265, 0.02, 3, look=works.SHEETS)
+        roofs.sheets(s, slope, 1.6, 1, 0.265, 0.02, 3, look=works.SHEETS, by_chance=True)
     roofs.ridge(s, (-10.9, 10.9), y, high + 0.42, (0.33, 0.33), 0.2, 3.0)
 
 
@@ -180,7 +180,7 @@ def office(s):
     }
     civic.hull(s, x, y, (0.12, 3.24), looks.CREAM, found, looks.BLUE_BASE, 0.85)
     slope = roofs.Slope((-3.5, 3.5), (-9.75, 3.24), (-5.0, 4.0))
-    roofs.sheets(s, slope, 1.0, 2, 0.2, 0.02, 4, look=works.SHEETS)
+    roofs.sheets(s, slope, 1.0, 2, 0.2, 0.02, 4, look=works.SHEETS, by_chance=True)
     roofs.timber(s, slope, 1.4, 4)
     s.box((-3.05, 3.05), (-5.56, -5.42), (3.2, 3.86), looks.CREAM, 0, 0)
     for e in (-3.03, 3.03):

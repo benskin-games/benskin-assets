@@ -51,7 +51,7 @@ def dryer(s):
             )
     for way in (-1, 1):
         slope = roofs.Slope((left - 0.35, split + 0.13), (way * (half + over), top - (half + over) * pitch), (0, top))
-        roofs.sheets(s, slope, 0.8, 1, 0.115, 0.016, 5, look=works.SHEETS)
+        roofs.sheets(s, slope, 0.8, 1, 0.115, 0.016, 5, look=works.SHEETS, by_chance=True)
         roofs.nails(s, slope, (0.2, slope.long - 0.2), 0.6)
     roofs.ridge(s, (left - 0.36, split + 0.13), 0, top + 0.02, (pitch, pitch), 0.16, 1.6)
     # The wooden rake that turns the beans.

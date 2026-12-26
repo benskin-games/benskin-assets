@@ -102,7 +102,7 @@ def cover(s, x, y, low, top, look, wide=0.92, pitch=0.18):
     """Two slopes of sheets with their purlins, nails, stones and the bent sheet on the ridge."""
     slopes = [roofs.Slope((-x, x), (way * y, low), (0, top)) for way in (-1, 1)]
     for slope in slopes:
-        roofs.sheets(s, slope, wide, 2, pitch, 0.018, 4, look=look)
+        roofs.sheets(s, slope, wide, 2, pitch, 0.018, 4, look=look, by_chance=True)
         for along in (0.3, slope.long * 0.5, slope.long - 0.4):
             s.tube([slope.at(-x + 0.1, along, -0.075), slope.at(x - 0.1, along, -0.075)], 0.036, looks.OLD_WOOD, 0, 7)
         roofs.nails(s, slope, (0.3, slope.long * 0.5, slope.long - 0.4), 0.8)

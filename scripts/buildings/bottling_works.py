@@ -49,14 +49,14 @@ def walls(s):
 def front(s):
     y = Y[0]
     slope = roofs.Slope((-10.2, -2.9), (y - 2.0, 4.05), (y - 0.16, 4.50))
-    roofs.sheets(s, slope, 1.0, 1, 0.25, 0.022, 3, look=works.SHEETS)
+    roofs.sheets(s, slope, 1.0, 1, 0.25, 0.022, 3, look=works.SHEETS, by_chance=True)
     for x in (-10.0, -6.55, -3.1):
         s.tube([(x, y - 0.1, 5.25), (x, y - 1.8, 4.12)], 0.028, looks.IRON, 0, 7)
         s.box((x - 0.035, x + 0.035), (y - 1.95, y - 0.1), (3.95, 4.02), looks.IRON, 0, 0.004)
     for d, z in ((-1.9, 4.0), (-0.3, 4.38)):
         s.box((-10.15, -2.95), (y + d - 0.03, y + d + 0.03), (z - 0.07, z), looks.IRON, 0, 0)
     small = roofs.Slope((0.5, 3.0), (y - 1.2, 2.72), (y - 0.02, 3.05))
-    roofs.sheets(s, small, 0.84, 1, 0.21, 0.02, 3, look=works.RED_SHEETS)
+    roofs.sheets(s, small, 0.84, 1, 0.21, 0.02, 3, look=works.RED_SHEETS, by_chance=True)
     for x in (0.62, 2.88):
         s.tube([(x, y - 0.02, 2.35), (x, y - 1.05, 2.74)], 0.022, looks.IRON, 0, 6)
     with s.at(moved(y=y - 0.17)):

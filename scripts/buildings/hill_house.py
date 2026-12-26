@@ -113,7 +113,7 @@ def roof(s, it, weights):
     x = (-it.half, it.half)
     slopes = [roofs.Slope(x, low, it.ridge) for low in it.eaves]
     for slope in slopes:
-        roofs.sheets(s, slope, courses=2, look=it.sheets)
+        roofs.sheets(s, slope, courses=2, look=it.sheets, by_chance=True)
         roofs.timber(s, slope, purlins=3)
         roofs.nails(s, slope, (0.14, slope.long * 0.5, slope.long - 0.16))
         for way in (-1, 1):

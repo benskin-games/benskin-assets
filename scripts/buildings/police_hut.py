@@ -57,7 +57,7 @@ def flag(s, x, y, top, wide=0.86, high=0.57):
 
 def roof(s):
     slope = roofs.Slope((-2.62, 1.92), (-2.15, 2.42), (2.15, 2.98))
-    roofs.sheets(s, slope, 0.76, 2, 0.115, 0.017, 6, look=works.SHEETS)
+    roofs.sheets(s, slope, 0.76, 2, 0.115, 0.017, 6, look=works.SHEETS, by_chance=True)
     roofs.timber(s, slope, 1.05, 4)
     roofs.nails(s, slope, (0.12, 1.5, 2.9, slope.long - 0.15), 0.5)
     roofs.weight(s, slope, -1.6, 3.2, "stone")

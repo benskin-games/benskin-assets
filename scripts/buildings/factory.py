@@ -74,7 +74,7 @@ def teeth(s):
         with s.at(turn):
             # Seen from here, the roof falls towards -y and its sheets lie side by side along x.
             slope = roofs.Slope((Y[0] - 0.12, Y[1] + 0.12), (-b + 0.05, HIGH + 0.08), (-a + 0.14, HIGH + RISE + 0.08))
-            roofs.sheets(s, slope, 1.08, 2, 0.27, 0.022, 3, look=works.SHEETS)
+            roofs.sheets(s, slope, 1.08, 2, 0.27, 0.022, 3, look=works.SHEETS, by_chance=True)
         s.tube(
             [
                 (b - 0.02 if i < 3 else b + 0.12, Y[0] - 0.1, HIGH + 0.05),

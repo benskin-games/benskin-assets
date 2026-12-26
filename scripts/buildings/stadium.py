@@ -150,7 +150,7 @@ def roof(s):
     """Sheets on beams that reach far over the seats."""
     y0, y1, z0, z1 = FIRST - 1.06, FRONT + 1.03, 9.72, 8.35
     slope = roofs.Slope((-HALF - 1.2, HALF + 1.2), (y1, z1), (y0, z0))
-    roofs.sheets(s, slope, 1.45, 4, 0.363, 0.030, 3, look=works.SHEETS)
+    roofs.sheets(s, slope, 1.45, 4, 0.363, 0.030, 3, look=works.SHEETS, by_chance=True)
 
     def at(y):
         return z1 + (z0 - z1) * (y1 - y) / (y1 - y0) - 0.06

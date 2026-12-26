@@ -251,7 +251,7 @@ def roof(s, it):
         roofs.Slope(x, (drop, TOP - 0.32), (FRONT + 0.08, TOP - 0.01)),
     ]
     for i, slope in enumerate(slopes):
-        roofs.sheets(s, slope, courses=2 if i < 2 else 1, look=it.sheets)
+        roofs.sheets(s, slope, courses=2 if i < 2 else 1, look=it.sheets, by_chance=True)
         roofs.timber(s, slope, purlins=3 if i < 2 else 2)
         roofs.nails(s, slope, (0.14, slope.long * 0.5, slope.long - 0.16) if i < 2 else (0.13, slope.long - 0.24))
         for way in (-1, 1):

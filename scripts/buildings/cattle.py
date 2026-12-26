@@ -60,7 +60,7 @@ def shed(s):
         roofs.Slope((x[0] - 0.6, x[1] + 0.6), (way * (y[1] + 0.75), SHED.eaves), (0, SHED.top)) for way in (-1, 1)
     ]
     for slope in slopes:
-        roofs.sheets(s, slope, 0.98, 2, 0.14, 0.018, 4, look=works.SHEETS)
+        roofs.sheets(s, slope, 0.98, 2, 0.14, 0.018, 4, look=works.SHEETS, by_chance=True)
         for along in (0.25, 1.6, 2.9):
             pole(s, slope.at(-6.45, along, -0.08), slope.at(0.1, along, -0.08), 0.045)
             pole(s, slope.at(-0.1, along, -0.075), slope.at(6.45, along, -0.08), 0.045)

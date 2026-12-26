@@ -43,7 +43,7 @@ def canopy(s):
     """The roof over the dock, on beams that rest on posts."""
     y = LONG.y[0]
     slope = roofs.Slope((-11.2, 11.2), (y - 2.8, 4.75), (y - 0.02, 5.35))
-    roofs.sheets(s, slope, 1.0, 1, 0.25, 0.022, 3, look=works.SHEETS)
+    roofs.sheets(s, slope, 1.0, 1, 0.25, 0.022, 3, look=works.SHEETS, by_chance=True)
     for along in (0.3, 1.45, 2.55):
         ends = [slope.at(e, along, -0.06) for e in (-11.1, 11.1)]
         roofs.beam(s, *ends, slope.up.cross(ends[1] - ends[0]).normalized(), slope.up, 0.03, 0.05, works.STEEL)
