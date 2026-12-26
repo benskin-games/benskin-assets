@@ -94,6 +94,14 @@ class Kit:
         self.close(faces)
         return faces
 
+    def sheet(self, outline, way, colour, shade=1.0):
+        """One flat face that looks along a way, on something that hides its back."""
+        face = self.mesh.faces.new([self.mesh.verts.new(p) for p in outline])
+        self.paint(face, colour, shade)
+        face.normal_update()
+        if face.normal.dot(way) < 0:
+            face.normal_flip()
+
     def tube(self, points, radius, colour, shade=1.0, sides=8, flat=1.0):
         """A tube along a line. `radius` may be a list, one for each point. `flat` squeezes its height."""
         points = [Vector(p) for p in points]
