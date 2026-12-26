@@ -11,6 +11,7 @@ BUILDINGS = {
     "building-eatery": ("eatery", "build"),
     "building-shop-container": ("container", "build"),
     "building-shop-row": ("shop_row", "build"),
+    "building-two-storey": ("two_storey", "build"),
     "building-tin-house": ("tin_house", "build"),
     "building-plank-house": ("plank_house", "build"),
     "building-plank-house-2": ("plank_house", "second"),

@@ -45,6 +45,8 @@ def light_copy(thing, most):
         fewer.use_collapse_triangulate = True
         with bpy.context.temp_override(object=copy, active_object=copy, selected_objects=[copy]):
             bpy.ops.object.modifier_apply(modifier="fewer")
+    # Joined faces may leave two of the same three corners.
+    copy.data.validate()
     copy.data.set_sharp_from_angle(angle=0.6)
     print("LIGHT", copy.name, len(thing.data.polygons), "to", left, "to", len(copy.data.polygons), "triangles")
     return copy

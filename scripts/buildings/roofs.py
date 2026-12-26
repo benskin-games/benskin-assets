@@ -5,6 +5,7 @@ import math
 from mathutils import Vector
 
 from . import looks
+from .solid import moved
 
 
 class Slope:
@@ -71,15 +72,22 @@ def nails(s, slope, rows, every=0.42):
     x0, x1 = slope.x
     for along in rows:
         for i in range(int((x1 - x0 - 0.3) / every) + 1):
-            at = slope.at(
-                x0 + 0.15 + every * i + s.random.uniform(-0.03, 0.03), along + s.random.uniform(-0.02, 0.02), 0.030
+            nail(
+                s,
+                slope,
+                x0 + 0.15 + every * i + s.random.uniform(-0.03, 0.03),
+                along + s.random.uniform(-0.02, 0.02),
             )
-            base = [
-                at + Vector((0.017 * math.cos(q), 0, 0)) + slope.way * 0.017 * math.sin(q)
-                for q in (0, 1.257, 2.513, 3.770, 5.027)
-            ]
-            tip = [at + (p - at) * 0.3 + slope.up * 0.010 for p in base]
-            s.loft([base, tip], looks.IRON, 12)
+
+
+def nail(s, slope, x, along):
+    at = slope.at(x, along, 0.030)
+    base = [
+        at + Vector((0.017 * math.cos(q), 0, 0)) + slope.way * 0.017 * math.sin(q)
+        for q in (0, 1.257, 2.513, 3.770, 5.027)
+    ]
+    tip = [at + (p - at) * 0.3 + slope.up * 0.010 for p in base]
+    s.loft([base, tip], looks.IRON, 12)
 
 
 def timber(s, slope, every=1.15, purlins=3, over=0.0):
@@ -213,3 +221,109 @@ def weight(s, slope, x, along, kind):
             ],
             looks.RUBBER,
         )
+
+
+class Hipped:
+    """A roof of four slopes of the same pitch, over x and y from its middle. Its ridge lies along x."""
+
+    def __init__(self, half_x, half_y, low, high):
+        self.half, self.low, self.high = (half_x, half_y), low, high
+        self.run, self.pitch = half_y, (high - low) / half_y
+
+    def sides(self):
+        """Each slope, the turn that brings it to the front, and how far up its sheets reach at x."""
+        for quarter in range(4):
+            wide, deep = self.half if quarter % 2 == 0 else self.half[::-1]
+            slope = Slope((-wide, wide), (-deep, self.low), (self.run - deep, self.high))
+
+            def reach(x, wide=wide, long=slope.long):
+                return max(0.03, long * min(1.0, (wide - abs(x)) / self.run))
+
+            yield quarter * math.pi / 2, slope, reach
+
+
+def hipped(s, roof, wide=0.84, pitch=0.12, deep=0.017, steps=4, overlap=2.6):
+    """The sheets of a hipped roof, cut along the hips, with their nails and the bent sheets over the edges."""
+    for turn, slope, reach in roof.sides():
+        with s.at(moved(turn=turn)):
+            count = round((slope.x[1] - slope.x[0]) / wide)
+            step = (slope.x[1] - slope.x[0]) / count
+            waves = max(3, round(step / pitch))
+            for i in range(count):
+                left, right = slope.x[0] + step * i - 0.02, slope.x[0] + step * (i + 1) + 0.035
+                xs = [
+                    min(max(left + (right - left) * j / (waves * steps), slope.x[0]), slope.x[1])
+                    for j in range(waves * steps + 1)
+                ]
+                top = max(reach(x) for x in xs)
+                cuts = [(0.0, min(top, overlap))] + ([(overlap - 0.16, top)] if top > overlap else [])
+                for course, (a, b) in enumerate(cuts):
+                    line = [j for j, x in enumerate(xs) if reach(x) > a + 0.02]
+                    if len(line) > 2 * steps:
+                        cut_sheet(s, slope, [(xs[j], j, reach(xs[j])) for j in line], a, b, course, i, steps, deep)
+            for along in (0.14, slope.long * 0.52):
+                for i in range(int((slope.x[1] - slope.x[0]) / 0.42)):
+                    x = slope.x[0] + 0.21 + 0.42 * i
+                    if reach(x) > along + 0.1:
+                        nail(s, slope, x, along)
+    end, apex = roof.half[0] - roof.run, Vector((0, 0, roof.high + 0.020))
+    for way in (-1, 1):
+        for side in (-1, 1):
+            foot = Vector((way * roof.half[0], side * roof.half[1], roof.low + 0.020))
+            cap(s, foot, apex + Vector((way * end, 0, 0)), roof.pitch / math.sqrt(2))
+    if end > 0.1:
+        cap(s, apex - Vector((end + 0.1, 0, -0.012)), apex + Vector((end + 0.1, 0, 0.012)), roof.pitch)
+
+
+def cut_sheet(s, slope, line, a, b, course, number, steps, deep, thick=0.005):
+    """One sheet between two lengths of its slope. `line` holds x, the number of the point and where the hip is."""
+    lift = 0.010 * course + 0.004 * (number % 2)
+    slip = s.random.uniform(-0.025, 0.025) if course == 0 else 0.0
+    rows = []
+    for t in (0.0, 1.0):
+        points = []
+        for x, j, most in line:
+            along = a + slip * (1 - t) + (max(min(b, most), a + 0.02) - a) * t
+            points.append((x, along, deep * math.cos(2 * math.pi * j / steps) + lift))
+        rows.append([slope.at(x, c, h + thick) for x, c, h in points] + [slope.at(x, c, h) for x, c, h in points[::-1]])
+    s.loft(rows, looks.ZINC, s.random.uniform(-6, 4))
+
+
+def cap(s, a, b, fall, reach=0.17, piece=1.9):
+    """Bent sheets over a hip or a ridge from a to b, in pieces that lie over each other."""
+    way = (b - a).normalized()
+    across = Vector((way.y, -way.x, 0)).normalized()
+    count = max(1, round((b - a).length / piece))
+    for i in range(count):
+        ends = a.lerp(b, i / count) - way * 0.03, a.lerp(b, (i + 1) / count) + way * 0.03
+        lift = 0.012 * (i % 2)
+        line = [
+            (-reach, -reach * fall),
+            (-0.05, 0.0),
+            (-0.025, 0.024),
+            (0.025, 0.024),
+            (0.05, 0.0),
+            (reach, -reach * fall),
+        ]
+        skin = line + [(e, h - 0.006) for e, h in line[::-1]]
+        s.loft(
+            [[p + across * e + Vector((0, 0, h + lift)) for e, h in skin] for p in ends], looks.ZINC, -7 + 6 * (i % 2)
+        )
+
+
+def soffit(s, half_x, half_y, inner, z, board=0.15):
+    """Boards that close a hipped roof from below, between its edge and the wall. `inner` holds x0, x1, y0, y1."""
+    for y0, y1 in ((-half_y, inner[2]), (inner[3], half_y)):
+        rows(s, (-half_x, half_x), (y0, y1), z, board, False)
+    for x0, x1 in ((-half_x, inner[0]), (inner[1], half_x)):
+        rows(s, (inner[2], inner[3]), (x0, x1), z, board, True)
+
+
+def rows(s, long, wide, z, board, turned):
+    count = max(1, round((wide[1] - wide[0]) / board))
+    step = (wide[1] - wide[0]) / count
+    for i in range(count):
+        across = (wide[0] + step * i + 0.003, wide[0] + step * (i + 1) - 0.003)
+        x, y = (across, long) if turned else (long, across)
+        d = s.random.uniform(-0.003, 0.003)
+        s.box(x, y, (z + d, z + d + 0.018), looks.OLD_WOOD, s.random.uniform(-7, 7), 0.003)
