@@ -22,6 +22,18 @@ class Slope:
         return Vector((x, 0, 0)) + self.low + self.way * along + self.up * out
 
 
+class Gable:
+    """The height of a side wall, just below the sheets. `way` is the side: 1 is to the right."""
+
+    def __init__(self, way, ridge, top, eaves):
+        self.way, self.ridge, self.top, self.eaves, self.bends = way, ridge, top, eaves, (way * ridge,)
+
+    def __call__(self, x):
+        y = self.way * x
+        out, low = self.eaves[0] if y < self.ridge else self.eaves[1]
+        return low + (self.top - low) * abs(y - out) / abs(self.ridge - out) - 0.03
+
+
 def sheets(s, slope, wide=0.84, courses=2, pitch=0.12, deep=0.017, steps=5, seed=1):
     """Rows of corrugated sheets. The upper row lies over the lower one, and each sheet over the one before it."""
     x0, x1 = slope.x

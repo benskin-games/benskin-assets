@@ -16,20 +16,6 @@ BASE = 0.86
 ACROSS = Vector((1, 0, 0))
 
 
-class Gable:
-    """The height of a side wall, just below the sheets. `way` is the side: 1 is to the right."""
-
-    bends = ()
-
-    def __init__(self, way):
-        self.way, self.bends = way, (way * RIDGE,)
-
-    def __call__(self, x):
-        y = self.way * x
-        out, low = EAVES[0] if y < RIDGE else EAVES[1]
-        return low + (TOP - low) * abs(y - out) / abs(RIDGE - out) - 0.03
-
-
 def floor(s):
     s.box((-WIDE - 0.02, WIDE + 0.02), (EDGE, BACK + 0.10), (0.0, FLOOR), looks.FLOOR, 0, 0.02, 2)
     for way in (-1, 1):
@@ -127,7 +113,7 @@ def sides(s):
                 (0, 0.16),
                 looks.CREAM,
                 [openings.hole(x, z, w, h) for x in middles],
-                Gable(way),
+                roofs.Gable(way, RIDGE, TOP, EAVES),
             )
             s.wall((ends[0] + 0.045, ends[1] - 0.045), (0.12, BASE), (-0.025, 0.05), looks.OXBLOOD, round_=0.012)
             for i, x in enumerate(middles):

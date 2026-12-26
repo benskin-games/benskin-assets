@@ -73,7 +73,7 @@ def bulb(s, x, y, z, up=0.35):
         )
 
 
-def meter(s, x, z):
+def meter(s, x, z, lead=0.62):
     """The meter for electricity, with its window, its fuse and the pipes of its cables."""
     s.box((x - 0.15, x + 0.15), (-0.030, 0.0), (z, z + 0.44), looks.WOOD, 6, 0.006)
     s.box((x - 0.085, x + 0.085), (-0.125, -0.028), (z + 0.17, z + 0.40), looks.WHITE, -6, 0.014, 2)
@@ -91,7 +91,7 @@ def meter(s, x, z):
             (x - 0.03, -0.045, z + 0.40),
             (x - 0.04, -0.028, z + 0.52),
             (x - 0.26, -0.022, z + 0.60),
-            (x - 0.62, -0.022, z + 0.61),
+            (x - lead, -0.022, z + 0.61),
         ],
         0.007,
         looks.RUBBER,
