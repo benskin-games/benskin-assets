@@ -33,6 +33,7 @@ TOGETHER = {
     "building-villa-guarded": yard("building-villa", "building-barbed-wall"),
     "building-brick-villa": yard("building-brick-hipped-house", "building-wall"),
     "building-brick-villa-2": yard("building-brick-hipped-house-2", "building-barbed-wall"),
+    "building-stadium": [("building-stadium-stand", 0, 0, 1), ("building-stadium-roof", 0, -0.36, 1)],
 }
 
 # The game puts blocks under the houses of the hill, down to this depth. A detailed one brings its own.

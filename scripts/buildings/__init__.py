@@ -49,6 +49,22 @@ BUILDINGS = {
     "building-warehouse-2": ("warehouse_gable", "build"),
     "building-factory": ("factory", "build"),
     "building-bottling-works": ("bottling_works", "build"),
+    "building-stadium": ("stadium", "stand"),
+    "building-stadium-terrace": ("stadium", "terrace"),
+    "building-stadium-gate": ("stadium_gate", "gate"),
+    "building-stadium-wall": ("stadium_gate", "wall"),
+    "building-stadium-wall-2": ("stadium_gate", "wall_with_words"),
+    "building-cattle-pen": ("cattle", "pen"),
+    "building-cattle-shed": ("cattle", "shed"),
+    "building-cattle-ramp": ("cattle", "ramp"),
+    "building-cocoa-dryer": ("crops", "cocoa"),
+    "building-banana-shed": ("crops", "bananas"),
+    "building-police-hut": ("police_hut", "build"),
+    "building-market-shed": ("market_shed", "hill"),
+    "building-market-shed-2": ("market_shed", "town"),
+    "building-monument-drums": ("statues", "drums"),
+    "building-zebu-statue": ("statues", "zebu"),
+    "building-monument-rider": ("rider", "build"),
 }
 
 
