@@ -40,3 +40,8 @@ WHITE_BOARD = (mixed(wall_cream=0.86, laterite_dust=0.10, sheet_metal=0.04), "pa
 PALE_WOOD = (mixed(laterite_dust=0.62, wall_cream=0.18, asphalt=0.20), "wood")
 EARTH_BRICK = (mixed(laterite=0.74, laterite_dust=0.18, laterite_wet=0.08), "earth")
 MORTAR = (mixed(laterite=0.44, laterite_dust=0.36, laterite_wet=0.20), "earth")
+YELLOW_WALL = (mixed(ripe_plantain=0.62, wall_cream=0.24, laterite_dust=0.14), "plaster")
+CARDBOARD = (mixed(laterite_dust=0.66, wall_cream=0.24, asphalt=0.10), "plain")
+ORANGE = (mixed(ripe_plantain=0.56, bike_red=0.44), "plain")
+TIN = (mixed(sheet_metal=0.86, asphalt=0.14), "plain")
+SACK = (mixed(wall_cream=0.86, laterite_dust=0.14), "cloth")

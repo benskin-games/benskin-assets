@@ -5,6 +5,11 @@ import importlib
 # For each model, the file of this folder that builds it, and the function in it.
 BUILDINGS = {
     "building-veranda": ("veranda", "build"),
+    "building-shop": ("shop", "build"),
+    "building-shop-planks": ("plank_shop", "build"),
+    "building-callbox": ("callbox", "build"),
+    "building-eatery": ("eatery", "build"),
+    "building-shop-container": ("container", "build"),
     "building-shop-row": ("shop_row", "build"),
     "building-tin-house": ("tin_house", "build"),
     "building-plank-house": ("plank_house", "build"),

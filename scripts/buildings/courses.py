@@ -122,3 +122,35 @@ def plank_leaf(s, w, h, look, ledges=(0.16, 0.84), planks=0.155):
                 s.box(
                     (way * e - 0.007, way * e + 0.007), (-0.046, -0.040), (h * t - 0.007, h * t + 0.007), looks.IRON, 9
                 )
+
+
+def upright(s, across, z, look, holes=(), top=None, wide=0.17, thick=0.024):
+    """Upright planks with thin gaps, side by side from across[0] to across[1]. `look` may be several, in turn."""
+    ends = sorted({*across, *(e for h in holes for e in h[:2] if across[0] < e < across[1])})
+    looks_ = look if isinstance(look, list) else [look]
+    number = 0
+    for a, b in zip(ends, ends[1:]):
+        count = max(1, round((b - a) / wide))
+        step = (b - a) / count
+        for i in range(count):
+            c, d = a + step * i + 0.0022, a + step * (i + 1) - 0.0022
+            mid, high = (c + d) / 2, z[1] if top is None else min(top(a + step * i), top(a + step * (i + 1)))
+            parts, low = [], z[0]
+            for hole in sorted((h for h in holes if h[0] < mid < h[1]), key=lambda h: h[2]):
+                parts.append((low, hole[2]))
+                low = hole[3]
+            parts.append((low, high))
+            out = s.random.uniform(-0.004, 0.004)
+            for e, f in parts:
+                if f - e > 0.03:
+                    s.box((c, d), (out, out + thick), (e, f), looks_[number % len(looks_)], 0, 0.004)
+                    for g in (e + 0.05, f - 0.05):
+                        s.box(
+                            (mid - 0.006, mid + 0.006),
+                            (out - 0.0025, out + 0.004),
+                            (g - 0.006, g + 0.006),
+                            looks.IRON,
+                            0,
+                            0,
+                        )
+            number += 1
