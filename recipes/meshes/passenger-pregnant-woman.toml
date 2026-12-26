@@ -1,5 +1,8 @@
 height_m = 1.64
 triangles = 6000
+fine = 24000
+hair = "afro"
+earrings = "drops"
 light = 2800
 texture = 512
 

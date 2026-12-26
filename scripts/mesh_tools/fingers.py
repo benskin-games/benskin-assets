@@ -23,6 +23,8 @@ KNUCKLES = dict(zip(FINGERS, (0.52, 0.52, 0.50, 0.47)))
 JOINTS = (0.0, 0.45, 0.73)
 # The thumb starts beside the wrist: how far along the hand, and how far to its side in shares of its width.
 THUMB_ROOT, THUMB_JOINTS = (0.17, 0.22), (0.0, 0.42, 0.72)
+# Points closer than this are one, in metres.
+SAME = 0.00001
 # Over which share of a finger a joint bends the skin.
 SOFT = 0.13
 # How far each joint is bent, in degrees: the first, the second and the last one of a finger, then the
@@ -106,8 +108,11 @@ class Hand:
         root = np.array([THUMB_ROOT[0] * self.length, middle + THUMB_ROOT[1] * 4 * self.gap, tip[2] * 0.5])
         return [root + (tip - root) * share for share in (*THUMB_JOINTS, 1.03)]
 
-    def shares(self, places):
-        """How much each point of the hand follows the hand itself, and each bone of each finger."""
+    def shares(self, places, edges):
+        """How much each point of the hand follows the hand itself, and each bone of each finger.
+
+        `edges` are the pairs of points that the skin joins.
+        """
         seen = self.seen(places)
         shares = {}
         # The thumb is what lies nearer to its line than to that of the index.
@@ -119,6 +124,12 @@ class Hand:
         thumb = smooth(1.15 * self.gap, 0.75 * self.gap, away) * smooth(-0.25 * self.gap, 0.35 * self.gap, index - away)
         beside = (seen[:, 1] - self.lines[0][0] - self.lines[0][1] * seen[:, 0]) / self.gap
         thumb = np.maximum(thumb, smooth(0.75, 1.0, beside) * smooth(0.3, 0.5, seen[:, 0] / self.length)) * smooth(0.0, 0.42, along)
+        # The tip of the thumb can lie as near to the index, but the skin does not go from it to the index.
+        others = np.flatnonzero((thumb < 0.5) & (seen[:, 0] > 0.5 * self.length))
+        for piece in pieces(others, edges):
+            around = edges[np.isin(edges, piece).any(axis=1)]
+            if seen[piece, 0].max() < 0.85 * self.tips["Index"] and thumb[around].max(initial=0) > 0.5:
+                thumb[piece] = 1
         for number, share in enumerate(chain(along, THUMB_JOINTS), 1):
             shares[f"Thumb{number}"] = thumb * share
         # Between the fingers the skin follows both, and beyond only its own.
@@ -133,6 +144,35 @@ class Hand:
             for number, share in enumerate(bent, 1):
                 shares[f"{name}{number}"] = (1 - thumb) * near * share
         return shares
+
+
+def pieces(points, edges):
+    """Splits these points into groups that the edges between them join."""
+    group = {point: point for point in points.tolist()}
+
+    def first(point):
+        while group[point] != point:
+            group[point] = point = group[group[point]]
+        return point
+
+    for one, other in edges.tolist():
+        if one in group and other in group:
+            group[first(one)] = first(other)
+    found = {}
+    for point in group:
+        found.setdefault(first(point), []).append(point)
+    return [np.array(piece) for piece in found.values()]
+
+
+def edges_of(body, places, mine):
+    """The edges between these points, by their number among them. A seam of the picture is no gap."""
+    _, one = np.unique(np.round(places[mine] / SAME), axis=0, return_inverse=True)
+    number = np.full(len(places), -1)
+    number[mine] = np.arange(len(mine))
+    edges = number[np.array([edge.vertices for edge in body.data.edges])]
+    order = np.argsort(one.reshape(-1), kind="stable")
+    twins = np.stack([order[:-1], order[1:]], axis=1)[np.diff(one.reshape(-1)[order]) == 0]
+    return np.concatenate([edges[(edges >= 0).all(axis=1)], twins])
 
 
 def chain(along, joints):
@@ -224,7 +264,7 @@ def finger_bones():
 def share_the_hand(skeleton, body, hand):
     places, before = weighted(skeleton, body, hand.group)
     mine = np.flatnonzero(before > 0)
-    shares = hand.shares(places[mine])
+    shares = hand.shares(places[mine], edges_of(body, places, mine))
     left = 1 - sum(shares.values())
     whole = body.vertex_groups[hand.group]
     for name, share in shares.items():

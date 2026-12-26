@@ -19,6 +19,7 @@ from mesh_tools.clips import clean_clip, write_clips
 from mesh_tools.colours import to_lab, to_srgb
 from mesh_tools.fewer import lighten
 from mesh_tools.fingers import add_fingers, close_hands, finger_bones, has_fingers
+from mesh_tools.hair import add_earrings, add_hair
 from mesh_tools.shape import Rejected
 from mesh_tools.skeleton import MOST_BONES, load_character
 from mesh_tools.stance import SIDES, open_stance, shoe_direction
@@ -65,16 +66,20 @@ def read_texture(image):
     return to_lab(pixels.reshape(ORIGINAL_SIZE, ORIGINAL_SIZE, -1)[..., :3].astype(float))
 
 
+def texture_of(body):
+    images = [node.image for node in body.data.materials[0].node_tree.nodes if node.type == "TEX_IMAGE" and node.image]
+    if len(images) != 1:
+        raise Rejected("expected one texture")
+    return images[0]
+
+
 def clean_texture(body, width, coats):
     """Fills the empty texels with the nearest colour, so that no small size mixes them in.
 
     Returns the texture of the file and that of each coat, which has the same layout, then the small
     copies of them.
     """
-    images = [node.image for node in body.data.materials[0].node_tree.nodes if node.type == "TEX_IMAGE" and node.image]
-    if len(images) != 1:
-        raise Rejected("expected one texture")
-    labs = [read_texture(image) for image in (images[0], *(bpy.data.images.load(str(coat)) for coat in coats))]
+    labs = [read_texture(image) for image in (texture_of(body), *(bpy.data.images.load(str(coat)) for coat in coats))]
     mesh = bmesh.new()
     mesh.from_mesh(body.data)
     bmesh.ops.triangulate(mesh, faces=mesh.faces)
@@ -98,12 +103,9 @@ def fine_copy(target):
 
 
 def load_fine(source, skeleton):
-    """Brings the fine body of `finer_body.py` onto the skeleton of the plain one."""
-    path = fine_copy(source)
-    if not path.is_file():
-        raise Rejected(f"the recipe has fine, and {path.name} is missing")
+    """Brings the body with more triangles onto the skeleton of the plain one."""
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=str(path), disable_bone_shape=True)
+    bpy.ops.import_scene.gltf(filepath=str(fine_copy(source)), disable_bone_shape=True)
     fresh = [thing for thing in bpy.data.objects if thing not in before]
     fine = next(thing for thing in fresh if thing.type == "MESH")
     fine.parent = skeleton
@@ -113,6 +115,12 @@ def load_fine(source, skeleton):
             bpy.data.objects.remove(thing)
     fine.data.materials.clear()
     return fine
+
+
+def dress_the_head(fine, look, recipe):
+    """Adds the coils of the hair and the earrings that the recipe names. Returns how many triangles they have."""
+    more = add_earrings(fine, look, recipe["earrings"]) if "earrings" in recipe else 0
+    return more + (add_hair(fine, look, recipe["hair"]) if "hair" in recipe else 0)
 
 
 def small_coat(target, coat):
@@ -138,6 +146,9 @@ def export(target, skeleton, body, texture=None, last_bones=()):
         export_animations=texture is not None,
         export_animation_mode="NLA_TRACKS",
         export_optimize_animation_size=True,
+        # The shade of the hair and the gold of the earrings.
+        export_vertex_color="ACTIVE",
+        export_active_vertex_color_when_no_material=True,
     )
     shrink_glb(target, texture and texture.name, last_bones)
 
@@ -146,7 +157,8 @@ def clean(source, target, recipe):
     width = recipe.get("texture", 512)
     if width not in (64, 128, 256, 512, TEXTURE_LIMIT):
         raise Rejected(f"a texture of {width} pixels: it must be a power of two from 64 to {TEXTURE_LIMIT}")
-    skeleton, body, actions = load_character(source, recipe.get("skeleton", "person"))
+    kind = recipe.get("skeleton", "person")
+    skeleton, body, actions = load_character(source, kind)
     skeleton.animation_data_clear()
     for bone in skeleton.pose.bones:
         bone.matrix_basis.identity()
@@ -155,6 +167,7 @@ def clean(source, target, recipe):
         if not path.is_file():
             raise Rejected(f"the coat {name} has no file {path.name}")
     triangles = check_body(skeleton, body, recipe)
+    look = read_texture(texture_of(body)) if {"hair", "earrings"} & recipe.keys() else None
     originals, small, span = clean_texture(body, width, coats.values())
     stance = recipe.get("stance", "as-made")
     if stance not in ("as-made", "open"):
@@ -182,13 +195,15 @@ def clean(source, target, recipe):
         body.data = whole
         body.data.name = source.stem
     fingers = []
-    if "fine" in recipe:
+    # `tests/test_fine_copies.py` finds a recipe without its file.
+    if "fine" in recipe and fine_copy(source).is_file():
         fine = load_fine(source, skeleton)
-        if recipe.get("skeleton", "person") == "person" and not has_fingers(skeleton):
+        if kind == "person" and not has_fingers(skeleton):
             hands = add_fingers(skeleton, [body, fine], fine)
             write_clips(skeleton, {name: close_hands(skeleton, hands, name, poses) for name, poses in clips.items()})
             fingers = finger_bones()
-        triangles = f"{check_body(skeleton, fine, recipe, 'fine')}, {triangles}"
+        detail = check_body(skeleton, fine, recipe, "fine") + dress_the_head(fine, look, recipe)
+        triangles = f"{detail}, {triangles}"
         export(fine_copy(target), skeleton, fine, last_bones=fingers)
         bpy.data.objects.remove(fine)
     export(target, skeleton, body, small_texture(target), fingers)

@@ -1,6 +1,8 @@
 # From the concept `crossing-adults`, without what the hands hold.
 height_m = 1.56
 triangles = 6000
+fine = 24000
+earrings = "studs"
 light = 2800
 texture = 512
 coats = ["night", "rust", "white"]  # other clothes and skin tones on the same mesh
