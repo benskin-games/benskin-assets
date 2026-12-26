@@ -11,6 +11,8 @@ from mesh_tools.skeleton import root_of
 BLEND = 6
 # How far a bone may jump where a loop starts again, in metres.
 JUMP = 0.02
+# A bone that moves more than this in a clip keeps its way, in metres: the shoulders of a dog that drinks slide.
+SLIDES = 0.001
 
 
 def read_poses(skeleton, action, first, last):
@@ -88,12 +90,14 @@ def clean_clip(skeleton, name, action, wanted):
 def write_clips(skeleton, clips):
     """Replaces every clip of the file by the clean ones, each in a track of its own."""
     root = root_of(skeleton)
+    metre = skeleton.matrix_world.to_scale()[0]
     skeleton.animation_data_clear()
     for action in list(bpy.data.actions):
         bpy.data.actions.remove(action)
     for name, poses in clips.items():
         skeleton.animation_data_create().action = bpy.data.actions.new(name)
         turns = {}
+        sliding = {bone_name for pose in poses for bone_name, (place, _) in pose.items() if place.length * metre > SLIDES}
         for frame, pose in enumerate(poses):
             for bone_name, (place, turn) in pose.items():
                 bone = skeleton.pose.bones[bone_name]
@@ -103,7 +107,7 @@ def write_clips(skeleton, clips):
                 turns[bone_name] = turn
                 bone.location, bone.rotation_quaternion = place, turn
                 bone.keyframe_insert("rotation_quaternion", frame=frame)
-                if bone_name == root:
+                if bone_name == root or bone_name in sliding:
                     bone.keyframe_insert("location", frame=frame)
         action = skeleton.animation_data.action
         track = skeleton.animation_data.nla_tracks.new()

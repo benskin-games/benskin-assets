@@ -1,8 +1,9 @@
 # From the concept `crossing-small-animals`. Meshy copied the pose of the image, in the middle of a
 # step. A Blender script put the four legs straight.
 skeleton = "four-legs"
-height_m = 0.76  # with the horns
+height_m = 0.775  # with the horns
 triangles = 4500
+fine = 30000
 light = 1050
 texture = 512
 
@@ -13,10 +14,11 @@ run = {}
 drink = { keep_place = true }  # made in Blender, from `idle`
 carried = {}  # someone holds it in his arms
 
-# The skeleton and the clips come from the model `meshy-t2.5` of before. The look comes from the detailed
-# model of [provider], put on that skeleton by `scripts/bake_body.py`.
+# The clips come from the model `meshy-t2.5` of before. The body is the realistic model of [provider].
+# `scripts/fit_animal.py` moved the joints into it, and `scripts/bake_body.py --here` made it light.
+# `scripts/animal_joints.py` added the small joints, and `scripts/finer_body.py --here` made the fine copy.
 [provider]
 name = "meshy"
-api = "image-to-3d, rigging and animations"
+api = "text-to-3d"
 model = "latest"
-settings = { texture_model = "meshy-7", should_texture = false, texture_from = "text" }
+settings = { geometry_resolution = "4k", texture_model = "meshy-7", texture_resolution = "4k" }

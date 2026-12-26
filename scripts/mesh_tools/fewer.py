@@ -4,6 +4,7 @@ import re
 
 import bmesh
 import bpy
+import numpy as np
 
 from mesh_tools.shape import Rejected
 from mesh_tools.skeleton import MOST_BONES
@@ -11,6 +12,8 @@ from mesh_tools.skeleton import MOST_BONES
 # The bones of a hand that can close, and the most points of a finger that is a piece of its own.
 FINGER_BONE = re.compile(r"(Fingers\d|Thumb)$")
 MOST_OF_A_FINGER = 60
+# An end of the body may come this much closer when triangles go, in metres.
+LOST_END = 0.01
 
 
 def split_fingers(body):
@@ -61,6 +64,20 @@ def split_fingers(body):
     return hand
 
 
+def points_of(body):
+    return np.array([vert.co for vert in body.data.vertices])
+
+
+def keep_ends(body, before):
+    """Moves a point back to each end of the body that went away, such as the tip of a horn."""
+    now = points_of(body)
+    for axis in range(3):
+        for end, sign in ((before[:, axis].argmax(), 1), (before[:, axis].argmin(), -1)):
+            if sign * before[end, axis] - (sign * now[:, axis]).max() > LOST_END:
+                nearest = int(np.linalg.norm(now - before[end], axis=1).argmin())
+                body.data.vertices[nearest].co = now[nearest] = before[end]
+
+
 def lighten(body, most):
     """Leaves at most this many triangles, and keeps the texture layout and the bones of what is left."""
     fingers = split_fingers(body)
@@ -74,6 +91,7 @@ def lighten(body, most):
     before = len(mesh.faces)
     mesh.to_mesh(body.data)
     mesh.free()
+    whole = points_of(body)
     bpy.context.view_layer.objects.active = body
     fewer = body.modifiers.new("Fewer", "DECIMATE")
     fewer.ratio = most / before
@@ -81,6 +99,7 @@ def lighten(body, most):
     # Before the bones move the mesh.
     bpy.ops.object.modifier_move_to_index(modifier=fewer.name, index=0)
     bpy.ops.object.modifier_apply(modifier=fewer.name)
+    keep_ends(body, whole)
     # A point that replaces two others follows the bones of both.
     bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=MOST_BONES)
     bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)

@@ -21,9 +21,10 @@ def run(root, name="clean_characters", seed="0"):
 
 
 def copy_person(name, root):
-    """Copies the recipe of a person, the mesh and the other coats."""
+    """Copies the recipe of a person, the mesh, its fine copy and the other coats."""
     shutil.copy(ROOT / f"recipes/meshes/{name}.toml", root / "recipes/meshes")
-    for path in (ROOT / f"models/{name}.glb", *(ROOT / "models").glob(f"{name}-*.png")):
+    others = [path for kind in ("fine.glb", "*.png") for path in (ROOT / "models").glob(f"{name}-{kind}")]
+    for path in (ROOT / f"models/{name}.glb", *others):
         shutil.copy(path, root / "models")
 
 
