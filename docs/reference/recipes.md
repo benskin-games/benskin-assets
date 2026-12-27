@@ -1064,9 +1064,9 @@ The 18 models `beside-...` hold what people keep beside their houses, such as `b
 `beside-sofas`. Each holds a whole group in one picture, where the plain looks have several models. Use
 `--size 2048`. The light copy has 4,000 triangles.
 
-The 19 models of the street are the eight `prop-sign-...`, `prop-power-pole`, `prop-billboard`,
+The 18 models of the street are the eight `prop-sign-...`, `prop-power-pole`, `prop-billboard`,
 `prop-washing-line`, `prop-road-sign`, `prop-traffic-cone`, `prop-road-divider`, `prop-barrier`, `prop-drum`,
-`prop-cooking-fire`, `prop-cooking-pot` and `prop-branch`. Use `--size 2048`. Each has at most 12,000 triangles.
+`prop-branch`, and `prop-cooking` for the fire with its pot. Use `--size 2048`. Each has at most 12,000 triangles.
 The light copy of a sign, the billboard or the branch has 2,000, because letters and leaves tear with fewer. The
 wires of the game hang from the insulators of the pole, so keep their places.
 

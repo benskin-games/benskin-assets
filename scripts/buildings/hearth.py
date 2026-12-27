@@ -19,8 +19,7 @@ BARK = (mixed(laterite_wet=0.40, asphalt=0.40, laterite_dust=0.20), "wood")
 HEARTWOOD = (mixed(laterite_dust=0.56, wall_cream=0.30, laterite=0.14), "wood")
 
 
-@on_the_ground
-def cooking_fire(s):
+def fire(s):
     q = s.random
     heap(s, 0, 0, 0.30, 0.28, 0.035, ASH, seed=3.3, rough=0.005, sides=34, rows=9)
     # Three stones carry the pot.
@@ -101,7 +100,6 @@ def cooking_fire(s):
         )
 
 
-@on_the_ground
 def pot(s):
     r, h = 0.205, 0.275
     cooking_pot(s, 0, 0, 0.0, r, h, ALUMINIUM)
@@ -118,6 +116,14 @@ def pot(s):
         0,
         26,
     )
+
+
+@on_the_ground
+def cooking(s):
+    """The fire with its pot, which stands on the stones."""
+    fire(s)
+    with s.at(moved(z=0.17)):
+        pot(s)
 
 
 def leaf(s, at, way, long, look, droop=0.3):
