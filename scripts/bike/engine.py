@@ -10,6 +10,8 @@ from mathutils import Matrix, Vector
 LEAN = Matrix.Rotation(math.radians(-13), 3, "Y")
 CYLINDER = Vector((-0.072, 0, 0.435))
 FIN = 0.0145
+# The end of the arm that starts the engine.
+KICK = (0.140, 0.156, 0.500)
 
 
 def engine(kit):
@@ -17,14 +19,14 @@ def engine(kit):
     exhaust(kit)
 
 
-def motor(kit, kick=(0.140, 0.156, 0.500)):
+def motor(kit, kick=KICK):
     """All of the engine but its exhaust. `kick` is the end of the arm that starts it."""
     with kit.on("engine"):
         case(kit)
         cylinder(kit)
         carburettor(kit)
         gear_lever(kit)
-    kick_starter(kit, Vector(kick))
+    kick_starter(kit, kick)
 
 
 def on_the_cylinder(up, ahead=0.0, side=0.0):
@@ -111,7 +113,8 @@ def gear_lever(kit):
     kit.small(kit.lathe, (-0.092, -0.126, 0.288), -SIDE, [(0, 0.010), (0.046, 0.010)], "charcoal", 1.3, sides=8)
 
 
-def kick_starter(kit, end):
+def kick_starter(kit, end=KICK):
+    end = Vector(end)
     with kit.on("kick_starter"):
         at = Vector((0.088, 0.066, 0.350))
         kit.lathe(at, SIDE, [(0, 0.015), (0.076, 0.015)], "sheet_metal", 0.8, sides=10)
