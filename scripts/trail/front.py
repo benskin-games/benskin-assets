@@ -28,7 +28,7 @@ def fork(kit):
             cap = on_the_fork(0.160, y)
             kit.small(kit.lathe, cap, STEER_UP, [(0, 0.020), (0.006, 0.020), (0.007, 0.011), (0.013, 0.011)], "sheet_metal", 0.8, sides=8)
             # A long rubber sleeve. The lower half of the fork slides into it.
-            folds = [(i * 0.0214, 0.0345 if i % 2 else 0.0285) for i in range(15)]
+            folds = [(i * 0.0250, 0.0345 if i % 2 else 0.0285) for i in range(13)]
             folds = [(-0.012, 0.030), (-0.002, 0.030), *folds, (0.310, 0.026), (0.322, 0.026)]
             if kit.light:
                 folds = [(-0.012, 0.031), (0.322, 0.029)]
@@ -127,9 +127,9 @@ MASK = [(0.812, -0.548, 0.052), (0.826, -0.566, 0.078), (0.870, -0.584, 0.104), 
 def headlamp(kit):
     with kit.on("headlamp"):
         rows = [tuple(p) for p in curve(MASK, 2)] if not kit.light else [MASK[i] for i in (0, 2, 4, 7)]
-        around = [(-1.0, 0.076), (-0.975, 0.050), (-0.92, 0.028), (-0.80, 0.012), (-0.58, 0.004), (0, 0.0), (0.58, 0.004), (0.80, 0.012), (0.92, 0.028), (0.975, 0.050), (1.0, 0.076)]
+        around = [(-1.0, 0.076), (-0.96, 0.040), (-0.80, 0.012), (-0.58, 0.004), (0, 0.0), (0.58, 0.004), (0.80, 0.012), (0.96, 0.040), (1.0, 0.076)]
         if kit.light:
-            around = [around[i] for i in (0, 3, 7, 10)]
+            around = [around[i] for i in (0, 2, 6, 8)]
         rings = []
         for z, x, wide in rows:
             outer = [Vector((x + back, y * wide, z)) for y, back in around]

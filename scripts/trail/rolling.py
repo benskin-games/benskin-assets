@@ -55,7 +55,8 @@ def tyre(kit, axle, radius, rim_at, half, rows):
             rings.append([axle + SIDE * y + out * (r + (STEP if i % 2 == 0 and j in (2, 3) else 0)) for j, (y, r) in enumerate(profile)])
         kit.loft(rings, "charcoal", 1.2, loop=True)
         return
-    side = [(0.0, floor), (half * 0.45, floor - 0.002), (half * 0.80, floor - 0.013), (half * 0.98, floor - 0.030), (half, floor - 0.044), (half * 0.86, rim_at + 0.006), (half * 0.76, rim_at - 0.006)]
+    # It ends just inside the lip of the rim, where nobody sees more of it.
+    side = [(0.0, floor), (half * 0.80, floor - 0.013), (half * 0.98, floor - 0.030), (half, floor - 0.044), (half * 0.86, rim_at + 0.001)]
     profile = [(-y, r) for y, r in reversed(side[1:])] + side
     kit.ring(axle, SIDE, profile, "charcoal", 1.05, sides=48)
     step = 2 * math.pi / rows
@@ -82,10 +83,12 @@ def block(kit, axle, angle, across, out, size, lean):
 
 def rim(kit, axle, rim_at, half):
     w = half * 0.76
-    outer = [(-w, rim_at + 0.008), (-w - 0.003, rim_at + 0.004), (-w, rim_at - 0.010), (-w * 0.55, rim_at - 0.018), (0, rim_at - 0.022), (w * 0.55, rim_at - 0.018), (w, rim_at - 0.010), (w + 0.003, rim_at + 0.004), (w, rim_at + 0.008)]
     if kit.light:
-        outer = [outer[i] for i in (0, 3, 5, 8)]
-    kit.ring(axle, SIDE, outer, "sheet_metal", 1.15, sides=60)
+        outer = [(-w, rim_at + 0.008), (-w * 0.55, rim_at - 0.018), (w * 0.55, rim_at - 0.018), (w, rim_at + 0.008)]
+    else:
+        # The tyre hides its outer side.
+        outer = [(-w - 0.003, rim_at + 0.004), (-w, rim_at - 0.010), (-w * 0.42, rim_at - 0.021), (w * 0.42, rim_at - 0.021), (w, rim_at - 0.010), (w + 0.003, rim_at + 0.004)]
+    kit.ring(axle, SIDE, outer, "sheet_metal", 1.15, sides=48 if not kit.light else 60)
     hub = [(-0.046, 0.026), (-0.042, 0.048), (-0.034, 0.048), (-0.028, 0.030), (0.028, 0.030), (0.034, 0.048), (0.042, 0.048), (0.046, 0.026)]
     kit.lathe(axle, SIDE, hub if not kit.light else hub[1::5], "sheet_metal", 0.85, sides=20)
     kit.small(kit.lathe, axle, SIDE, [(-0.100, 0.010), (0.100, 0.010)], "sheet_metal", 0.7, sides=8)

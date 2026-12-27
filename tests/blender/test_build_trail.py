@@ -107,7 +107,7 @@ class BuiltTrail(unittest.TestCase):
         self.assertAlmostEqual((REAR_AXLE - FRONT_AXLE).dot(Vector((1, 0, 0))), 1.3, delta=0.005)
 
     def test_each_file_respects_its_limit(self):
-        for name, limit in zip(FILES, (42_000, 6_200)):
+        for name, limit in zip(FILES, (40_000, 6_200)):
             self.assertLessEqual(sum(part["triangles"] for part in self.bikes[name].values()), limit, name)
 
 
