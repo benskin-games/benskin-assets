@@ -172,6 +172,11 @@ def swingarm(kit):
 
 
 def brakes(kit):
+    front_brake(kit)
+    rear_brake(kit)
+
+
+def front_brake(kit):
     with kit.on("brake_front"):
         at = FRONT_AXLE + Vector((0.088, -0.056, 0.058))
         turn = Matrix.Rotation(-0.55, 3, "Y")
@@ -181,6 +186,9 @@ def brakes(kit):
         for up in (-0.024, 0.024):
             kit.bolt(at + turn @ Vector((0, -0.033, up)), -SIDE, 0.007, 0.004)
         kit.tube([at + Vector((0.018, -0.010, 0.0)), on_the_fork(-0.500, -FORK_BACK)], 0.008, "sheet_metal", 0.6, sides=6)
+
+
+def rear_brake(kit):
     with kit.on("brake_rear"):
         at = drum(kit, REAR_AXLE)
         # The arm that the brake rod pulls, and the bar that holds the drum.

@@ -962,6 +962,35 @@ These measures differ:
 `tests/blender/test_build_scooter.py` moves each wheel up that far, turns the handlebar, and checks that
 nothing touches.
 
+## The giant bike of the player
+
+`player-giant` and `player-giant-light` come from the same script, after the image `bike-giant`. Their
+shapes are in `scripts/giant/`, and `scripts/build_bike.py --only player-giant` builds only them. The bike
+is 3.2 m long and carries six clients. It has the parts of `player-bike`, with the same names and holders.
+
+The driver, the engine and all that is in front of them stay where they are on `player-bike`. All that is
+behind the clients is 1.2 m further back. That goes for the holders of these parts too: the rear wheel, the
+swingarm, the springs and the tail lamp.
+
+Some names stand for another thing on the giant:
+
+| Part | On the giant |
+|---|---|
+| `frame` | The long tubes with their braces, and the long case of the first chain |
+| `chain` | The second chain, from the end of the frame to the wheel |
+| `guard_left`, `guard_right` | The boards for the feet of the clients |
+
+These measures differ:
+
+| What | `player-bike` | `player-giant` |
+|---|---|---|
+| Between the axles | 1.26 m | 2.46 m |
+| How far the front and rear wheel can go up | 0.09 m, 0.07 m | 0.08 m, 0.05 m |
+| Where the clients sit | On the rear half of the seat | From 0.50 m to 1.88 m behind the origin, 0.276 m apart |
+
+`tests/blender/test_build_giant.py` moves each wheel up that far and checks that nothing touches, except the
+mudguard of the front wheel, which moves with it.
+
 ## The driver on the bike
 
 In the clip `steer` of the model `driver`, he sits on the bike. The handlebar goes from 0.5 radians to

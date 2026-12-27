@@ -129,6 +129,12 @@ def exhaust(kit):
         kit.small(kit.lathe, port, LEAN @ Vector((-1, 0, 0)), [(0, 0.026), (0.010, 0.026), (0.012, 0.020)], "sheet_metal", 0.8, sides=10)
         line = [port, (-0.232, 0.028, 0.520), (-0.262, 0.056, 0.450), (-0.254, 0.092, 0.340), (-0.206, 0.116, 0.262), (-0.100, 0.132, 0.236), (0.080, 0.142, 0.232), (0.230, 0.150, 0.244)]
         kit.pipe(line, 0.0175, "sheet_metal", 1.10, sides=12, steps=6)
+    silencer(kit)
+
+
+def silencer(kit):
+    """The thick end of the exhaust, beside the rear wheel."""
+    with kit.on("exhaust"):
         start, end = Vector((0.215, 0.150, 0.243)), Vector((0.835, 0.172, 0.322))
         way = (end - start).normalized()
         long = (end - start).length

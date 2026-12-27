@@ -1,7 +1,7 @@
 """Builds the bikes of the player from shapes, into models/clean/. Runs inside Blender: `just meshes`.
 
-`bike/` holds the shapes of the first one, and `trail/` and `scooter/` what differs on the others. No service made
-these models, so nothing of them needs cleaning.
+`bike/` holds the shapes of the first one, and `trail/`, `scooter/` and `giant/` what differs on the
+others. No service made these models, so nothing of them needs cleaning.
 """
 
 import argparse
@@ -21,6 +21,11 @@ from bike.engine import engine, feet
 from bike.front import front
 from bike.kit import Kit
 from bike.rolling import brakes, chain, shocks, swingarm, wheels
+from giant import places as giant_places
+from giant.body import body as giant_body
+from giant.engine import power as giant_power
+from giant.front import front as giant_front
+from giant.rolling import rolling as giant_rolling
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from scooter import places as scooter_places
@@ -39,6 +44,7 @@ BIKES = (
     ("player-bike", town_places, (body, engine, feet, front, wheels, swingarm, chain, brakes, shocks)),
     ("player-trail", trail_places, (trail_body, trail_power, feet, trail_front, trail_rolling)),
     ("player-scooter", scooter_places, (scooter_body, scooter_power, scooter_front, scooter_rolling)),
+    ("player-giant", giant_places, (giant_body, giant_power, feet, giant_front, giant_rolling)),
 )
 
 # The texture holds one square for each shade.
