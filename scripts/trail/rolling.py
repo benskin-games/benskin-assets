@@ -88,7 +88,7 @@ def rim(kit, axle, rim_at, half):
     else:
         # The tyre hides its outer side.
         outer = [(-w - 0.003, rim_at + 0.004), (-w, rim_at - 0.010), (-w * 0.42, rim_at - 0.021), (w * 0.42, rim_at - 0.021), (w, rim_at - 0.010), (w + 0.003, rim_at + 0.004)]
-    kit.ring(axle, SIDE, outer, "sheet_metal", 1.15, sides=48 if not kit.light else 60)
+    kit.ring(axle, SIDE, outer, "sheet_metal", 1.15, sides=48)
     hub = [(-0.046, 0.026), (-0.042, 0.048), (-0.034, 0.048), (-0.028, 0.030), (0.028, 0.030), (0.034, 0.048), (0.042, 0.048), (0.046, 0.026)]
     kit.lathe(axle, SIDE, hub if not kit.light else hub[1::5], "sheet_metal", 0.85, sides=20)
     kit.small(kit.lathe, axle, SIDE, [(-0.100, 0.010), (0.100, 0.010)], "sheet_metal", 0.7, sides=8)
