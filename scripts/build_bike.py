@@ -1,6 +1,6 @@
 """Builds the bikes of the player from shapes, into models/clean/. Runs inside Blender: `just meshes`.
 
-`bike/` holds the shapes of the first one, and `trail/` what differs on the trail bike. No service made
+`bike/` holds the shapes of the first one, and `trail/` and `scooter/` what differs on the others. No service made
 these models, so nothing of them needs cleaning.
 """
 
@@ -23,6 +23,11 @@ from bike.kit import Kit
 from bike.rolling import brakes, chain, shocks, swingarm, wheels
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
+from scooter import places as scooter_places
+from scooter.body import body as scooter_body
+from scooter.engine import power as scooter_power
+from scooter.front import front as scooter_front
+from scooter.rolling import rolling as scooter_rolling
 from trail import places as trail_places
 from trail.body import body as trail_body
 from trail.engine import power as trail_power
@@ -33,6 +38,7 @@ from trail.rolling import rolling as trail_rolling
 BIKES = (
     ("player-bike", town_places, (body, engine, feet, front, wheels, swingarm, chain, brakes, shocks)),
     ("player-trail", trail_places, (trail_body, trail_power, feet, trail_front, trail_rolling)),
+    ("player-scooter", scooter_places, (scooter_body, scooter_power, scooter_front, scooter_rolling)),
 )
 
 # The texture holds one square for each shade.
@@ -62,6 +68,8 @@ def build(parts, light):
 
 # Large smooth sheets: a dark triangle on one would show.
 SHEETS = ("tank", "side_cover_left", "side_cover_right", "mudguard_front", "mudguard_rear", "headlamp_glass")
+# Smooth sheets that share their part with other shapes: the green tail and the lamp cover of the scooter.
+GREEN_SHEETS = ("frame", "handlebar")
 
 
 def hidden(kit):
@@ -75,7 +83,8 @@ def hidden(kit):
         ways.append((out * math.cos(turn), out * math.sin(turn), up))
     most, found = sum(way[2] for way in ways), []
     for face in kit.mesh.faces:
-        if kit.names[face[kit.part]] in SHEETS:
+        name, colour = kit.names[face[kit.part]], kit.looks[face[kit.look]][0]
+        if name in SHEETS or (name in GREEN_SHEETS and colour == "foliage"):
             found.append(0)
             continue
         normal, middle = face.normal, face.calc_center_median()

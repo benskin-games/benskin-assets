@@ -175,6 +175,15 @@ def rear(kit):
     with kit.on("mudguard_rear"):
         arc(kit, REAR_AXLE, 0.352, math.radians(152), math.radians(26), 0.068, "sheet_metal", 1.08, 18)
         flap(kit, (0.892, 0.470), (0.962, 0.288), 0.064, 0.074)
+    tail(kit)
+    with kit.on("frame"):
+        for _, side in both():
+            kit.tube([(0.835, side * 0.030, 0.690), (0.835, side * 0.080, 0.655)], 0.009, "charcoal", 1.4, sides=6)
+            kit.small(kit.tube, [(0.850, side * 0.045, 0.690), (0.888, side * 0.045, 0.620)], 0.006, "charcoal", 1.4, sides=6)
+
+
+def tail(kit):
+    """The red lamp and the number plate."""
     with kit.on("tail_lamp"):
         kit.box((0.866, 0, 0.700), (0.030, 0.104, 0.076), "charcoal", 1.6, cut=0.008)
         shape = [(0.878, 0.050, 0.036), (0.908, 0.050, 0.036), (0.922, 0.042, 0.028)]
@@ -190,10 +199,6 @@ def rear(kit):
         if not kit.light:
             for y in (-0.066, 0.066):
                 kit.bolt(Vector((0.908, y, 0.592)) + lean @ Vector((0.002, 0, 0.034)), lean @ Vector((1, 0, 0)), 0.006, 0.003)
-    with kit.on("frame"):
-        for _, side in both():
-            kit.tube([(0.835, side * 0.030, 0.690), (0.835, side * 0.080, 0.655)], 0.009, "charcoal", 1.4, sides=6)
-            kit.small(kit.tube, [(0.850, side * 0.045, 0.690), (0.888, side * 0.045, 0.620)], 0.006, "charcoal", 1.4, sides=6)
 
 
 def rack(kit):
@@ -219,6 +224,11 @@ GUARD = [(0.590, 0.115, 0.660), (0.640, 0.190, 0.600), (0.676, 0.222, 0.500), (0
 
 def guards(kit, loop=GUARD):
     """The bar in front of the engine, and on each side the bar of the step. `loop` is the right one."""
+    bumper(kit)
+    steps(kit, loop)
+
+
+def bumper(kit):
     metal = ("sheet_metal", 1.08)
     with kit.on("guard_front"):
         for _, side in both():
@@ -226,6 +236,10 @@ def guards(kit, loop=GUARD):
             if not kit.light:
                 kit.tube([(-0.3215, side * 0.277, 0.494), (-0.3185, side * 0.277, 0.436)], 0.0195, "charcoal", 1.3, sides=10)
         kit.box((-0.300, 0, 0.606), (0.040, 0.060, 0.034), "sheet_metal", 0.8, cut=0.006)
+
+
+def steps(kit, loop=GUARD):
+    metal = ("sheet_metal", 1.08)
     for name, side in both():
         with kit.on(f"guard_{name}"):
             kit.pipe([(x, side * y, z) for x, y, z in loop], 0.0105, *metal, sides=8, steps=4)
