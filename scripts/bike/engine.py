@@ -13,13 +13,18 @@ FIN = 0.0145
 
 
 def engine(kit):
+    motor(kit)
+    exhaust(kit)
+
+
+def motor(kit, kick=(0.140, 0.156, 0.500)):
+    """All of the engine but its exhaust. `kick` is the end of the arm that starts it."""
     with kit.on("engine"):
         case(kit)
         cylinder(kit)
         carburettor(kit)
         gear_lever(kit)
-    kick_starter(kit)
-    exhaust(kit)
+    kick_starter(kit, Vector(kick))
 
 
 def on_the_cylinder(up, ahead=0.0, side=0.0):
@@ -106,12 +111,13 @@ def gear_lever(kit):
     kit.small(kit.lathe, (-0.092, -0.126, 0.288), -SIDE, [(0, 0.010), (0.046, 0.010)], "charcoal", 1.3, sides=8)
 
 
-def kick_starter(kit):
+def kick_starter(kit, end):
     with kit.on("kick_starter"):
         at = Vector((0.088, 0.066, 0.350))
         kit.lathe(at, SIDE, [(0, 0.015), (0.076, 0.015)], "sheet_metal", 0.8, sides=10)
-        kit.tube([at + SIDE * 0.070, (0.128, 0.148, 0.420), (0.140, 0.156, 0.500)], [0.011, 0.009, 0.007], "sheet_metal", 1.12, sides=8)
-        kit.small(kit.lathe, (0.140, 0.150, 0.502), (0.1, 1, 0.1), [(0, 0.010), (0.056, 0.010), (0.060, 0.007)], "charcoal", 1.3, sides=8)
+        bend = Vector((end.x - 0.012, end.y - 0.008, end.z - 0.080))
+        kit.tube([at + SIDE * 0.070, bend, end], [0.011, 0.009, 0.007], "sheet_metal", 1.12, sides=8)
+        kit.small(kit.lathe, end + Vector((0, -0.006, 0.002)), (0.1, 1, 0.1), [(0, 0.010), (0.056, 0.010), (0.060, 0.007)], "charcoal", 1.3, sides=8)
 
 
 def exhaust(kit):

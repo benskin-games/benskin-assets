@@ -58,10 +58,10 @@ def on_the_fork(up, side=0.0, ahead=FORK_AHEAD):
 UPRIGHT = {"handlebar": STEER_UP, "shock_left": SPRING_UP, "shock_right": SPRING_UP}
 
 
-def place_of(part):
+def place_of(part, holders, upright):
     """Where the origin of a part is, and how it is turned."""
-    _, at = HOLDERS.get(part, (None, Vector()))
-    up = UPRIGHT.get(part, Vector((0, 0, 1)))
+    _, at = holders.get(part, (None, Vector()))
+    up = upright.get(part, Vector((0, 0, 1)))
     turn = Matrix((Vector((up.z, 0, -up.x)), (0, 1, 0), up)).transposed()
     return Matrix.Translation(at) @ turn.to_4x4()
 

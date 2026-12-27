@@ -98,9 +98,9 @@ def sprocket(kit, axle):
         kit.bolt(at + way * 0.050 - SIDE * 0.003, -SIDE, 0.006, 0.004)
 
 
-def chain_line(steps):
+def chain_line(steps, axle):
     """The line of the chain around the pinion and the sprocket, in equal steps."""
-    front, rear = PINION_AT + SIDE * CHAIN_Y, REAR_AXLE + SIDE * CHAIN_Y
+    front, rear = PINION_AT + SIDE * CHAIN_Y, axle + SIDE * CHAIN_Y
     way = rear - front
     tilt = math.atan2(way.z, way.x)
     lean = math.asin((SPROCKET - PINION) / way.length)
@@ -119,16 +119,17 @@ def chain_line(steps):
             rest, i = rest - lengths[i], i + 1
         places.append(line[i].lerp(line[i + 1], rest / lengths[i]))
     # The lower run hangs a little, as on a bike that works every day.
-    low, high = PINION_AT.x + 0.03, REAR_AXLE.x - 0.03
+    low, high = PINION_AT.x + 0.03, axle.x - 0.03
     for place in places:
-        if low < place.x < high and place.z < 0.33 - 0.09 * (place.x - low):
+        if low < place.x < high and place.z < front.z + (place.x - front.x) * way.z / way.x:
             place.z -= 0.010 * math.sin(math.pi * (place.x - low) / (high - low))
     return places
 
 
-def chain(kit):
+def links(kit, axle):
+    """The chain itself, around the sprocket on this axle."""
     with kit.on("chain"):
-        places = chain_line(14 if kit.light else 64)
+        places = chain_line(14 if kit.light else 64, axle)
         around = list(zip(places, places[1:] + places[:1]))
         if kit.light:
             rings = []
@@ -143,6 +144,10 @@ def chain(kit):
                 turn = Matrix.Rotation(-math.atan2(way.z, way.x), 3, "Y")
                 wide, dark = (0.012, 0.42) if i % 2 else (0.008, 0.72)
                 kit.box((one + two) / 2, (way.length * 1.12, wide, 0.010), "sheet_metal", dark, turn)
+
+
+def chain(kit):
+    links(kit, REAR_AXLE)
     with kit.on("swingarm"):
         # A guard over the upper run only, so that the chain shows.
         guard = [(0.15, 0.412), (0.30, 0.416), (0.46, 0.418), (0.60, 0.414), (0.668, 0.372), (0.690, 0.318), (0.672, 0.316), (0.650, 0.362), (0.592, 0.396), (0.46, 0.400), (0.30, 0.398), (0.15, 0.394)]
@@ -177,17 +182,23 @@ def brakes(kit):
             kit.bolt(at + turn @ Vector((0, -0.033, up)), -SIDE, 0.007, 0.004)
         kit.tube([at + Vector((0.018, -0.010, 0.0)), on_the_fork(-0.500, -FORK_BACK)], 0.008, "sheet_metal", 0.6, sides=6)
     with kit.on("brake_rear"):
-        at = REAR_AXLE + SIDE * 0.048
-        kit.lathe(at, SIDE, [(-0.004, 0.078), (0.010, 0.078), (0.016, 0.066), (0.020, 0.030), (0.026, 0.028)], "sheet_metal", 0.75, sides=28)
-        if not kit.light:
-            for rib in range(8):
-                way = Matrix.Rotation(2 * math.pi * rib / 8, 3, "Y") @ Vector((0, 0, 1))
-                kit.tube([at + way * 0.030 + SIDE * 0.018, at + way * 0.064 + SIDE * 0.014], 0.004, "sheet_metal", 0.9, sides=4)
+        at = drum(kit, REAR_AXLE)
         # The arm that the brake rod pulls, and the bar that holds the drum.
         arm = at + Vector((-0.010, 0.022, -0.052))
         kit.small(kit.tube, [arm, arm + Vector((-0.016, 0.004, -0.052))], [0.009, 0.006], "sheet_metal", 0.95, sides=6)
         kit.small(kit.tube, [arm + Vector((-0.016, 0.004, -0.050)), (0.330, 0.092, 0.232), (0.165, 0.112, 0.242)], 0.0035, "sheet_metal", 1.05, sides=5)
         kit.tube([at + Vector((-0.050, 0.014, 0.046)), (0.330, 0.082, 0.356)], 0.006, "charcoal", 1.6, sides=5)
+
+
+def drum(kit, axle):
+    """The brake inside the rear wheel. Returns its middle."""
+    at = axle + SIDE * 0.048
+    kit.lathe(at, SIDE, [(-0.004, 0.078), (0.010, 0.078), (0.016, 0.066), (0.020, 0.030), (0.026, 0.028)], "sheet_metal", 0.75, sides=28)
+    if not kit.light:
+        for rib in range(8):
+            way = Matrix.Rotation(2 * math.pi * rib / 8, 3, "Y") @ Vector((0, 0, 1))
+            kit.tube([at + way * 0.030 + SIDE * 0.018, at + way * 0.064 + SIDE * 0.014], 0.004, "sheet_metal", 0.9, sides=4)
+    return at
 
 
 FORK_BACK = 0.090
