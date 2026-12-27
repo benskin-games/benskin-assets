@@ -1030,6 +1030,40 @@ These measures differ:
 `tests/blender/test_build_keke.py` moves each wheel up that far, turns the handlebar, and checks that
 nothing touches the bodywork.
 
+## The player's tricycle for goods
+
+`player-cargo` and `player-cargo-light` come from the same script, after `prop-tricycle` of the streets. Their
+shapes are in `scripts/cargo/`, and `scripts/build_bike.py --only player-cargo` builds only them. The tricycle is
+3.30 m long, 1.36 m wide and 1.44 m high. Its front half is `player-bike` in blue, so the driver sits as he does
+there. It has the parts of `player-bike`, with the same names, but no `stand`.
+
+One client sits on a bench in the steel box. The load goes behind the bench, from 1.30 m behind the origin to the
+end of the box. That room is 0.90 m long and 1.18 m wide. Its floor is 0.71 m high.
+
+Some names stand for another thing on the tricycle:
+
+| Part | On the tricycle |
+|---|---|
+| `frame` | The tubes under the driver, the box, its beams, the cases beside the seat and the board of the bench |
+| `seat` | The seat of the driver, and the cushion of the client |
+| `rack` | The rail around the box, and the back rest of the driver |
+| `wheel_rear`, `tyre_rear`, `brake_rear` | Those of both rear wheels |
+| `swingarm`, `chain` | The rear axle with its arms, and the shaft that drives it |
+| `tail_lamp` | Both red lamps |
+| `guard_left`, `guard_right` | The steps under the box |
+
+These measures differ:
+
+| What | `player-bike` | `player-cargo` |
+|---|---|---|
+| Radius of the rear wheels | 0.310 m | 0.286 m |
+| Between the axles | 1.26 m | 2.18 m |
+| How far the rear wheels can go up | 0.07 m | 0.045 m |
+| Where the client sits | On the rear half of the seat | 1.08 m behind the origin, 1.06 m high |
+
+`tests/blender/test_build_cargo.py` moves the rear axle up that far, turns the handlebar, and checks that
+nothing touches the box.
+
 ## The driver on the bike
 
 In the clip `steer` of the model `driver`, he sits on the bike. The handlebar goes from 0.5 radians to
