@@ -26,8 +26,9 @@ WHEELS = {f"wheel_{end}_{side}" for end in ("front", "rear") for side in ("left"
 BUILT = "prop-tricycle"
 
 
+THREE_WHEELS = {"wheel_front", "wheel_rear_left", "wheel_rear_right"}
 OTHER_WHEELS = {
-    "prop-tricycle": {"wheel_front", "wheel_rear_left", "wheel_rear_right"},
+    **dict.fromkeys(("prop-tricycle", "prop-tricycle-sand", "prop-tricycle-goods", "prop-keke"), THREE_WHEELS),
     "handcart": {"wheel_left", "wheel_right"},
 }
 

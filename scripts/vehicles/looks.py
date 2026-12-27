@@ -111,11 +111,32 @@ LOOKS |= {
     },
 }
 
+
+def behind(words, high, colour):
+    """Words on the door of a tricycle. On its sides, the ribs would hide half of the letters."""
+    return [(words, "load", "rear", (1.62, 0, 0.87), high, colour)]
+
+
 LOOKS["prop-tricycle"] = {
     None: Look("bike_red", rust=0.4, dust=0.9),
-    "blue": Look("cloth_blue", rust=0.5, dust=0.9, words=on_both_sides("LE SEUL", 0.76, 0.87, 0.14, "wall_cream", "load")),
+    "blue": Look("cloth_blue", rust=0.5, dust=0.9, words=behind("LE SEUL", 0.14, "wall_cream")),
     "green": Look("foliage", rust=0.4, dust=0.9),
     "yellow": Look("ripe_plantain", rust=0.4, dust=0.9),
+}
+# River sand is pale, and what lies under it gets dusty.
+LOOKS["prop-tricycle-sand"] = {
+    None: Look("cloth_blue", rust=0.7, dust=1.0, soil="#CDAE7A"),
+    "red": Look("bike_red", rust=0.7, dust=1.0, soil="#C39A66"),
+}
+SACKS = {"sack_a": "#E9E2D0", "sack_b": "#D8CDB6", "sack_c": "#C2A878", "sack_d": "#E9E2D0", "sack_e": "#DCCFB0", "sack_f": "#4C8F4A"}
+LOOKS["prop-tricycle-goods"] = {
+    None: Look("cloth_blue", rust=0.5, dust=0.9, words=behind("DIEU MERCI", 0.13, "wall_cream"), **SACKS),
+    "green": Look("foliage", rust=0.5, dust=0.9, words=behind("ON VA FAIRE COMMENT", 0.075, "ripe_plantain"), **SACKS),
+}
+STRIPES = [(0.560, 0.585, "charcoal", "body"), (0.605, 0.630, "charcoal", "body")]
+LOOKS["prop-keke"] = {
+    None: Look("ripe_plantain", bands=STRIPES, rust=0.1, dust=0.6, cloth="#26252A"),
+    "worn": Look("#D2A236", bands=STRIPES, rust=0.8, dust=1.0, fade=1.0, cloth="#3A3A3E", words=[("La patience", "roof", "rear", (1.25, 0, 1.06), 0.085, "wall_cream")]),
 }
 # Each thing on the cart has a cloth of its own, under the name of its group.
 LOOKS["handcart"] = {
