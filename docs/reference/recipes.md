@@ -1144,6 +1144,12 @@ Each has at most 12,000 triangles. The light copy of a sign, the billboard or th
 letters and leaves tear with fewer. The wires of the game hang from the insulators of the pole, so keep their
 places.
 
+Thirteen models stand in the port, from `building-quay-crane` to `building-beach-terrace`. The game shows
+many of them at once, so some light copies have fewer triangles. A stack of containers has 12,000 and the quay wall
+8,000. `building-open-container`, `building-log-pile` and `building-port-goods` have 5,000. The ship has 30,000,
+because its letters tear with fewer. Use `--size 2048` for the quay wall and the three things of 5,000. The two
+ends of the quay wall are flat, so that the next piece joins it.
+
 The grain comes from the colour pictures of two photos of ambientCG, under CC0:
 [Concrete031](https://ambientcg.com/view?id=Concrete031) and
 [PaintedPlaster017](https://ambientcg.com/view?id=PaintedPlaster017). Download each as 1K JPG and unpack it into
@@ -1177,6 +1183,15 @@ The grain comes from the colour pictures of two photos of ambientCG, under CC0:
 | Posts and rails of round wood, ropes, straw and troughs | `poles.py` |
 | Halls of sheet steel, pipes, ladders with a cage, drums and vents | `works.py` |
 | A sign and its words | `signs.py` |
+| Rounded slabs, arches, clocks, hedges, flags and loudspeakers of a public building | `grand.py` |
+| The hospital, its wards and emergency entrance, its gate and the pharmacy | `hospital.py`, `wards.py`, `hospital_gate.py`, `pharmacy.py` |
+| The lycée, its old classrooms and its gate | `school.py`, `school_gate.py` |
+| Curved fins, fronts of glass, masts, fences and booths of an office | `office_parts.py` |
+| The ministries | `ministry_tower.py`, `ministry_slabs.py`, `ministry_offices.py` |
+| Pointed arches, domes and screens, and the mosques | `mosque_parts.py`, `mosque.py`, `mosque_small.py` |
+| Containers, steel beams, steps and wheels of the port | `port_parts.py` |
+| The cranes, stacks, goods, quay and ship of the port | `port_cranes.py`, `port_stacks.py`, `port_goods.py`, `port_quay.py`, `port_ship.py` |
+| The gate of the port, its customs house and its two bars | `port_gate.py`, `customs.py`, `port_bars.py` |
 | The colours | `looks.py` |
 | Rust, dirt, cracks and peeled paint, and the bricks of a large wall | `wear.py` |
 | What the light copy leaves out | `light.py` |

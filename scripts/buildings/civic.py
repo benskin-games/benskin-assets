@@ -59,10 +59,10 @@ def softness(ends, z, holes, most):
     return min(most, 0.45 * min(q - p for line in lines for p, q in zip(line, line[1:])))
 
 
-def hull(s, x, y, z, look, sides, foot=None, base=0.9):
+def hull(s, x, y, z, look, sides, foot=None, base=0.9, steps=2):
     """Four walls with their openings. `sides` holds the openings of front, back, left and right.
 
-    `foot` is the look of a painted band up to the height `base`.
+    `foot` is the look of a painted band up to the height `base`. A wall with many openings takes one of `steps`.
     """
     for name in ("front", "back", "left", "right"):
         place, ends = side(name, x, y)
@@ -70,12 +70,14 @@ def hull(s, x, y, z, look, sides, foot=None, base=0.9):
         inset = THICK - 0.01 if name in ("left", "right") else 0.0
         found = sides.get(name, ())
         with s.at(place):
-            pierced_wall(s, (ends[0] + inset, ends[1] - inset), z, look, found)
+            pierced_wall(s, (ends[0] + inset, ends[1] - inset), z, look, found, steps=steps)
             if foot:
                 out = 0.052 if inset else -0.02
                 holes = [(o.x - o.wide / 2, o.x + o.wide / 2, z[0], base + 0.5) for o in found if o.foot]
                 across, low = (ends[0] + out, ends[1] - out), (z[0] + 0.01, base)
-                s.wall(across, low, (-0.024, 0.05), foot, holes, round_=softness(across, low, holes, 0.011))
+                s.wall(
+                    across, low, (-0.024, 0.05), foot, holes, round_=softness(across, low, holes, 0.011), steps=steps
+                )
 
 
 def dark(s, x, z, w, h, deep=0.35):

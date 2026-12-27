@@ -21,6 +21,15 @@ MOST_WHEN_SMALL = 900
 MOST_WHEN_PAINTED = 2_000
 # The same for what stands together beside a house.
 MOST_BESIDE = 4_000
+# The same in the port. The game shows many stacks and low things at once, and the ship carries letters that would tear.
+IN_THE_PORT = {
+    "building-container-stack": 12_000,
+    "building-quay-wall": 8_000,
+    "building-open-container": 5_000,
+    "building-log-pile": 5_000,
+    "building-port-goods": 5_000,
+    "building-cargo-ship": 30_000,
+}
 
 
 def ways_of(mesh):
@@ -111,7 +120,12 @@ def finish(solid, name, folder, pixels, plain):
 def lighten(thing, name, folder):
     """Writes the light copy. The game takes the picture from the whole model."""
     painted = {"prop-sign-": MOST_WHEN_PAINTED, "prop-billboard": MOST_WHEN_PAINTED, "prop-branch": MOST_WHEN_PAINTED}
-    limits = {"beside-": MOST_BESIDE, **painted, "prop-": MOST_WHEN_SMALL}
+    limits = {
+        "beside-": MOST_BESIDE,
+        **painted,
+        "prop-": MOST_WHEN_SMALL,
+        **IN_THE_PORT,
+    }
     most = next((most for start, most in limits.items() if name.startswith(start)), MOST_WHEN_LIGHT)
     write(light_copy(thing, most), folder / f"{name}-fine-light.glb", export_image_format="NONE")
 

@@ -249,6 +249,18 @@ class Hipped:
 
 def hipped(s, roof, wide=0.84, pitch=0.12, deep=0.017, steps=4, overlap=2.6, look=looks.ZINC):
     """The sheets of a hipped roof, cut along the hips, with their nails and the bent sheets over the edges."""
+    laid(s, roof, wide, pitch, deep, steps, overlap, look)
+    end, apex = roof.half[0] - roof.run, Vector((0, 0, roof.high + 0.020))
+    for way in (-1, 1):
+        for side in (-1, 1):
+            foot = Vector((way * roof.half[0], side * roof.half[1], roof.low + 0.020))
+            cap(s, foot, apex + Vector((way * end, 0, 0)), roof.pitch / math.sqrt(2), look=look)
+    if end > 0.1:
+        cap(s, apex - Vector((end + 0.1, 0, -0.012)), apex + Vector((end + 0.1, 0, 0.012)), roof.pitch, look=look)
+
+
+def laid(s, roof, wide, pitch, deep, steps, overlap, look, every=0.42):
+    """The sheets on each slope of a roof, with a nail at `every` step."""
     for turn, slope, reach in roof.sides():
         with s.at(moved(turn=turn)):
             count = round((slope.x[1] - slope.x[0]) / wide)
@@ -270,17 +282,10 @@ def hipped(s, roof, wide=0.84, pitch=0.12, deep=0.017, steps=4, overlap=2.6, loo
                             s, slope, [(xs[j], j, reach(xs[j])) for j in line], a, b, course, i, steps, deep, look
                         )
             for along in (0.14, slope.long * 0.52):
-                for i in range(int((slope.x[1] - slope.x[0]) / 0.42)):
-                    x = slope.x[0] + 0.21 + 0.42 * i
+                for i in range(int((slope.x[1] - slope.x[0]) / every)):
+                    x = slope.x[0] + every / 2 + every * i
                     if reach(x) > along + 0.1:
                         nail(s, slope, x, along)
-    end, apex = roof.half[0] - roof.run, Vector((0, 0, roof.high + 0.020))
-    for way in (-1, 1):
-        for side in (-1, 1):
-            foot = Vector((way * roof.half[0], side * roof.half[1], roof.low + 0.020))
-            cap(s, foot, apex + Vector((way * end, 0, 0)), roof.pitch / math.sqrt(2), look=look)
-    if end > 0.1:
-        cap(s, apex - Vector((end + 0.1, 0, -0.012)), apex + Vector((end + 0.1, 0, 0.012)), roof.pitch, look=look)
 
 
 def cut_sheet(s, slope, line, a, b, course, number, steps, deep, look, thick=0.005):

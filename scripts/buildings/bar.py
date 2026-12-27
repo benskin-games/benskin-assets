@@ -145,7 +145,7 @@ def radio(s, x, y, z):
     s.tube([(x + 0.14, y + 0.03, z + 0.18), (x + 0.24, y + 0.05, z + 0.55)], 0.003, looks.TIN, 0, 5)
 
 
-def fridge(s, x, y, w=0.72, deep=0.66, h=1.80):
+def fridge(s, x, y, w=0.72, deep=0.66, h=1.80, rows=2):
     """A tall fridge for drinks, lit from inside, with a glass door that shows its shelves."""
     a, b, c, d, z = x - w / 2, x + w / 2, y - deep / 2, y + deep / 2, FLOOR + 0.02
     for e, f, g in (
@@ -170,7 +170,7 @@ def fridge(s, x, y, w=0.72, deep=0.66, h=1.80):
         up = z + 0.27 + 0.325 * level
         s.box((a + 0.055, b - 0.055), (c + 0.06, d - 0.07), (up, up + 0.012), looks.WHITE_IRON, 0, 0)
         for i in range(7):
-            for row in range(2):
+            for row in range(rows):
                 beer(s, a + 0.105 + 0.085 * i, c + 0.14 + 0.13 * row, up + 0.012, level + (i > 3))
     low, high = z + 0.27, z + h - 0.25
     for e, g in (
