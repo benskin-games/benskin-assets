@@ -341,6 +341,13 @@ class Wear(Nodes):
         colour = self.lit(self.base, self.math("MULTIPLY_ADD", self.noise(18, 6, 0.65), 0.5, 0.75))
         return self.mix(self.times(self.edge, 0.25), colour, (0.55, 0.50, 0.44))
 
+    def coat(self):
+        """Colour laid thinly on a board or a stone. Its many edges are not worn, but the sun has bleached it."""
+        colour = self.lit(self.base, self.math("MULTIPLY_ADD", self.noise(2.6, 7, 0.65, shift=(4, 2, 9)), 0.50, 0.76))
+        chips = self.noise(7, 8, 0.74, shift=(1, 7, 3))
+        colour = self.mix(self.times(self.ramp(chips, 0.63, 0.66), 0.6), colour, (0.40, 0.35, 0.29))
+        return self.earth(colour, 0.28, 0.6)
+
     def fired(self):
         return self.earth(
             self.lit(self.base, self.math("MULTIPLY_ADD", self.photo("Concrete031", 0.5), 0.7, 0.3)), 0.2, 0.5
@@ -352,6 +359,8 @@ class Wear(Nodes):
             colour = self.painted()
         else:
             colour = getattr(self, "fired" if kind == "earth" else kind)()
+        if kind == "coat":
+            return self.lit(colour, self.math("MULTIPLY_ADD", self.wide, -0.34, 1.0))
         shade = self.times(
             self.math("MULTIPLY_ADD", self.tight, -0.42, 1.0), self.math("MULTIPLY_ADD", self.wide, -0.34, 1.0)
         )
