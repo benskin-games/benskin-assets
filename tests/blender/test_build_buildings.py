@@ -1,5 +1,6 @@
 """Tests of scripts/build_buildings.py. They run inside Blender."""
 
+import math
 import sys
 import tempfile
 import unittest
@@ -7,6 +8,7 @@ from pathlib import Path
 
 import bpy
 import numpy as np
+from mathutils import Matrix
 
 sys.path.insert(0, str(Path(__file__).parent))
 from mesh_helpers import ROOT
@@ -23,6 +25,8 @@ MOST_TRIANGLES, MOST_WITH_A_YARD = 75_000, 100_000
 LARGE, MOST_WHEN_LARGE = 20, 100_000
 # The same for a thing on the terrace of a bar.
 MOST_OF_A_THING = 12_000
+# The same for a group of things beside a house.
+MOST_OF_A_GROUP = 32_000
 # What stands together in one detailed model: the plain models, where they are and how wide they are drawn.
 FENCE = 5.9
 
@@ -40,6 +44,48 @@ TOGETHER = {
     "building-brick-villa": yard("building-brick-hipped-house", "building-wall"),
     "building-brick-villa-2": yard("building-brick-hipped-house-2", "building-barbed-wall"),
     "building-stadium": [("building-stadium-stand", 0, 0, 1), ("building-stadium-roof", 0, -0.36, 1)],
+    # These turn as well. The game has the same places in `show/town_look/clutter.rs`.
+    "beside-sand": [("prop-site-sand", 0.0, 1.0, 1, 0.0), ("prop-site-wheelbarrow", 0.2, -1.4, 1, -math.pi / 2 + 0.3)],
+    "beside-blocks": [
+        ("prop-site-rebar", -0.95, 0.0, 1, math.pi / 2),
+        ("prop-site-poles", -0.2, 0.4, 1, math.pi / 2),
+        ("prop-site-blocks", 0.75, -1.2, 1, math.pi / 2),
+    ],
+    "beside-concrete": [
+        ("prop-site-gravel", 0.0, 1.15, 1, 0.0),
+        ("prop-site-cement", -0.4, -0.4, 1, 0.0),
+        ("prop-site-mixer", 0.3, -1.5, 1, 0.0),
+    ],
+    "beside-scaffold": [("prop-site-scaffold", 0.0, 0.0, 1, math.pi / 2)],
+    "beside-rubble": [("prop-rubbish-rubble", 0.0, 0.0, 1, 0.0)],
+    "beside-carpentry": [
+        ("prop-craft-doors", 0.0, 1.65, 1, 0.0),
+        ("prop-craft-bed", 0.0, 0.0, 1, 0.0),
+        ("prop-craft-workbench", 0.1, -1.7, 1, 0.0),
+    ],
+    "beside-sofas": [("prop-craft-sofa", 0.0, 0.45, 1, 0.0), ("prop-craft-stools", 0.3, -0.65, 1, 0.0)],
+    "beside-gate": [("prop-craft-gate", 0.0, 0.0, 1, 0.0)],
+    "beside-sewing": [("prop-craft-sewing", 0.0, 0.0, 1, 0.0)],
+    "beside-pots": [("prop-craft-pots", -0.4, 0.0, 1, 0.0), ("prop-craft-basins", 0.6, 0.0, 1, 0.0)],
+    "beside-rubbish": [("prop-rubbish-heap", 0.0, 0.85, 1, 0.0), ("prop-rubbish-litter", 0.1, -1.1, 1, 0.0)],
+    "beside-container": [
+        ("prop-rubbish-container", 0.0, 0.85, 1, 0.0),
+        ("prop-rubbish-litter", 0.3, -0.75, 1, math.pi),
+    ],
+    "beside-machines": [("prop-rubbish-fridge", 0.0, 0.4, 1, 0.0), ("prop-rubbish-tv", 0.0, -0.7, 1, 0.0)],
+    "beside-ashes": [("prop-rubbish-ashes", 0.0, 0.0, 1, 0.0)],
+    "beside-bin": [("prop-rubbish-bin", 0.0, 0.0, 1, 0.0)],
+    "beside-flowers": [("prop-plant-tyre-pot", 0.0, 0.45, 1, 0.0), ("prop-plant-tyre-pot", 0.0, -0.45, 1, 2.0)],
+    "beside-fence": [
+        ("prop-plant-thorn-fence", 0.0, 1.22, 1, math.pi / 2),
+        ("prop-plant-thorn-fence", 0.0, -1.22, 1, -math.pi / 2),
+    ],
+    "beside-wash": [
+        ("prop-drum", -0.5, 0.7, 1, 0.0),
+        ("prop-craft-basins", 0.35, 0.6, 1, 0.0),
+        ("prop-jerrycan", 0.7, -0.05, 1, 0.4),
+        ("prop-jerrycan", -0.72, 0.0, 1, -0.3),
+    ],
 }
 
 # The game puts blocks under the houses of the hill, down to this depth. A detailed one brings its own.
@@ -49,11 +95,15 @@ FOUNDATION = {"building-hill-house": 0.9, "building-hill-house-2": 0.9, "buildin
 def old_size(name):
     """The lowest and the highest corner of the plain model that the detailed one replaces."""
     corners = []
-    for model, x, y, wide in TOGETHER.get(name, [(name, 0, 0, 1)]):
+    for model, x, y, wide, *turn in TOGETHER.get(name, [(name, 0, 0, 1)]):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.ops.import_scene.gltf(filepath=str(ROOT / f"models/{model}.glb"))
+        turned = Matrix.Rotation(turn[0] if turn else 0.0, 4, "Z")
         points = [
-            thing.matrix_world @ v.co for thing in bpy.data.objects if thing.type == "MESH" for v in thing.data.vertices
+            turned @ thing.matrix_world @ v.co
+            for thing in bpy.data.objects
+            if thing.type == "MESH"
+            for v in thing.data.vertices
         ]
         corners += [np.array(end) * (wide, 1, 1) + (x, y, 0) for end in (np.min(points, 0), np.max(points, 0))]
     return np.min(corners, 0), np.max(corners, 0) + (0, 0, FOUNDATION.get(name, 0))
@@ -86,6 +136,7 @@ class Shapes(unittest.TestCase):
             most = MOST_WHEN_LARGE if max(high - low) > LARGE else MOST_TRIANGLES
             most = MOST_WITH_A_YARD if len(TOGETHER.get(name, [])) > 1 else most
             most = MOST_OF_A_THING if name.startswith("prop-") else most
+            most = MOST_OF_A_GROUP if name.startswith("beside-") else most
             self.assertLess(count, most, name)
 
     def test_no_shape_has_a_hole(self):

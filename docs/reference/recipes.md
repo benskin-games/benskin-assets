@@ -1060,6 +1060,10 @@ The things on the terrace of a bar are models of their own. A hit sends them fly
 and about 1,000 in its light copy. While the terrace stands, the game shows `building-terrace` or `building-terrace-2`, which
 hold the same things together in one picture. Use `--size 2048`.
 
+The 18 models `beside-...` hold what people keep beside their houses, such as `beside-sand` or
+`beside-sofas`. Each holds a whole group in one picture, where the plain looks have several models. Use
+`--size 2048`. The light copy has 4,000 triangles.
+
 The grain comes from the colour pictures of two photos of ambientCG, under CC0:
 [Concrete031](https://ambientcg.com/view?id=Concrete031) and
 [PaintedPlaster017](https://ambientcg.com/view?id=PaintedPlaster017). Download each as 1K JPG and unpack it into
@@ -1079,6 +1083,9 @@ The grain comes from the colour pictures of two photos of ambientCG, under CC0:
 | Walls of blocks, posts, slabs, bare steel and what builders leave behind | `masses.py` |
 | A tap, cans for water, stools, a line of washing, and the doors and windows of rooms to rent | `yard.py` |
 | The things on the terrace of a bar | `terrace.py` |
+| Heaps, stones, blocks, steel, a mixer and a scaffold beside a house | `site.py` |
+| Doors, beds, sofas, a gate, sewing and pots for sale | `crafts.py` |
+| Rubbish, bins, an old fridge, ashes, a fence, flowers and a place to wash | `leftovers.py` |
 | Walls around a yard, gates and the booth of a guard | `walls.py` |
 | Walls and openings of a large building, which cost few triangles | `civic.py` |
 | Tanks, coolers, rails and flat roofs of a large building | `fittings.py` |
