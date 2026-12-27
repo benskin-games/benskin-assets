@@ -918,6 +918,24 @@ the variants of `bike` fit it. It has these parts too:
 Its texture is one square for each shade. A second one says how each colour shines. The shade of
 hidden corners is in the first, because these parts are always near each other.
 
+## The trail bike of the player
+
+`player-trail` and `player-trail-light` come from the same script. Their shapes are in `scripts/trail/`, and
+`scripts/build_bike.py --only player-trail` builds only them. The trail bike has the parts of `player-bike`, with
+the same names and holders, so it breaks and moves in the same way. The seat, the grips and the
+footrests are in the same places too, so the driver and his clients need no other clip.
+
+These things differ:
+
+| What | `player-bike` | `player-trail` |
+|---|---|---|
+| The ground, seen from the origin of the file | At 0 | 8 cm lower, because the whole bike stands higher |
+| Radius of the front and rear wheel | 0.310 m, 0.310 m | 0.335 m, 0.315 m |
+| How far the front and rear wheel can go up | 0.09 m, 0.07 m | 0.15 m, 0.12 m |
+| `mudguard_front` | Slides with the wheel | Stays on the fork, high above the wheel |
+
+`tests/blender/test_build_trail.py` moves each wheel up that far and checks that it touches nothing.
+
 ## The driver on the bike
 
 In the clip `steer` of the model `driver`, he sits on the bike. The handlebar goes from 0.5 radians to

@@ -1,6 +1,7 @@
-"""Builds the bike of the player from shapes, into models/clean/. Runs inside Blender: `just meshes`.
+"""Builds the bikes of the player from shapes, into models/clean/. Runs inside Blender: `just meshes`.
 
-`bike/` holds the shapes. No service made this model, so nothing of it needs cleaning.
+`bike/` holds the shapes of the first one, and `trail/` what differs on the trail bike. No service made
+these models, so nothing of them needs cleaning.
 """
 
 import argparse
@@ -14,7 +15,7 @@ import bpy
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-from bike import places
+from bike import places as town_places
 from bike.body import body
 from bike.engine import engine, feet
 from bike.front import front
@@ -22,6 +23,17 @@ from bike.kit import Kit
 from bike.rolling import brakes, chain, shocks, swingarm, wheels
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
+from trail import places as trail_places
+from trail.body import body as trail_body
+from trail.engine import power as trail_power
+from trail.front import front as trail_front
+from trail.rolling import rolling as trail_rolling
+
+# Each bike: its file, the places of its parts, and what draws them.
+BIKES = (
+    ("player-bike", town_places, (body, engine, feet, front, wheels, swingarm, chain, brakes, shocks)),
+    ("player-trail", trail_places, (trail_body, trail_power, feet, trail_front, trail_rolling)),
+)
 
 # The texture holds one square for each shade.
 SQUARES, PIXELS = 16, 256
@@ -34,9 +46,9 @@ SHINE = {"sheet_metal": 0.38, "ripe_plantain": 0.30, "bike_red": 0.32, "sky_day"
 MATT = 0.78
 
 
-def build(light):
+def build(parts, light):
     kit = Kit(light)
-    for part in (body, engine, feet, front, wheels, swingarm, chain, brakes, shocks):
+    for part in parts:
         part(kit)
     kit.mesh.normal_update()
     # The pieces of one face share its shade, or its corners would look torn.
@@ -118,14 +130,14 @@ def image(name, pixels, is_colour):
     return made
 
 
-def material(squares):
+def material(squares, name):
     colours, shine = pictures(squares)
-    made = bpy.data.materials.new("player-bike")
+    made = bpy.data.materials.new(name)
     made.use_nodes = True
     nodes, links = made.node_tree.nodes, made.node_tree.links
     surface = next(node for node in nodes if node.type == "BSDF_PRINCIPLED")
     colour, rough, split = nodes.new("ShaderNodeTexImage"), nodes.new("ShaderNodeTexImage"), nodes.new("ShaderNodeSeparateColor")
-    colour.image, rough.image = image("player-bike", colours, True), image("player-bike-shine", shine, False)
+    colour.image, rough.image = image(name, colours, True), image(f"{name}-shine", shine, False)
     links.new(colour.outputs[0], surface.inputs["Base Color"])
     links.new(rough.outputs[0], split.inputs[0])
     links.new(split.outputs[1], surface.inputs["Roughness"])
@@ -133,13 +145,13 @@ def material(squares):
     return made
 
 
-def split_parts(kit, squares, chosen, name):
+def split_parts(kit, squares, chosen, name, places):
     """One object for each part, with its origin where the part turns."""
     root = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(root)
-    look, objects, where = material(squares), {}, {None: Matrix()}
+    look, objects, where = material(squares, name.removesuffix("-light")), {}, {None: Matrix()}
     for index, part in enumerate(kit.names):
-        place = places.place_of(part)
+        place = town_places.place_of(part, places.HOLDERS, places.UPRIGHT)
         mesh = kit.mesh.copy()
         mesh.faces.ensure_lookup_table()
         uv = mesh.loops.layers.uv.new("uv")
@@ -169,14 +181,16 @@ def split_parts(kit, squares, chosen, name):
     return root
 
 
-def write(folder, name, light, palette):
+def write(folder, bike, light, palette):
+    name, places, parts = bike
+    name += "-light" if light else ""
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    kit = build(light)
+    kit = build(parts, light)
     open_edges = sum(len(edge.link_faces) != 2 for edge in kit.mesh.edges)
     if open_edges:
         raise SystemExit(f"{name}: a part has a hole: {open_edges} edges do not join two faces")
     squares, chosen = paint(kit, palette)
-    split_parts(kit, squares, chosen, name)
+    split_parts(kit, squares, chosen, name, places)
     target = folder / f"{name}.glb"
     bpy.ops.export_scene.gltf(filepath=str(target), export_format="GLB", export_animations=False)
     counts = {part: 0 for part in kit.names}
@@ -189,12 +203,15 @@ def write(folder, name, light, palette):
 def main():
     options = argparse.ArgumentParser()
     options.add_argument("--root", type=Path, default=Path(__file__).parent.parent)
+    options.add_argument("--only", choices=[name for name, _, _ in BIKES])
     options = options.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
     palette = tomllib.loads((options.root / "style/palette.toml").read_text())["colours"]
     folder = options.root / "models/clean"
     folder.mkdir(parents=True, exist_ok=True)
-    write(folder, "player-bike", False, palette)
-    write(folder, "player-bike-light", True, palette)
+    for bike in BIKES:
+        if options.only in (None, bike[0]):
+            write(folder, bike, False, palette)
+            write(folder, bike, True, palette)
 
 
 if __name__ == "__main__":

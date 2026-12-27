@@ -52,7 +52,7 @@ def fork(kit):
                 kit.bolt(on_the_fork(-0.548, y, 0.060), STEER_AHEAD, 0.006, 0.004)
 
 
-def yoke(kit, up, wide, high):
+def yoke(kit, up, wide, high, on_the_fork=on_the_fork):
     """A clamp that joins the two tubes of the fork to the steering tube."""
     outline = [(-0.035, -0.034), (0.024, -0.050), (0.044, -wide), (0.066, -wide), (0.066, wide), (0.044, wide), (0.024, 0.050), (-0.035, 0.034)]
     if kit.light:
@@ -160,15 +160,20 @@ def headlamp(kit):
             ear = [Vector((-0.545, side * 0.100, 0.893)), Vector((-0.480, side * 0.106, 0.888)), on_the_fork(0.050, side * 0.100, 0.034)]
             kit.tube(ear, [0.014, 0.012, 0.012], "sheet_metal", 0.9, sides=6)
             kit.bolt((-0.545, side * 0.112, 0.893), SIDE * side, 0.010, 0.005)
+    glass(kit, LAMP_AT)
+
+
+def glass(kit, at, size=1.0):
     with kit.on("headlamp_glass"):
         dome = [(0.026, 0.086), (0.038, 0.090), (0.047, 0.070), (0.053, 0.040), (0.055, 0.012)]
         if kit.light:
             dome = [(0.030, 0.090), (0.046, 0.062)]
+        dome = [(along, radius * size) for along, radius in dome]
 
         def ribbed(i, j):
             return ("wall_cream", 1.0 if j % 2 or i == 0 else 0.955)
 
-        kit.lathe(LAMP_AT, LAMP_WAY, dome, "wall_cream", sides=24, look=ribbed)
+        kit.lathe(at, LAMP_WAY, dome, "wall_cream", sides=24, look=ribbed)
 
 
 def mirrors(kit):
@@ -228,12 +233,12 @@ def indicator(kit, root, way):
         kit.lathe(head, (ahead * (1 if root.x < 0 else -1), 0, 0), size, colour, shade, sides=12)
 
 
-def indicators(kit):
+def indicators(kit, front=(-0.470, 0.100, 0.865), rear=(0.835, 0.075, 0.655)):
+    """Four of them. `front` and `rear` are the places on the right."""
     for name, side in both():
-        with kit.on(f"indicator_front_{name}"):
-            indicator(kit, (-0.470, side * 0.100, 0.865), (0, side, 0))
-        with kit.on(f"indicator_rear_{name}"):
-            indicator(kit, (0.835, side * 0.075, 0.655), (0, side, 0))
+        for end, (x, y, z) in (("front", front), ("rear", rear)):
+            with kit.on(f"indicator_{end}_{name}"):
+                indicator(kit, (x, side * y, z), (0, side, 0))
 
 
 def cables(kit):

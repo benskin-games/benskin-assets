@@ -88,19 +88,23 @@ def tank(kit):
             kit.tube([(x, 0, high + 0.001) for x, _, high, _, _ in TANK[2:4]], 0.003, "ripe_plantain", 0.85, sides=5)
 
 
+def seams(places):
+    """The same seat with seams across it."""
+    padded = []
+    for one, two in zip(places, places[1:]):
+        padded.append(one)
+        if 0.2 < one[0] < 0.7:
+            x, low, high, wide, square = ((a + b) / 2 for a, b in zip(one, two))
+            for shift, deep in ((-0.007, 0), (0, 0.006), (0.007, 0)):
+                padded.append((x + shift, low, high - deep, wide - deep * 0.6, square))
+    return [*padded, places[-1]]
+
+
 def seat(kit):
     count = 10 if kit.light else 24
     places = few(kit, SEAT, (0, 2, 5, 6, 9, 11))
     if not kit.light:
-        # The seams across the seat.
-        padded = []
-        for one, two in zip(SEAT, SEAT[1:]):
-            padded.append(one)
-            if 0.2 < one[0] < 0.7:
-                x, low, high, wide, square = ((a + b) / 2 for a, b in zip(one, two))
-                for shift, deep in ((-0.007, 0), (0, 0.006), (0.007, 0)):
-                    padded.append((x + shift, low, high - deep, wide - deep * 0.6, square))
-        places = [*padded, SEAT[-1]]
+        places = seams(SEAT)
     with kit.on("seat"):
         kit.loft(slices(kit, places, count), "charcoal", 1.35)
         if not kit.light:
@@ -210,7 +214,11 @@ def rack(kit):
                 kit.tube(curve(line, 2), 0.007, "charcoal", 1.1, sides=6, flat=0.45)
 
 
-def guards(kit):
+GUARD = [(0.590, 0.115, 0.660), (0.640, 0.190, 0.600), (0.676, 0.222, 0.500), (0.660, 0.222, 0.400), (0.610, 0.216, 0.356), (0.480, 0.212, 0.350), (0.330, 0.200, 0.350), (0.220, 0.150, 0.350), (0.150, 0.100, 0.348)]
+
+
+def guards(kit, loop=GUARD):
+    """The bar in front of the engine, and on each side the bar of the step. `loop` is the right one."""
     metal = ("sheet_metal", 1.08)
     with kit.on("guard_front"):
         for _, side in both():
@@ -220,8 +228,7 @@ def guards(kit):
         kit.box((-0.300, 0, 0.606), (0.040, 0.060, 0.034), "sheet_metal", 0.8, cut=0.006)
     for name, side in both():
         with kit.on(f"guard_{name}"):
-            loop = [(0.590, side * 0.115, 0.660), (0.640, side * 0.190, 0.600), (0.676, side * 0.222, 0.500), (0.660, side * 0.222, 0.400), (0.610, side * 0.216, 0.356), (0.480, side * 0.212, 0.350), (0.330, side * 0.200, 0.350), (0.220, side * 0.150, 0.350), (0.150, side * 0.100, 0.348)]
-            kit.pipe(loop, 0.0105, *metal, sides=8, steps=4)
+            kit.pipe([(x, side * y, z) for x, y, z in loop], 0.0105, *metal, sides=8, steps=4)
             # The step for the feet of the clients.
             kit.box((0.500, side * 0.192, 0.366), (0.250, 0.062, 0.010), "sheet_metal", 0.85)
             if not kit.light:
