@@ -11,6 +11,9 @@ from mathutils import Matrix, Vector
 
 UP = Vector((0, 0, 1))
 SIDE = Vector((0, 1, 0))
+# The kinds of faces that come with their own light: a closed round skin that shapes were cut out of, and an open
+# sheet that lies on or behind it, such as a window.
+SKIN, SHEET = 1, 2
 
 
 def circle(sides, turn=0.0):
@@ -47,6 +50,9 @@ class Kit:
         self.names, self.looks = [], []
         self.part = self.mesh.faces.layers.int.new("part")
         self.look = self.mesh.faces.layers.int.new("look")
+        # SKIN, SHEET or 0 for each face, and the light of each corner of the first two.
+        self.skin = self.mesh.faces.layers.int.new("skin")
+        self.light_of = self.mesh.loops.layers.float_vector.new("light")
         self.now = None
 
     @contextmanager

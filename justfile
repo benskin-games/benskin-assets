@@ -42,6 +42,7 @@ mesh-tests:
     {{ blender }} tests/blender/test_build_trail.py
     {{ blender }} tests/blender/test_build_scooter.py
     {{ blender }} tests/blender/test_build_giant.py
+    {{ blender }} tests/blender/test_build_keke.py
     {{ blender }} tests/blender/test_build_vehicles.py
     {{ blender }} tests/blender/test_build_buildings.py
     {{ blender }} tests/blender/test_clean_vehicles.py

@@ -1,7 +1,7 @@
 """Builds the bikes of the player from shapes, into models/clean/. Runs inside Blender: `just meshes`.
 
-`bike/` holds the shapes of the first one, and `trail/`, `scooter/` and `giant/` what differs on the
-others. No service made these models, so nothing of them needs cleaning.
+`bike/` holds the shapes of the first one, and `trail/`, `scooter/`, `giant/` and `keke/` what differs on
+the others. No service made these models, so nothing of them needs cleaning.
 """
 
 import argparse
@@ -19,13 +19,17 @@ from bike import places as town_places
 from bike.body import body
 from bike.engine import engine, feet
 from bike.front import front
-from bike.kit import Kit
+from bike.kit import SHEET, SKIN, Kit
 from bike.rolling import brakes, chain, shocks, swingarm, wheels
 from giant import places as giant_places
 from giant.body import body as giant_body
 from giant.engine import power as giant_power
 from giant.front import front as giant_front
 from giant.rolling import rolling as giant_rolling
+from keke import places as keke_places
+from keke.cab import cab as keke_cab
+from keke.front import front as keke_front
+from keke.rolling import rolling as keke_rolling
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from scooter import places as scooter_places
@@ -45,6 +49,7 @@ BIKES = (
     ("player-trail", trail_places, (trail_body, trail_power, feet, trail_front, trail_rolling)),
     ("player-scooter", scooter_places, (scooter_body, scooter_power, scooter_front, scooter_rolling)),
     ("player-giant", giant_places, (giant_body, giant_power, feet, giant_front, giant_rolling)),
+    ("player-keke", keke_places, (keke_cab, keke_front, keke_rolling)),
 )
 
 # The texture holds one square for each shade.
@@ -56,12 +61,24 @@ ROUND = math.radians(38)
 # How a colour shines: roughness by palette colour. The others are matt.
 SHINE = {"sheet_metal": 0.38, "ripe_plantain": 0.30, "bike_red": 0.32, "sky_day": 0.12, "wall_cream": 0.35, "street_lamp": 0.35}
 MATT = 0.78
+# A hole with shorter edges than this is too small to see, in metres.
+SLIVER = 1e-4
+
+
+def may_be_open(kit, edge):
+    """A letter on a plate is one flat face, and a sheet lies on something else. A cut skin loses its thinnest slivers."""
+    if any(face[kit.skin] == SKIN for face in edge.link_faces):
+        return edge.calc_length() < SLIVER
+    return all(face[kit.skin] == SHEET or all(len(it.link_faces) == 1 for it in face.edges) for face in edge.link_faces)
 
 
 def build(parts, light):
     kit = Kit(light)
     for part in parts:
         part(kit)
+    open_edges = sum(len(edge.link_faces) != 2 and not may_be_open(kit, edge) for edge in kit.mesh.edges)
+    if open_edges:
+        raise SystemExit(f"a part has a hole: {open_edges} edges do not join two faces")
     kit.mesh.normal_update()
     # The pieces of one face share its shade, or its corners would look torn.
     layer = kit.mesh.faces.layers.int.new("dark")
@@ -90,7 +107,7 @@ def hidden(kit):
     most, found = sum(way[2] for way in ways), []
     for face in kit.mesh.faces:
         name, colour = kit.names[face[kit.part]], kit.looks[face[kit.look]][0]
-        if name in SHEETS or (name in GREEN_SHEETS and colour == "foliage"):
+        if face[kit.skin] or name in SHEETS or (name in GREEN_SHEETS and colour == "foliage"):
             found.append(0)
             continue
         normal, middle = face.normal, face.calc_center_median()
@@ -160,6 +177,15 @@ def material(squares, name):
     return made
 
 
+def kit_light(mesh):
+    """How the round skins of a cabin take the light, corner by corner."""
+    return mesh.loops.layers.float_vector["light"]
+
+
+def turned(place, light):
+    return (place.to_3x3().inverted() @ light).normalized() if light.length > 0.5 else Vector()
+
+
 def split_parts(kit, squares, chosen, name, places):
     """One object for each part, with its origin where the part turns."""
     root = bpy.data.objects.new(name, None)
@@ -177,15 +203,20 @@ def split_parts(kit, squares, chosen, name, places):
         layer = mesh.faces.layers.int["part"]
         bmesh.ops.delete(mesh, geom=[face for face in mesh.faces if face[layer] != index], context="FACES")
         mesh.transform(place.inverted())
-        for old in ("part", "look", "dark"):
+        lit = [turned(place, loop[kit_light(mesh)]) for face in mesh.faces for loop in face.loops] if any(face[mesh.faces.layers.int["skin"]] for face in mesh.faces) else None
+        for old in ("part", "look", "dark", "skin"):
             mesh.faces.layers.int.remove(mesh.faces.layers.int[old])
         for face in mesh.faces:
             face.smooth = True
         for edge in mesh.edges:
             edge.smooth = edge.calc_face_angle(math.pi) < ROUND
         data = bpy.data.meshes.new(part)
+        mesh.loops.layers.float_vector.remove(kit_light(mesh))
         mesh.to_mesh(data)
         mesh.free()
+        if lit:
+            # A place without a light of its own keeps the one that Blender finds.
+            data.normals_split_custom_set(lit)
         data.materials.append(look)
         objects[part], where[part] = bpy.data.objects.new(part, data), place
         bpy.context.collection.objects.link(objects[part])
@@ -201,9 +232,6 @@ def write(folder, bike, light, palette):
     name += "-light" if light else ""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     kit = build(parts, light)
-    open_edges = sum(len(edge.link_faces) != 2 for edge in kit.mesh.edges)
-    if open_edges:
-        raise SystemExit(f"{name}: a part has a hole: {open_edges} edges do not join two faces")
     squares, chosen = paint(kit, palette)
     split_parts(kit, squares, chosen, name, places)
     target = folder / f"{name}.glb"
