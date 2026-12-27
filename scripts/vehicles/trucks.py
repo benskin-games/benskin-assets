@@ -297,8 +297,8 @@ def dump_truck(v):
     tail(v, 3.30, 0.80, 0.95, "BO 6392-G")
 
 
-def heap(front, rear, half, foot, tall, steps):
-    """A heap of soil that fills a box up to its edges."""
+def heap(front, rear, half, foot, tall, steps, rough=1.0):
+    """A heap of soil that fills a box up to its edges. `rough` tells how high its bumps are."""
     mesh, (along, across) = bmesh.new(), steps
     rows = []
     for i in range(along + 1):
@@ -307,7 +307,7 @@ def heap(front, rear, half, foot, tall, steps):
             a, b = 2 * i / along - 1, 2 * j / across - 1
             round_top = max(0.0, 1 - abs(a) ** 2.2) ** 0.8 * max(0.0, 1 - abs(b) ** 2.0) ** 0.75
             bump = 0.035 * math.sin(a * 9 + b * 4) * math.cos(b * 7 - a * 3) + 0.018 * math.sin(a * 23 + b * 17)
-            row.append(mesh.verts.new(((front + rear) / 2 + a * (rear - front) / 2, b * half, foot + tall * round_top + bump * min(1, round_top * 3))))
+            row.append(mesh.verts.new(((front + rear) / 2 + a * (rear - front) / 2, b * half, foot + tall * round_top + rough * bump * min(1, round_top * 3))))
         rows.append(row)
     for one, two in zip(rows, rows[1:]):
         for j in range(across):

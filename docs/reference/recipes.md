@@ -570,7 +570,7 @@ towards `-y`. A vehicle looks towards `-x`, as the bike does.
 | Bike | `prop-tool-box`, `prop-spanner`, `prop-padlock` |
 | Landmarks | See [The landmarks](#the-landmarks) |
 
-Thirteen vehicles have no recipe: see [The vehicles built from shapes](#the-vehicles-built-from-shapes).
+Sixteen vehicles have no recipe: see [The vehicles built from shapes](#the-vehicles-built-from-shapes).
 `prop-midibus`, `prop-market-truck`, `prop-timber-truck` and `prop-container-truck` have one. These four
 have the parts `frame`, `wheel_front_left`, `wheel_front_right`, `wheel_rear_left` and `wheel_rear_right`.
 
@@ -1051,13 +1051,14 @@ In the clip `wave`, the passenger stands at the side of the road and calls a mot
 them, so they cost no credits:
 
 `prop-car`, `prop-taxi`, `prop-police-car`, `prop-hatchback`, `prop-station-wagon`, `prop-suv`, `prop-pickup`,
-`prop-minibus`, `prop-bus`, `prop-truck`, `prop-dump-truck`, `prop-tanker`, `prop-tricycle`, `handcart`.
+`prop-minibus`, `prop-bus`, `prop-truck`, `prop-dump-truck`, `prop-tanker`, `prop-tricycle`, `prop-tricycle-sand`, `prop-tricycle-goods`,
+`prop-keke`, `handcart`.
 
 | File | Holds | Most triangles |
 |---|---|---|
-| `<model>-fine.glb` | Every small part, for who stands beside it | 32,000 for a car, 45,000 for a bus or a truck, 36,000 for the handcart |
-| `<model>.glb` | The plain model, with a picture of 512 pixels and one that says how each place shines | 8,000 for a car, 10,500 for a bus or a truck, 5,000 for the tricycle, 9,000 for the handcart |
-| `<model>-light.glb` | The light copy, for the slowest phones and from far | 900 for a car, 1,000 for a bus or a truck, 1,600 for the handcart |
+| `<model>-fine.glb` | Every small part, for who stands beside it | 32,000 for a car, 45,000 for a bus or a truck, 48,000 for a loaded tricycle, 36,000 for the handcart |
+| `<model>.glb` | The plain model, with a picture of 512 pixels and one that says how each place shines | 8,000 for a car, 10,500 for a bus or a truck, 5,500 for the tricycle, 9,000 for a loaded one and for the handcart |
+| `<model>-light.glb` | The light copy, for the slowest phones and from far | 900 for a car, 1,000 for a bus or a truck, 1,150 for `prop-keke`, 1,200 for a loaded tricycle, 1,600 for the handcart |
 | `<model>.png`, `<model>-<coat>.png` | The whole pictures, with 2048 pixels | |
 | `<model>-<coat>-small.png` | The same coat with 512 pixels | |
 
@@ -1072,7 +1073,7 @@ The plain model leaves out each triangle whose absence moves its skin by less th
 | `body` | All but the parts below |
 | `headlamp_glass` | The glass of both headlamps, in front of the body. The game can light it. The handcart has no lamps |
 | `tail_lamp` | The red glass of both tail lamps |
-| `wheel_front_left`, `wheel_front_right`, `wheel_rear_left`, `wheel_rear_right` | A wheel with its tyre. `prop-tricycle` has one `wheel_front`, and the handcart has `wheel_left` and `wheel_right` |
+| `wheel_front_left`, `wheel_front_right`, `wheel_rear_left`, `wheel_rear_right` | A wheel with its tyre. The tricycles have one `wheel_front`, and the handcart has `wheel_left` and `wheel_right` |
 
 The origin is on the ground, and the wheels stand on it. Nothing lies below, and no wheel goes through
 the body.
@@ -1088,7 +1089,8 @@ To change a vehicle:
 | A minibus, a bus or the pickup | `vans.py` |
 | A truck | `trucks.py` |
 | The handcart and its load | `handcart.py` |
-| The tricycle | `tricycle.py`, with the front of the player's bike |
+| The tricycle for goods, and its loads | `tricycle.py`, with the front of the player's bike |
+| The yellow tricycle for passengers | `keke.py` |
 | A colour, a slogan, or how much rust and dust | `looks.py` |
 | The coats that exist, and the most triangles | `fleet.py` |
 
