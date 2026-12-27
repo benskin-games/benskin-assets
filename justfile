@@ -40,10 +40,7 @@ mesh-tests:
     {{ blender }} tests/blender/test_clean_bike.py
     {{ blender }} tests/blender/test_build_bike.py
     {{ blender }} tests/blender/test_build_trail.py
-<<<<<<< HEAD
     {{ blender }} tests/blender/test_build_scooter.py
-=======
->>>>>>> origin/main
     {{ blender }} tests/blender/test_build_vehicles.py
     {{ blender }} tests/blender/test_build_buildings.py
     {{ blender }} tests/blender/test_clean_vehicles.py

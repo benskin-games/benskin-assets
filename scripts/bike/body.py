@@ -224,14 +224,11 @@ GUARD = [(0.590, 0.115, 0.660), (0.640, 0.190, 0.600), (0.676, 0.222, 0.500), (0
 
 def guards(kit, loop=GUARD):
     """The bar in front of the engine, and on each side the bar of the step. `loop` is the right one."""
-<<<<<<< HEAD
     bumper(kit)
     steps(kit, loop)
 
 
 def bumper(kit):
-=======
->>>>>>> origin/main
     metal = ("sheet_metal", 1.08)
     with kit.on("guard_front"):
         for _, side in both():
