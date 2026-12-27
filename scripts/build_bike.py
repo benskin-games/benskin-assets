@@ -19,7 +19,7 @@ from bike import places as town_places
 from bike.body import body
 from bike.engine import engine, feet
 from bike.front import front
-from bike.kit import Kit
+from bike.kit import SHEET, SKIN, Kit
 from bike.rolling import brakes, chain, shocks, swingarm, wheels
 from giant import places as giant_places
 from giant.body import body as giant_body
@@ -61,11 +61,15 @@ ROUND = math.radians(38)
 # How a colour shines: roughness by palette colour. The others are matt.
 SHINE = {"sheet_metal": 0.38, "ripe_plantain": 0.30, "bike_red": 0.32, "sky_day": 0.12, "wall_cream": 0.35, "street_lamp": 0.35}
 MATT = 0.78
+# A hole with shorter edges than this is too small to see, in metres.
+SLIVER = 1e-4
 
 
 def may_be_open(kit, edge):
-    """A letter on a plate is one flat face. A round skin that shapes were cut out of loses its thinnest slivers."""
-    return all(face[kit.skin] or all(len(it.link_faces) == 1 for it in face.edges) for face in edge.link_faces)
+    """A letter on a plate is one flat face, and a sheet lies on something else. A cut skin loses its thinnest slivers."""
+    if any(face[kit.skin] == SKIN for face in edge.link_faces):
+        return edge.calc_length() < SLIVER
+    return all(face[kit.skin] == SHEET or all(len(it.link_faces) == 1 for it in face.edges) for face in edge.link_faces)
 
 
 def build(parts, light):

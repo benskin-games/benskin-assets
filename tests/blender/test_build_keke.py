@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import bmesh
 import bpy
 import numpy as np
 
@@ -14,7 +15,9 @@ import test_build_trail as trail
 from mesh_helpers import ROOT
 
 sys.path.insert(0, str(ROOT / "scripts"))
+import build_bike
 from bike.places import STEER_UP
+from keke.cab import cab
 from keke.places import APART, BENCH, DRIVER, FLOOR, HOLDERS, LOWER, REAR_AXLE, SEAT, STEER_AT, STOOL, SWING_AT, WHEEL
 from mathutils import Matrix
 
@@ -44,6 +47,16 @@ class BuiltKeke(unittest.TestCase):
     def touching(self, moved, place):
         """The parts on the springs that these parts touch once they are in another place."""
         return trail.BuiltTrail.touching(self, "player-keke", moved, place)
+
+    def test_a_hole_in_the_bodywork_stops_the_build(self):
+        def cab_with_a_hole(kit):
+            cab(kit)
+            skin = [face for face in kit.mesh.faces if face[kit.skin] == build_bike.SKIN]
+            bmesh.ops.delete(kit.mesh, geom=[max(skin, key=lambda face: face.calc_area())], context="FACES")
+
+        build_bike.build([cab], light=True)
+        with self.assertRaisesRegex(SystemExit, "a part has a hole"):
+            build_bike.build([cab_with_a_hole], light=True)
 
     def test_it_has_the_parts_of_the_other_bike_but_no_stand(self):
         for name in FILES:

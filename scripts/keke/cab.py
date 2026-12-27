@@ -1,7 +1,7 @@
 """The bodywork of the tricycle: a round front, a black canvas roof on posts, open doors, and the seats."""
 
 
-from bike.kit import SIDE
+from bike.kit import SHEET, SIDE, SKIN
 from bike.places import both
 from mathutils import Matrix, Vector
 from vehicles.body import arches
@@ -61,7 +61,7 @@ def narrow(x, y, z):
 def hang(kit, part, skin):
     """Puts a skin with all that was cut out of it into the bike, with the light of the whole round shape."""
     with kit.on(part):
-        for mesh, shell in [(skin.mesh, skin.whole), *(layer[:2] for layer in skin.layers)]:
+        for mesh, shell, is_sheet in [(skin.mesh, skin.whole, False), *((*layer[:2], True) for layer in skin.layers)]:
             corners, lights, kinds = read(mesh, shell)
             known = {}
             for spots, light, kind in zip(corners, lights, kinds):
@@ -74,7 +74,7 @@ def hang(kit, part, skin):
                 except ValueError:
                     continue  # The same triangle twice.
                 kit.paint(face, *LOOKS[KINDS[kind]])
-                face[kit.skin] = 1
+                face[kit.skin] = SHEET if is_sheet else SKIN
                 for loop, way in zip(face.loops, light):
                     loop[kit.light_of] = way
 
