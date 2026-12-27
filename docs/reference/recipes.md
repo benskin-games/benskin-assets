@@ -936,6 +936,7 @@ These things differ:
 
 `tests/blender/test_build_trail.py` moves each wheel up that far and checks that it touches nothing.
 
+<<<<<<< HEAD
 ## The city scooter of the player
 
 `player-scooter` and `player-scooter-light` come from the same script, after the image `bike-scooter`. Their
@@ -962,6 +963,8 @@ These measures differ:
 `tests/blender/test_build_scooter.py` moves each wheel up that far, turns the handlebar, and checks that
 nothing touches.
 
+=======
+>>>>>>> origin/main
 ## The driver on the bike
 
 In the clip `steer` of the model `driver`, he sits on the bike. The handlebar goes from 0.5 radians to
