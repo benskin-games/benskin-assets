@@ -43,6 +43,8 @@ TOGETHER = {
     "building-terrace-2": [("prop-parasol-green", 1.95, 0, 1), ("prop-grill", -2.2, -0.1, 1)],
     "building-brick-villa": yard("building-brick-hipped-house", "building-wall"),
     "building-brick-villa-2": yard("building-brick-hipped-house-2", "building-barbed-wall"),
+    # The pot stands 0.17 m higher, on the stones of the fire.
+    "prop-cooking": [("prop-cooking-fire", 0, 0, 1), ("prop-cooking-pot", 0, 0, 1)],
     "building-stadium": [("building-stadium-stand", 0, 0, 1), ("building-stadium-roof", 0, -0.36, 1)],
     # These turn as well. The game has the same places in `show/town_look/clutter.rs`.
     "beside-sand": [("prop-site-sand", 0.0, 1.0, 1, 0.0), ("prop-site-wheelbarrow", 0.2, -1.4, 1, -math.pi / 2 + 0.3)],

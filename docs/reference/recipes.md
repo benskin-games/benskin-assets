@@ -1064,6 +1064,13 @@ The 18 models `beside-...` hold what people keep beside their houses, such as `b
 `beside-sofas`. Each holds a whole group in one picture, where the plain looks have several models. Use
 `--size 2048`. The light copy has 4,000 triangles.
 
+Eighteen models stand along the street. Eight are signs: `prop-sign-...`. The others are `prop-power-pole`,
+`prop-billboard`, `prop-washing-line`, `prop-road-sign`, `prop-traffic-cone`, `prop-road-divider`,
+`prop-barrier`, `prop-drum` and `prop-branch`. `prop-cooking` holds the fire with its pot. Use `--size 2048`.
+Each has at most 12,000 triangles. The light copy of a sign, the billboard or the branch has 2,000, because
+letters and leaves tear with fewer. The wires of the game hang from the insulators of the pole, so keep their
+places.
+
 The grain comes from the colour pictures of two photos of ambientCG, under CC0:
 [Concrete031](https://ambientcg.com/view?id=Concrete031) and
 [PaintedPlaster017](https://ambientcg.com/view?id=PaintedPlaster017). Download each as 1K JPG and unpack it into
@@ -1086,6 +1093,11 @@ The grain comes from the colour pictures of two photos of ambientCG, under CC0:
 | Heaps, stones, blocks, steel, a mixer and a scaffold beside a house | `site.py` |
 | Doors, beds, sofas, a gate, sewing and pots for sale | `crafts.py` |
 | Rubbish, bins, an old fridge, ashes, a fence, flowers and a place to wash | `leftovers.py` |
+| Painted signs, and the figures on them | `boards.py` |
+| Coats of paint, boards, posts, nails and bolts | `painter.py` |
+| A road sign, a cone, barriers, a drum and a milestone | `roadside.py` |
+| The power pole, the billboard and the washing | `lines.py` |
+| A fire, its pot and a fallen branch | `hearth.py` |
 | Walls around a yard, gates and the booth of a guard | `walls.py` |
 | Walls and openings of a large building, which cost few triangles | `civic.py` |
 | Tanks, coolers, rails and flat roofs of a large building | `fittings.py` |

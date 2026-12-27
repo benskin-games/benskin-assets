@@ -2,11 +2,11 @@
 
 import math
 import random
-import tomllib
 from contextlib import contextmanager
 from pathlib import Path
 
 import bmesh
+import tomllib
 from mathutils import Matrix, Vector
 
 PALETTE = Path(__file__).parents[2] / "style" / "palette.toml"
@@ -26,6 +26,7 @@ MATERIALS = (
     "canvas",
     "steel",
     "brick",
+    "coat",
 )
 
 
