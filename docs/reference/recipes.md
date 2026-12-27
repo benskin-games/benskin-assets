@@ -936,6 +936,32 @@ These things differ:
 
 `tests/blender/test_build_trail.py` moves each wheel up that far and checks that it touches nothing.
 
+## The city scooter of the player
+
+`player-scooter` and `player-scooter-light` come from the same script, after the image `bike-scooter`. Their
+shapes are in `scripts/scooter/`, and `scripts/build_bike.py --only player-scooter` builds only them. The
+scooter has the parts of `player-bike`, with the same names and holders. The seat and the grips are in the
+same places too. The driver's feet stand at the same height, on a flat floor.
+
+Some names stand for another thing on a scooter:
+
+| Part | On the scooter |
+|---|---|
+| `tank` | The leg shield, with its box for gloves |
+| `frame` | The floor and the smooth tail below the seat |
+| `chain` | The case of the belt, on the left |
+| `guard_front` | A bent bar on each side of the leg shield |
+
+These measures differ:
+
+| What | `player-bike` | `player-scooter` |
+|---|---|---|
+| Radius of both wheels | 0.310 m | 0.240 m |
+| How far the front and rear wheel can go up | 0.09 m, 0.07 m | 0.08 m, 0.058 m |
+
+`tests/blender/test_build_scooter.py` moves each wheel up that far, turns the handlebar, and checks that
+nothing touches.
+
 ## The driver on the bike
 
 In the clip `steer` of the model `driver`, he sits on the bike. The handlebar goes from 0.5 radians to
