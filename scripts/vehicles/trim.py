@@ -13,8 +13,9 @@ UP = Vector((0, 0, 1))
 REGION = 0.31
 
 
-def wheel(v, name, at, radius, wide, side, rim=0.62, holes=8, colour="sheet_metal", kind="steel", double=0.0):
-    """A wheel around `at`. Its outer face is on `side`: 1 is the right of the vehicle. `double` is the gap to a second tyre."""
+def wheel(v, name, at, radius, wide, side, rim=0.62, holes=8, colour="sheet_metal", kind="steel", double=0.0, tyre_on=None):
+    """A wheel around `at`. Its outer face is on `side`: 1 is the right of the vehicle. `double` is the gap to a second tyre.
+    `tyre_on` makes the tyre a part of its own."""
     kit, out = v.kit, SIDE * side
     v.turns[name] = tuple(at)
     if not v.detail:
@@ -28,7 +29,8 @@ def wheel(v, name, at, radius, wide, side, rim=0.62, holes=8, colour="sheet_meta
         return
     with kit.on(name):
         for deep in (0.0, double + wide) if double else (0.0,):
-            tyre(v, Vector(at) - out * deep, out, radius, wide, rim)
+            with kit.on(tyre_on or name):
+                tyre(v, Vector(at) - out * deep, out, radius, wide, rim)
         r, half = radius * rim, wide / 2
         dish = [(-half * 0.8, r * 0.98), (half * 0.72, r * 1.04), (half * 0.90, r * 1.02), (half * 0.90, r * 0.94), (half * 0.62, r * 0.88), (half * 0.30, r * 0.80)]
         if kind == "cap":

@@ -991,6 +991,45 @@ These measures differ:
 `tests/blender/test_build_giant.py` moves each wheel up that far and checks that nothing touches, except the
 mudguard of the front wheel, which moves with it.
 
+## The tricycle of the player
+
+`player-keke` and `player-keke-light` come from the same script, after `prop-keke` of the streets. Their shapes
+are in `scripts/keke/`, and `scripts/build_bike.py --only player-keke` builds only them. The tricycle is 2.75 m
+long, 1.33 m wide and 1.75 m high. It carries three clients side by side under its roof. It has the parts of
+`player-bike`, with the same names, but no `stand`.
+
+The driver finds the grips and the seat where he knows them, but 15 cm lower. His feet stand on a floor 0.36 m
+high, ahead of his seat.
+
+Some names stand for another thing on the tricycle:
+
+| Part | On the tricycle |
+|---|---|
+| `frame` | The yellow bodywork, the roof with its posts, the floor and the wall behind the driver |
+| `seat` | The seat of the driver, and the bench of the clients |
+| `tank` | The two boxes for gloves |
+| `wheel_rear`, `tyre_rear`, `brake_rear` | Those of both rear wheels |
+| `swingarm`, `chain` | The arms of both rear wheels, and the shafts that drive them |
+| `tail_lamp` | Both red lamps |
+| `rack` | The bar behind |
+| `guard_left`, `guard_right` | The steps at the doors |
+| `side_cover_left`, `side_cover_right` | The panels with slots behind the driver |
+| `kick_starter` | The lever on the floor that starts the engine |
+
+The headlamp, the front indicators and the mirrors are on the bodywork, so they do not turn with the handlebar.
+
+These measures differ:
+
+| What | `player-bike` | `player-keke` |
+|---|---|---|
+| Radius of the wheels | 0.310 m | 0.205 m |
+| Between the axles | 1.26 m | 2.13 m |
+| How far the front and rear wheels can go up | 0.09 m, 0.07 m | 0.06 m, 0.045 m |
+| Where the clients sit | On the rear half of the seat | 1.29 m behind the origin, 0.36 m apart, 0.715 m high |
+
+`tests/blender/test_build_keke.py` moves each wheel up that far, turns the handlebar, and checks that
+nothing touches the bodywork.
+
 ## The driver on the bike
 
 In the clip `steer` of the model `driver`, he sits on the bike. The handlebar goes from 0.5 radians to

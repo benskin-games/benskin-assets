@@ -63,7 +63,7 @@ def canopy(v):
     v.cut(skin, inside, "dark")
     v.cut(skin, prism(rounded(UNDER, [0, 0, 0.02, 0.10, 0.06, 0] if v.detail else 0, v.pick(1, 3, 6)), "y", -2, 2), "dark")
     # Nothing closes it below.
-    v.cut(skin, prism([(-2, -0.625), (1.262, -0.625), (1.262, 0.625), (-2, 0.625)], "z", 0.5, HEM + 0.10), "dark")
+    v.cut(skin, prism(rounded([(-2, -0.62), (1.26, -0.62), (1.26, 0.62), (-2, 0.62)], [0, 0.20, 0.20, 0], v.pick(1, 3, 6)), "z", 0.5, HEM + 0.10), "dark")
     # A small window of plastic behind.
     v.window(skin, box(-0.27, 1.18, 0.27, 1.40, 0.05), "x", (1.21, 3), seal=0.018, deep=0.006)
     return skin

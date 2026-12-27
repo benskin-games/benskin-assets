@@ -47,6 +47,9 @@ class Kit:
         self.names, self.looks = [], []
         self.part = self.mesh.faces.layers.int.new("part")
         self.look = self.mesh.faces.layers.int.new("look")
+        # A round skin that shapes were cut out of, and the light of each of its corners.
+        self.skin = self.mesh.faces.layers.int.new("skin")
+        self.light_of = self.mesh.loops.layers.float_vector.new("light")
         self.now = None
 
     @contextmanager
