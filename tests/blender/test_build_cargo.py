@@ -43,7 +43,13 @@ class BuiltCargo(unittest.TestCase):
 
     def touching(self, moved, place):
         """The parts on the springs that these parts touch once they are in another place."""
-        return trail.BuiltTrail.touching(self, "player-cargo", moved, place)
+        found = trail.BuiltTrail.touching(self, "player-cargo", moved, place)
+        rail = trail.BVHTree.FromPolygons(*self.trees["player-cargo"]["rack"])
+        for part in moved:
+            corners, faces = self.trees["player-cargo"][part]
+            tree = trail.BVHTree.FromPolygons([place @ corner for corner in corners], faces)
+            found |= {"rack"} if tree.overlap(rail) else set()
+        return found
 
     def test_it_has_the_parts_of_the_other_bike_but_no_stand(self):
         for name in FILES:
@@ -103,7 +109,7 @@ class BuiltCargo(unittest.TestCase):
         self.assertAlmostEqual((around @ REAR_AXLE).z, REAR_AXLE.z + REAR_TRAVEL, places=4)
         for place in (Matrix(), around):
             touched = self.touching(("tyre_rear", "wheel_rear"), place)
-            self.assertEqual(touched & {"frame", "mudguard_rear", "exhaust", "guard_left", "guard_right"}, set())
+            self.assertEqual(touched, set())
 
     def test_each_file_respects_its_limit(self):
         for name, limit in zip(FILES, (40_000, 6_200)):
