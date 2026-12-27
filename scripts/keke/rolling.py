@@ -2,6 +2,7 @@
 
 from bike.kit import SIDE
 from bike.places import both
+from mathutils import Vector
 from vehicles.model import Vehicle
 from vehicles.trim import wheel
 
@@ -45,10 +46,10 @@ def arm(kit):
             kit.lathe(REAR_AXLE + SIDE * side * 0.440, SIDE * side, [(0, 0.092), (0.024, 0.098), (0.030, 0.090)], "sheet_metal", 0.75, sides=22)
 
 
-def shocks(kit):
+def shocks(kit, high=SHOCK_TOP, low=SHOCK_FOOT):
+    """`high` and `low` are the two ends of the right one."""
     for name, side in both():
-        top, foot = SHOCK_TOP.copy(), SHOCK_FOOT.copy()
-        top.y, foot.y = top.y * side, foot.y * side
+        top, foot = (end * Vector((1, side, 1)) for end in (high, low))
         way, long = (foot - top).normalized(), (foot - top).length
         with kit.on(f"shock_{name}"):
             kit.lathe(top, way, [(-0.010, 0.030), (0.012, 0.034), (0.016, 0.018), (0.120, 0.017)], "charcoal", 1.7, sides=12)
