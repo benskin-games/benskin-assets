@@ -7,13 +7,14 @@ from pathlib import Path
 import bmesh
 import bpy
 import numpy as np
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).parent))
 from mesh_helpers import ROOT
 
 sys.path.insert(0, str(ROOT / "scripts"))
 from buildings import BUILDINGS
-from buildings.afar import KIND, STEPS, fewer, joined
+from buildings.afar import HALFWAY, KIND, STEPS, fewer, joined
 from small_files import read_glb
 
 # A light copy has 20,000 triangles.
@@ -30,7 +31,55 @@ def corners(path):
     return np.array(places["min"]), np.array(places["max"]), description["accessors"][part["indices"]]["count"] // 3, pictures
 
 
+def tree_of(path):
+    """The triangles of a model, for rays, and the places at its ends."""
+    description, rest = read_glb(path)
+    places, order = [], []
+    for part in (part for mesh in description["meshes"] for part in mesh["primitives"]):
+        found = []
+        for number, kind in ((part["attributes"]["POSITION"], "<f4"), (part["indices"], None)):
+            accessor = description["accessors"][number]
+            view = description["bufferViews"][accessor["bufferView"]]
+            kind = kind or {5123: "<u2", 5125: "<u4"}[accessor["componentType"]]
+            count = accessor["count"] * (3 if accessor["type"] == "VEC3" else 1)
+            start = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+            found.append(np.frombuffer(rest, kind, count, start).reshape(-1, 3))
+        order.append(found[1].astype(int) + sum(map(len, places)))
+        places.append(found[0])
+    places = np.concatenate(places)
+    return BVHTree.FromPolygons(places.tolist(), np.concatenate(order).tolist()), places.min(0), places.max(0)
+
+
+def depths(tree, low, high, axis, way, count=24):
+    """How far one can look into the building from one side, at many places. What is beyond it counts as its far end."""
+    across = [i for i in range(3) if i != axis]
+    lines = [low[i] + (high[i] - low[i]) * (np.arange(count) + 0.5) / count for i in across]
+    ray = np.zeros(3)
+    ray[axis] = way
+    long, seen = high[axis] - low[axis] + 2, []
+    for one in lines[0]:
+        for other in lines[1]:
+            start = np.zeros(3)
+            start[across] = one, other
+            start[axis] = low[axis] - 1 if way > 0 else high[axis] + 1
+            hit = tree.ray_cast(start, ray, long)[3]
+            seen.append(long if hit is None else hit)
+    return np.array(seen)
+
+
 class Files(unittest.TestCase):
+    def test_no_wall_and_no_roof_is_lost(self):
+        for name in BUILDINGS:
+            if not name.startswith(KIND):
+                continue
+            whole, low, high = tree_of(ROOT / f"models/{name}-fine.glb")
+            for ending in ("halfway", "afar"):
+                copy, _, _ = tree_of(ROOT / f"models/{name}-fine-{ending}.glb")
+                for axis, way in ((0, 1), (0, -1), (2, 1), (2, -1), (1, -1)):
+                    one, other = (depths(tree, low, high, axis, way) for tree in (whole, copy))
+                    differ = np.mean(np.abs(one - other) > 0.6)
+                    self.assertLess(differ, 0.25, f"{name}, {ending}, along {axis} {way}")
+
     def test_each_building_has_a_copy_with_few_triangles_that_fills_the_same_place(self):
         for name in BUILDINGS:
             if not name.startswith(KIND):
@@ -42,6 +91,17 @@ class Files(unittest.TestCase):
             # Only thin things reach farther out, such as a rod on a roof.
             self.assertLess(np.abs((high_afar + low_afar - high - low) / 2).max(), 0.6, name)
             self.assertTrue(np.all(high_afar < high + 0.15) and np.all(low_afar > low - 0.15), name)
+
+    def test_each_building_has_a_copy_for_halfway(self):
+        for name in BUILDINGS:
+            if not name.startswith(KIND):
+                continue
+            low, high, _, _ = corners(ROOT / f"models/{name}-fine.glb")
+            low_half, high_half, triangles, pictures = corners(ROOT / f"models/{name}-fine-halfway.glb")
+            # The light copy has 20,000.
+            self.assertLess(triangles, 18_000, name)
+            self.assertEqual(len(pictures), 1, f"{name} has a picture of its own")
+            self.assertTrue(np.all(high_half < high + 0.1) and np.all(low_half > low - 0.1), name)
 
 
 class Boards(unittest.TestCase):
@@ -72,6 +132,33 @@ class Boards(unittest.TestCase):
     def test_the_bars_of_a_fence_stay_apart(self):
         bars = [((0.3 * i, 0, 1), (0.06, 0.06, 2)) for i in range(20)]
         self.assertEqual(len(joined(self.model(bars)).data.polygons), 20 * 12)
+
+    def test_a_railing_keeps_its_gaps_halfway(self):
+        bars = [((0.12 * i, 0, 0.5), (0.07, 0.05, 1)) for i in range(20)]
+        self.assertEqual(len(joined(self.model(bars), HALFWAY).data.polygons), 20 * 12)
+
+    def test_no_post_is_lost_halfway(self):
+        rows = [((0.5 * i, 0.5 * j, 0.25), (0.45, 0.45, 0.5)) for i in range(30) for j in range(30)]
+        shape = fewer(joined(self.model([((20, 0, 1), (0.06, 0.06, 2)), *rows]), HALFWAY), HALFWAY)
+        corners = [vert.co for vert in shape.data.vertices if vert.co.x > 19]
+        np.testing.assert_allclose(np.ptp(corners, axis=0), (0.06, 0.06, 2), atol=1e-3)
+
+    def test_a_window_stays_straight_in_front_of_its_glass(self):
+        window = [((0, 0, 0.6), (1.2, 0.12, 1.2)), ((0, 0, 0.6), (1.1, 0.03, 1.1))]
+        rows = [((0.5 * i, 9 + 0.5 * j, 0.25), (0.45, 0.45, 0.5)) for i in range(30) for j in range(30)]
+        shape = fewer(self.model(window + rows), HALFWAY)
+        depths = {round(vert.co.y, 3) for vert in shape.data.vertices if vert.co.y < 5}
+        self.assertEqual(depths, {-0.06, 0.06})
+
+    def test_a_cable_that_hangs_becomes_no_beam(self):
+        bits = [((0.5 * i, 0, 3 + 0.2 * (i / 10 - 1) ** 2), (0.51, 0.02, 0.02)) for i in range(21)]
+        cable = self.model(bits)
+        shape = bmesh.new()
+        shape.from_mesh(cable.data)
+        bmesh.ops.remove_doubles(shape, verts=shape.verts, dist=0.03)
+        shape.to_mesh(cable.data)
+        area = sum(face.area for face in fewer(cable, HALFWAY).data.polygons)
+        self.assertLess(area, 1.5)
 
     def test_two_walls_that_meet_make_no_board_across_the_corner(self):
         walls = [((0.21 * i, 0, 1), (0.2, 0.02, 2)) for i in range(15)]
