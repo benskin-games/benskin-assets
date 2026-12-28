@@ -8,10 +8,6 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 PADDING = 4
-# Where on a triangle one looks around, as shares of its corners.
-MIDDLE = np.full((1, 3), 1 / 3)
-# For the large triangles of a simple copy: a small thing in front of the middle does not hide the rest.
-ALL_OVER = np.vstack([MIDDLE, np.full((3, 3), 0.1) + 0.7 * np.eye(3), np.full((3, 3), 0.45) - 0.35 * np.eye(3)])
 
 
 def corners_of(mesh):
@@ -37,8 +33,8 @@ def groups(count, pairs):
     return np.array([top(i) for i in range(count)])
 
 
-def openness(points, order, normals, ways=18, spots=MIDDLE):
-    """How much of the sky and the street each face sees, from 0 to 1, at the best of these spots."""
+def openness(points, order, normals, ways=18):
+    """How much of the sky and the street each face sees, from 0 to 1."""
     tree = BVHTree.FromPolygons(points.tolist(), order.tolist())
     golden = math.pi * (3 - math.sqrt(5))
     around = [
@@ -49,17 +45,16 @@ def openness(points, order, normals, ways=18, spots=MIDDLE):
     ]
     seen = np.zeros(len(order))
     for i, corners in enumerate(points[order]):
-        normal = Vector(normals[i])
+        normal, middle = Vector(normals[i]), Vector(corners.mean(0))
         facing = [way if way.dot(normal) > 0 else -way for way in around]
-        for spot in spots @ corners:
-            free = sum(tree.ray_cast(Vector(spot) + normal * 0.004, way, 4.0)[0] is None for way in facing)
-            seen[i] = max(seen[i], free / ways)
+        free = sum(tree.ray_cast(middle + normal * 0.004, way, 4.0)[0] is None for way in facing)
+        seen[i] = free / ways
     return seen
 
 
-def weights(points, order, normals, spots):
+def weights(points, order, normals):
     middle = points[order].mean(1)
-    seen = openness(points, order, normals, spots=spots)
+    seen = openness(points, order, normals)
     weight = np.where(normals[:, 1] < -0.3, 1.35, np.where(normals[:, 1] > 0.6, 0.7, 1.0))
     weight *= np.where(middle[:, 2] < 2.6, 1.25, 0.9)
     weight *= np.where(normals[:, 2] < -0.6, 0.55, 1.0)
@@ -97,7 +92,7 @@ def shelves(sizes, scale, pixels):
     return found if y + row <= pixels else None
 
 
-def lay_out(thing, pixels, spots=MIDDLE):
+def lay_out(thing, pixels):
     """Makes the layout `picture` of a mesh of triangles. Gives back how open each face is.
 
     Gives back None when the picture is too small for so many faces.
@@ -106,7 +101,7 @@ def lay_out(thing, pixels, spots=MIDDLE):
     points, order = corners_of(mesh)
     cross = np.cross(points[order[:, 1]] - points[order[:, 0]], points[order[:, 2]] - points[order[:, 0]])
     area = np.linalg.norm(cross, axis=1) / 2
-    weight, seen = weights(points, order, cross / np.maximum(area * 2, 1e-12)[:, None], spots)
+    weight, seen = weights(points, order, cross / np.maximum(area * 2, 1e-12)[:, None])
     mesh.uv_layers.new(name="picture")
     bpy.context.view_layer.objects.active = thing
     thing.select_set(True)
