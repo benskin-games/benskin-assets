@@ -81,12 +81,12 @@ def turned_flat(points):
     return points - points.min(0)
 
 
-def shelves(sizes, scale, pixels):
-    """Places boxes in rows, the highest first. None when they do not fit."""
+def shelves(sizes, scale, pixels, least):
+    """Places boxes in rows, the highest first. None when they do not fit. No side is shorter than `least` pixels."""
     x = y = row = 0
     found = []
     for wide, high in sizes:
-        a, b = max(1.0, wide * scale) + PADDING, max(1.0, high * scale) + PADDING
+        a, b = max(least, wide * scale) + PADDING, max(least, high * scale) + PADDING
         if a > pixels:
             return None
         if x + a > pixels:
@@ -97,10 +97,11 @@ def shelves(sizes, scale, pixels):
     return found if y + row <= pixels else None
 
 
-def lay_out(thing, pixels, spots=MIDDLE):
+def lay_out(thing, pixels, spots=MIDDLE, least=1.0, stretches=False):
     """Makes the layout `picture` of a mesh of triangles. Gives back how open each face is.
 
-    Gives back None when the picture is too small for so many faces.
+    Gives back None when the picture is too small for so many faces. Each group of faces gets room for `least` pixels
+    along each side. When `stretches` is set, it also fills them.
     """
     mesh = thing.data
     points, order = corners_of(mesh)
@@ -136,12 +137,13 @@ def lay_out(thing, pixels, spots=MIDDLE):
     low, high = 1.0, 4000.0
     for _ in range(30):
         middle = math.sqrt(low * high)
-        low, high = (middle, high) if shelves(sizes, middle, pixels) else (low, middle)
-    placed = shelves(sizes, low, pixels)
+        low, high = (middle, high) if shelves(sizes, middle, pixels, least) else (low, middle)
+    placed = shelves(sizes, low, pixels, least)
     if placed is None:
         return None
-    for (faces, place), at in zip(boxes, placed):
-        flat[faces] = ((place * low + at) / pixels).reshape(-1, 3, 2)
+    for (faces, place), at, size in zip(boxes, placed, sizes):
+        grown = np.maximum(low, least / np.maximum(size, 1e-9)) if stretches else low
+        flat[faces] = ((place * grown + at) / pixels).reshape(-1, 3, 2)
     layer.data.foreach_set("uv", flat.astype(np.float32).ravel())
     print(f"LAYOUT {len(boxes)} islands, {low:.0f} pixels for a metre")
     return seen

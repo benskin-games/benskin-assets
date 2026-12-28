@@ -13,7 +13,7 @@ from mathutils.bvhtree import BVHTree
 from mathutils.geometry import convex_hull_2d
 
 from .layout import ALL_OVER, corners_of, groups, lay_out, openness
-from .parts import SAME, THICK, Copy, add_boxes, boxes_apart, in_parts, parts_of
+from .parts import SAME, Copy, add_boxes, boxes_apart, in_parts, parts_of, pull_apart
 
 # Only what has a name that starts so shows from that far away.
 KIND = "building-"
@@ -22,9 +22,11 @@ BEFORE, BEHIND = 0.2, 0.5
 
 # With its boxes, no copy has more triangles than this.
 MOST = 17_500
+# Each face fills so many pixels of the picture. A pipe or a frame that covers none would take the colour of a neighbour.
+SEEN = 2.0
 STEPS = (650, 950, 1_400, 2_000, 2_800, 4_000, 5_600, 8_000, 11_000)
-AFAR = Copy("afar", 0.035, 0.25, 0.75, 0.03, 0.1, math.inf, math.inf, math.inf, STEPS, 256, 7)
-HALFWAY = Copy("halfway", 0.018, 0.15, 0.92, 0.015, 0.05, 0.2, 1.5, 0.5, STEPS[1:] + (14_000,), 512, 14)
+AFAR = Copy("afar", 0.035, 0.25, 0.75, 0.2, 0.03, 0.1, math.inf, math.inf, math.inf, STEPS, 256, 7)
+HALFWAY = Copy("halfway", 0.018, 0.15, 0.92, 0.07, 0.015, 0.05, 0.2, 0.4, 0.4, STEPS[1:] + (14_000,), 512, 12)
 
 
 def squares_of(triangles, square):
@@ -54,7 +56,7 @@ def is_a_board(points, faces, kind):
     axes = np.linalg.eigh((used - middle).T @ (used - middle))[1]
     sides = np.ptp((used - middle) @ axes, axis=0)
     long, wide = max(sides[1:]), min(sides[1:])
-    if sides[0] > THICK or wide < kind.thin or long < kind.short:
+    if sides[0] > kind.thick or wide < kind.thin or long < kind.short:
         return False
     flat = ((points - middle) @ axes)[:, 1:]
     around = outline(flat[np.unique(faces)])
@@ -92,10 +94,12 @@ def joined(thing, kind=AFAR):
         shape.loops.layers.uv.remove(layer)
     # The file has a corner more than once where its colour or its light changes.
     bmesh.ops.remove_doubles(shape, verts=shape.verts, dist=SAME)
+    if kind.post < math.inf:
+        pull_apart(shape)
     shape.to_mesh(copy.data)
     points, parts = in_parts(copy.data, kind)
     joining = [part for part in parts if part.may_join()]
-    pairs = [(i, j) for i, one in enumerate(joining) for j in range(i) if one.is_beside(joining[j])]
+    pairs = [(i, j) for i, one in enumerate(joining) for j in range(i) if one.is_beside(joining[j], kind.thick)]
     group = groups(len(joining), pairs)
     rows = [[joining[i] for i in np.nonzero(group == one)[0]] for one in np.unique(group)]
     as_boards = [board for row in rows for board in boards(points, row, kind)]
@@ -183,7 +187,7 @@ def lay_out_sharp(thing, kind):
     # The layout fills about half of the picture.
     side = kind.per_metre * math.sqrt(sum(face.area for face in thing.data.polygons) / 0.5)
     for pixels in (kind.pixels, 2 * kind.pixels, 4 * kind.pixels):
-        if (pixels >= side or pixels == 4 * kind.pixels) and lay_out(thing, pixels, ALL_OVER) is not None:
+        if (pixels >= side or pixels == 4 * kind.pixels) and lay_out(thing, pixels, ALL_OVER, SEEN, True) is not None:
             return pixels
         while thing.data.uv_layers:
             thing.data.uv_layers.remove(thing.data.uv_layers[0])

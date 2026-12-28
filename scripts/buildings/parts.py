@@ -16,8 +16,6 @@ FLAT = 0.1
 CLOSE = 0.06
 # Two of them lie in one plane when their directions differ by less than ten degrees.
 SAME_WAY = 0.985
-# The board that takes their place is at most this thick.
-THICK = 0.2
 # A post is at most this wide, and has at least this much of the surface of its box. A cable that hangs has less.
 POST, SOLID = 0.3, 0.6
 # A pane or a board fills at least this much of its box.
@@ -42,6 +40,8 @@ class Copy:
     short: float
     # Parts become a board when they fill at least this much of it.
     filled: float
+    # The board is at most this thick. A thicker one leans from the bars of a door to the curtain behind them.
+    thick: float
     # The board is measured in squares of this size.
     square: float
     # How far the copy may be from the building at 99 of 100 places.
@@ -68,6 +68,26 @@ def parts_of(mesh):
     return np.split(order, np.nonzero(np.diff(part[order]))[0] + 1)
 
 
+def pull_apart(shape):
+    """Gives each closed piece corners of its own. The four sides of a door frame touch at their ends, so welding makes
+    one part of them, which is no post any more. An edge where two pieces touch has more than two faces."""
+    shape.faces.index_update()
+    pairs = [[face.index for face in edge.link_faces] for edge in shape.edges if len(edge.link_faces) == 2]
+    piece = groups(len(shape.faces), pairs)
+    # How many faces of a piece meet at each of its edges: always two when it is closed.
+    is_open = np.zeros(len(piece), bool)
+    for edge in shape.edges:
+        met, counts = np.unique([piece[face.index] for face in edge.link_faces], return_counts=True)
+        is_open[met[counts != 2]] = True
+    pieces = {}
+    for face in shape.faces:
+        if not is_open[piece[face.index]]:
+            pieces.setdefault(piece[face.index], []).append(face)
+    touching = [faces for faces in pieces.values() if any(len(edge.link_faces) > 2 for f in faces for edge in f.edges)]
+    for faces in touching:
+        bmesh.ops.split(shape, geom=faces)
+
+
 class Part:
     """A part of the building: the numbers of its points, its faces, and the box around it."""
 
@@ -84,14 +104,14 @@ class Part:
     def may_join(self):
         return len(self.faces) > 0 and (self.sides[1] < NARROW or self.sides[0] < FLAT)
 
-    def is_beside(self, other):
+    def is_beside(self, other, thick):
         """Whether both may belong to one board."""
         if np.any(self.low > other.high) or np.any(other.low > self.high):
             return False
         if not (self.is_flat and other.is_flat):
             return True
         way = self.axes[:, 0]
-        return abs(way @ other.axes[:, 0]) > SAME_WAY and abs(way @ (self.middle - other.middle)) < THICK
+        return abs(way @ other.axes[:, 0]) > SAME_WAY and abs(way @ (self.middle - other.middle)) < thick
 
 
 def in_parts(mesh, kind):
@@ -123,13 +143,13 @@ def as_a_box(part, points, kind):
     corners = points[part.faces]
     cross = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
     around, (one, two, three) = box_around(points[part.verts], part.axes)
-    if is_long:
-        surface = np.linalg.norm(cross, axis=1).sum() / 2
-        return around if surface > SOLID * 2 * (thin + wide) * long else None
-    # The sides of a square pane may have any axes, but those of the building fit most of them.
+    # The axes of a part may lean a little, or lie anywhere in a square pane. Those of the building fit most parts.
     straight, sides = box_around(points[part.verts], np.eye(3))
     if np.prod(sides) < one * two * three:
         around, (one, two, three) = straight, sides
+    if is_long:
+        surface = np.linalg.norm(cross, axis=1).sum() / 2
+        return around if surface > SOLID * 2 * (thin + wide) * long else None
     volume = abs(np.einsum("ij,ij->", corners[:, 0] - part.middle, cross)) / 6
     return around if volume > FULL * one * two * three else None
 
