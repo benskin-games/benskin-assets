@@ -6,7 +6,7 @@ import bmesh
 import bpy
 import numpy as np
 
-from .afar import afar_copy
+from .afar import lesser_copy
 from .apart import apart
 from .layout import groups, lay_out
 from .light import light_copy
@@ -145,11 +145,11 @@ def lighten_again(name, folder):
     lighten(finished(name), name, folder)
 
 
-def from_afar(name, folder):
-    """Makes the copy for afar of a finished building."""
+def from_afar(name, folder, kind):
+    """Makes one of the copies of a finished building that show from farther away."""
     thing = finished(name)
     picture = bpy.data.images.load(str(MODELS / f"{name}-fine.jpg"))
-    write(afar_copy(thing, picture, shown), folder / f"{name}-fine-afar.glb")
+    write(lesser_copy(thing, picture, shown, kind), folder / f"{name}-fine-{kind.ending}.glb")
 
 
 def write(thing, path, **options):
