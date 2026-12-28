@@ -93,7 +93,10 @@ def shelves(sizes, scale, pixels):
 
 
 def lay_out(thing, pixels):
-    """Makes the layout `picture` of a mesh of triangles. Gives back how open each face is."""
+    """Makes the layout `picture` of a mesh of triangles. Gives back how open each face is.
+
+    Gives back None when the picture is too small for so many faces.
+    """
     mesh = thing.data
     points, order = corners_of(mesh)
     cross = np.cross(points[order[:, 1]] - points[order[:, 0]], points[order[:, 2]] - points[order[:, 0]])
@@ -129,7 +132,10 @@ def lay_out(thing, pixels):
     for _ in range(30):
         middle = math.sqrt(low * high)
         low, high = (middle, high) if shelves(sizes, middle, pixels) else (low, middle)
-    for (faces, place), at in zip(boxes, shelves(sizes, low, pixels)):
+    placed = shelves(sizes, low, pixels)
+    if placed is None:
+        return None
+    for (faces, place), at in zip(boxes, placed):
         flat[faces] = ((place * low + at) / pixels).reshape(-1, 3, 2)
     layer.data.foreach_set("uv", flat.astype(np.float32).ravel())
     print(f"LAYOUT {len(boxes)} islands, {low:.0f} pixels for a metre")

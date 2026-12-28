@@ -1175,15 +1175,22 @@ model `models/<name>.glb`.
 
 The script writes three files to the folder after `--out`. `--plain` gives colours without wear in seconds, to
 judge the shapes. `--light` only makes the light copies again, from the finished files in `models/`.
-`--apart` takes the large pictures out of models that were built before they had files of their own.
+`--afar` makes the copies for afar from the same files, in about 20 seconds each. `--apart` takes the large pictures
+out of models that were built before they had files of their own.
 
 | File | Holds | Most triangles |
 |---|---|---|
 | `<name>-fine.glb` | Every small part, and a picture 1024 pixels wide that shows until the large one is there | 75,000, and 100,000 with a yard or when longer or higher than 20 metres |
 | `<name>-fine.jpg` | The picture 4096 pixels wide. The game loads a few of them at a time | |
 | `<name>-fine-light.glb` | What shows from 45 metres away. It has no picture: the game gives it the one of the whole model | 20,000 |
+| `<name>-fine-afar.glb` | What shows from 220 metres away, with a picture of its own, 256 to 1024 pixels wide. Only a `building-...` has one | 11,000, and about 3,000 on average |
 
 The picture holds the rust, the rain lines, the peeled paint and the earth.
+
+Make the copy for afar again after each change of a building: `scripts/buildings/afar.py`. Planks, slats or sheets that
+lie side by side become one board. What is thinner than a fifth of a pixel goes. Then the script joins faces while the
+copy stays within 10 cm of the building, and paints on it what the building looks like. Before you merge, look at the
+copy and the light copy side by side from 220 metres away.
 
 A detailed building fills the same place as the plain one, within 20 cm. Its floors, its doors and its free
 ways are at the same places. The game makes its walls and its ways from the plain one.
