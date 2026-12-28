@@ -22,8 +22,10 @@ THICK = 0.2
 POST, SOLID = 0.3, 0.6
 # A pane or a board fills at least this much of its box.
 FULL = 0.93
-# What stands out of a box by less than this, such as the letters of a sign, is only in its picture.
+# What stands out of the front of a box by less than this, such as the letters of a sign, is only in its picture.
 PAINTED = 0.1
+# Beside the box it may reach only this far. A door frame around its leaf stays, or the dark room behind it shows.
+BESIDE = 0.01
 # Corners closer than this are the same one, in metres.
 SAME = 0.0003
 
@@ -145,8 +147,8 @@ def boxes_apart(whole, kind):
     for i, part in enumerate(parts):
         low, high = points[part.verts].min(0), points[part.verts].max(0)
         # A box goes only when another one hides it.
-        out = -SAME if i in gone else PAINTED
-        if any(is_hidden(low, high, one, other, out) for one, other in straight):
+        out, beside = (-SAME, -SAME) if i in gone else (PAINTED, BESIDE)
+        if any(is_hidden(low, high, one, other, out, beside) for one, other in straight):
             gone.add(i)
             boxes[i] = None
     shape = bmesh.new()
@@ -158,13 +160,15 @@ def boxes_apart(whole, kind):
     return [box for box in boxes if box is not None]
 
 
-def is_hidden(low, high, one, other, out):
+def is_hidden(low, high, one, other, out, beside):
     """Whether the box from `one` to `other` can show the part from `low` to `high`. What goes around a wall, such as
     the slab on top of it, makes the wall wider on both sides, so it stays."""
     thin = np.argmin(other - one)
     if other[thin] - one[thin] > PAINTED and low[thin] < one[thin] - SAME and high[thin] > other[thin] + SAME:
         return False
-    return np.all(low > one - out) and np.all(high < other + out)
+    room = np.full(3, beside)
+    room[thin] = out
+    return np.all(low > one - room) and np.all(high < other + room)
 
 
 def is_straight(box):

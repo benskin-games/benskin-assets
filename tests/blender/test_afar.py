@@ -150,6 +150,13 @@ class Boards(unittest.TestCase):
         depths = {round(vert.co.y, 3) for vert in shape.data.vertices if vert.co.y < 5}
         self.assertEqual(depths, {-0.06, 0.06})
 
+    def test_a_door_keeps_the_frame_around_its_leaf(self):
+        door = [((0, 0, 1), (1, 0.04, 2)), ((0, 0, 2.03), (1, 0.08, 0.05))]
+        rows = [((0.5 * i, 9 + 0.5 * j, 0.25), (0.45, 0.45, 0.5)) for i in range(30) for j in range(30)]
+        shape = fewer(self.model(door + rows), HALFWAY)
+        top = max(vert.co.z for vert in shape.data.vertices if vert.co.y < 5)
+        self.assertAlmostEqual(top, 2.055, 3)
+
     def test_a_cable_that_hangs_becomes_no_beam(self):
         bits = [((0.5 * i, 0, 3 + 0.2 * (i / 10 - 1) ** 2), (0.51, 0.02, 0.02)) for i in range(21)]
         cable = self.model(bits)
