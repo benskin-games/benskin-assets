@@ -6,6 +6,7 @@ import bmesh
 import bpy
 import numpy as np
 
+from .afar import afar_copy
 from .apart import apart
 from .layout import groups, lay_out
 from .light import light_copy
@@ -130,13 +131,25 @@ def lighten(thing, name, folder):
     write(light_copy(thing, most), folder / f"{name}-fine-light.glb", export_image_format="NONE")
 
 
-def lighten_again(name, folder):
-    """Makes the light copy of a finished building again, from its file in `models/`."""
+def finished(name):
+    """Reads a finished building from its file in `models/`."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(MODELS / f"{name}-fine.glb"))
     (thing,) = [thing for thing in bpy.data.objects if thing.type == "MESH"]
     thing.name = name
-    lighten(thing, name, folder)
+    return thing
+
+
+def lighten_again(name, folder):
+    """Makes the light copy of a finished building again."""
+    lighten(finished(name), name, folder)
+
+
+def from_afar(name, folder):
+    """Makes the copy for afar of a finished building."""
+    thing = finished(name)
+    picture = bpy.data.images.load(str(MODELS / f"{name}-fine.jpg"))
+    write(afar_copy(thing, picture, shown), folder / f"{name}-fine-afar.glb")
 
 
 def write(thing, path, **options):

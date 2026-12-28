@@ -46,6 +46,7 @@ mesh-tests:
     {{ blender }} tests/blender/test_build_cargo.py
     {{ blender }} tests/blender/test_build_vehicles.py
     {{ blender }} tests/blender/test_build_buildings.py
+    {{ blender }} tests/blender/test_afar.py
     {{ blender }} tests/blender/test_clean_vehicles.py
     {{ blender }} tests/blender/test_mesh_tools.py
     {{ blender }} tests/blender/test_finer.py
